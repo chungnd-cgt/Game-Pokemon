@@ -29,16 +29,17 @@ import { settings } from '../game/settings.js';
 import { Ambience } from '../gfx/ambience.js';
 import { mapWeather } from '../game/weather.js';
 import { MACHINE_SCREEN, MACHINE_SLOTS } from '../gfx/interior.js';
-import { CHAR_HEIGHT, CHAR_SCALE, FOLLOWER_SCALE, applyPlayerLook } from '../gfx/player.js';
+import { CHAR_HEIGHT, CHAR_PIX, CHAR_SCALE, CHAR_SPRITE, FOLLOWER_SCALE, applyPlayerLook } from '../gfx/player.js';
 import { CharacterCreator } from '../ui/CharacterCreator.js';
 import { openTrainerCardWindow } from '../ui/TrainerCard.js';
 import { WindowManager } from '../ui/Windows.js';
-import { MonDetail } from '../ui/MonDetail.js';
+import { MonDetail, sameMonRef } from '../ui/MonDetail.js';
 import { DexWindow } from '../ui/dex/DexWindow.js';
 import { currentLook } from '../data/playerCustom.js';
-import { addSheetTexture, fitCanvas, makeCanvas } from '../gfx/pixel.js';
+import { addCanvasTexture, addSheetTexture, fitCanvas, makeCanvas, scale2x } from '../gfx/pixel.js';
+import { propFronts } from '../gfx/props.js';
 import { GBA_MON, SMOOTH_UNIT, fitScale, iconUnit, monSource, monSourceExists, pixelMon, shinyImage } from '../gfx/textures.js';
-import { ANIM_FRAMES, MAP_RES, doorGlass, ensureMapTextures } from '../gfx/world.js';
+import { ANIM_FRAMES, MAP_RES, doorGlass, ensureMapTextures, grassFrontKey } from '../gfx/world.js';
 import { MOUNT_SHADOW, RIDE_SEAT, hasRideArt, puffTextures, rideTexture } from '../gfx/mounts.js';
 import {
   STORY_NPCS, WALKABLE_OBJECTS, clerkTalk, hasPokedex, intro, objective, objectVisible, stepBlocker, stepTrigger, useObject,
@@ -122,8 +123,12 @@ const SHADOW = [0.18 * CHAR_SCALE, 0.2 * CHAR_SCALE]; // bóng dưới chân nh�
 const FOLLOWER_SHADOW = [0.16 * CHAR_SCALE * FOLLOWER_SCALE, 0.18 * CHAR_SCALE * FOLLOWER_SCALE];
 const SHADOW_ALPHA = 0.22;
 const HOTBAR_SLOT = 46; // cỡ ô thanh phím tắt (ui/Hotbar.js), để đặt D-Pad ngay trên
-const PASS_TWINKLE_MS = 650; // mỗi chừng này ms, mỗi chỗ đi qua được (đang thấy trên màn hình) có thể lóe một ngôi sao
-const PASS_TWINKLE_CHANCE = 0.45;
+// Chỗ đi qua được (cửa nhà trong / ngoài, cửa hang, lối sang bản đồ khác...) đang thấy trên màn hình nhấp nháy liên tục:
+// mỗi chừng này ms lóe một ngôi sao (gần như lần nào cũng lóe), mỗi lần lóe sáng lên rồi tắt trong 2 x PASS_TWINKLE_FLASH ms
+const STAIR_MS = 520; // leo lên / bước xuống cầu thang
+const PASS_TWINKLE_MS = 380;
+const PASS_TWINKLE_CHANCE = 0.9;
+const PASS_TWINKLE_FLASH = 300;
 // NPC ngồi sofa (tính bằng pixel logic của nhân vật 16x24): giấu phần chân, hạ người xuống đệm, lùi về phía lưng ghế
 const SEAT_HIDE = 6;
 const SEAT_DROP = 3;
@@ -187,7 +192,7 @@ export default class WorldScene extends Phaser.Scene {
     this.npcs = [];
     this.objectSprites = [];
     this.shadow = this.add.image(0, 0, 'fx-shadow').setScale(...SHADOW).setAlpha(SHADOW_ALPHA).setDepth(9);
-    this.player = this.add.sprite(0, 0, this.playerTexture(false), 'down-stand').setOrigin(0.5, 1).setScale(CHAR_SCALE).setDepth(10);
+    this.player = this.add.sprite(0, 0, this.playerTexture(false), 'down-stand').setOrigin(0.5, 1).setScale(CHAR_SPRITE).setDepth(10);
     this.playerMover = {
       sprite: this.player,
       shadow: this.shadow,
@@ -570,6 +575,14 @@ export default class WorldScene extends Phaser.Scene {
     this.objectsLayer = layer(`objects${cleared}`, 1);
     // Lớp over (ngọn cây) nằm trên nhân vật để nhân vật đứng sau cây bị che
     this.mapLayers = [this.groundLayer, this.animLayer, this.objectsLayer, layer('over', 30)];
+    // Lan can phía trước cầu thang: nằm trên người đứng / leo trong ô cầu thang, dưới người ở hàng ô phía dưới
+    this.stairFronts = propFronts(map).map((f) => {
+      if (!this.textures.exists(f.key)) addCanvasTexture(this, f.key, scale2x(f.canvas));
+      const depth = 10 + (f.bottom * CELL) / 10000;
+      const img = this.add.image(f.x * WORLD_SCALE, f.y * WORLD_SCALE, f.key).setOrigin(0).setScale(WORLD_SCALE / MAP_RES).setDepth(depth);
+      this.mapLayers.push(img);
+      return { depth, bottom: f.bottom * CELL };
+    });
     this.npcs = [...NPCS, ...TRAINERS, ...STORY_NPCS, ...HOUSE_RESIDENTS] // + người ở trong nhà dân (data/npcHouses.js)
       .filter((d) => d.map === id && (!d.show || d.show()))
       .map((d) => this.createNpc(d));
@@ -649,10 +662,10 @@ export default class WorldScene extends Phaser.Scene {
         const angle = Math.random() * 45;
         const glow = this.add.image(x, y, 'fx-spark').setScale(0).setTint(0xffd040).setAlpha(0.45).setAngle(angle + 45).setDepth(9.49);
         const star = this.add.image(x, y, 'fx-spark').setScale(0).setTint(Math.random() < 0.6 ? 0xfff0a0 : 0xffffff).setAngle(angle).setDepth(9.5);
-        const delay = i > 1 ? 180 : 0;
-        this.tweens.add({ targets: glow, scale: size * 1.5, duration: 450, delay, yoyo: true, ease: 'Sine.out', onComplete: () => glow.destroy() });
+        const delay = i > 1 ? 140 : 0;
+        this.tweens.add({ targets: glow, scale: size * 1.5, duration: PASS_TWINKLE_FLASH, delay, yoyo: true, ease: 'Sine.out', onComplete: () => glow.destroy() });
         this.tweens.add({
-          targets: star, scale: size, angle: angle + 70, duration: 450, delay, yoyo: true, ease: 'Sine.out',
+          targets: star, scale: size, angle: angle + 70, duration: PASS_TWINKLE_FLASH, delay, yoyo: true, ease: 'Sine.out',
           onComplete: () => star.destroy(),
         });
       }
@@ -943,6 +956,46 @@ export default class WorldScene extends Phaser.Scene {
 
   // ---------- Chuyển bản đồ, hang động ----------
 
+  // Đi cầu thang (ô cầu thang `stair`: { x, y }, thảm ở bên trái): kind 'up' leo chéo lên bên phải giữa hai lan can,
+  // 'down' bước xuống miệng cầu thang (phần người thấp hơn mép dưới cầu thang bị cắt). Người nằm dưới lớp lan can phía trước
+  // (stairFronts), mờ dần khi khuất. arrive = false: từ ô cầu thang đi vào trong (rời tầng); true: từ trong cầu thang đi ra
+  // tới thảm (vừa tới tầng mới, chạy song song với lúc màn hình sáng lại)
+  async stairWalk(kind, stair, arrive) {
+    const front = this.stairFronts?.[0];
+    const [sx, sy] = cellCenter(stair);
+    const deep = kind === 'up' ? { x: 0.85 * CELL, y: -0.6 * CELL } : { x: 0.8 * CELL, y: 0.45 * CELL };
+    const inside = { x: sx + deep.x, y: sy + deep.y };
+    const [mx, my] = cellCenter({ x: stair.x - 1, y: stair.y });
+    const from = arrive ? inside : { x: sx, y: sy };
+    const to = arrive ? { x: mx, y: my } : inside;
+    const p = this.player;
+    this.facing = arrive ? 'left' : 'right';
+    this.shadow.setVisible(false);
+    if (front) this.riderDepth = front.depth - 1e-6;
+    const duration = arrive ? STAIR_MS * 1.3 : STAIR_MS;
+    const apply = (t) => {
+      p.setPosition(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t);
+      // Mờ khi còn khuất trong cầu thang
+      const hidden = arrive ? 1 - t / 0.45 : (t - 0.45) / 0.55;
+      p.setAlpha(Phaser.Math.Clamp(1 - hidden, 0, 1));
+      // Bước xuống: cắt phần người thấp hơn mép dưới cầu thang
+      const over = kind === 'down' && front ? p.y - front.bottom : 0;
+      if (over > 0) p.setCrop(0, 0, p.frame.width, Math.max(0, p.frame.height - over / p.scaleY));
+      else p.setCrop();
+      setCharFrame(p, this.facing, ['left', 'stand', 'right', 'stand'][Math.floor(t * 6) % 4]);
+    };
+    apply(0);
+    await tweenAsync(this, { targets: { t: 0 }, t: 1, duration, ease: 'Linear', onUpdate: (tw, o) => apply(o.t) });
+    p.setCrop().setAlpha(arrive ? 1 : 0);
+    this.riderDepth = null;
+    if (arrive) {
+      this.placePlayer();
+      this.setFrame('stand');
+      this.shadow.setVisible(true);
+      this.placeFollower();
+    }
+  }
+
   // Bước lên ô chuyển bản đồ: lối đi sang tuyến đường / thị trấn bên cạnh (tối nhanh),
   // hoặc cửa hang (vòng tròn thu nhỏ quanh người chơi rồi mở ra ở bên kia)
   async warpTo(warp) {
@@ -953,9 +1006,17 @@ export default class WorldScene extends Phaser.Scene {
     const keep = !target.indoor && ['bike', 'ride'].includes(this.vehicle) ? [this.vehicle, this.mount] : null;
     // Đang lướt nước qua dòng sông nối hai bản đồ (Sông Lục Bình): sang bên kia vẫn ở dưới nước
     const swim = WATER_VEHICLES.includes(this.vehicle) ? [this.vehicle, this.mount] : null;
+    // Cầu thang: leo lên / bước xuống khuất sau lan can rồi mới tối màn hình
+    const stairs = warp.stairs ? this.map.info(warp.x, warp.y).stairs : null;
+    if (stairs) await this.stairWalk(stairs, warp, false);
     if (warp.cave) await this.iris(true);
     else await this.fadeOut(160);
+    const from = this.map.id;
     this.loadMap(warp.to, { x: warp.tx, y: warp.ty }, warp.facing);
+    // Tới tầng kia: hiện ra từ trong cầu thang rồi bước ra thảm
+    const back = stairs ? this.map.warps?.find((w) => w.stairs && w.to === from) : null;
+    const arrival = back ? this.stairWalk(this.map.info(back.x, back.y).stairs, back, true) : null;
+    if (stairs && !back) this.player.setAlpha(1);
     if (keep) this.setVehicle(...keep);
     else if (swim && this.isWater(warp.tx, warp.ty)) this.setVehicle(...swim);
     if (warp.cave) {
@@ -964,6 +1025,7 @@ export default class WorldScene extends Phaser.Scene {
       this.cameras.main.fadeIn(160);
       await wait(this, 160);
     }
+    await arrival;
   }
 
   // Hiệu ứng vòng tròn: close = thu nhỏ quanh người chơi tới khi tối hẳn, ngược lại mở rộng ra
@@ -1288,13 +1350,13 @@ export default class WorldScene extends Phaser.Scene {
     }
     if (this.map.indoor || this.onWater()) cells.length = 0;
     while (this.grassFronts.length < cells.length) {
-      this.grassFronts.push(this.add.image(0, 0, 'grass-front').setOrigin(0).setScale(WORLD_SCALE * SMOOTH_UNIT));
+      this.grassFronts.push(this.add.image(0, 0, 'grass-front-0').setOrigin(0).setScale(WORLD_SCALE * SMOOTH_UNIT));
     }
     // Ngay trên người chơi / thú cưỡi đứng trong ô cỏ, dưới nhân vật ở hàng ô phía dưới (nhân vật cao 1,5 ô không bị che đầu)
     this.grassFronts.forEach((img, i) => {
       const c = cells[i];
       img.setVisible(Boolean(c));
-      if (c) img.setTexture(c.deep ? 'grass-front-deep' : 'grass-front').setPosition(c.x * CELL, c.y * CELL).setDepth(10 + cellCenter(c)[1] / 10000 + 2e-6);
+      if (c) img.setTexture(grassFrontKey(c.deep, c.x, c.y)).setPosition(c.x * CELL, c.y * CELL).setDepth(10 + cellCenter(c)[1] / 10000 + 2e-6);
     });
   }
 
@@ -1450,6 +1512,12 @@ export default class WorldScene extends Phaser.Scene {
         this.jumpLedge(dir);
         return null;
       }
+    }
+    // Ô chuyển bản đồ chỉ vào được theo một hướng (cầu thang: chỉ bước vào từ phía thảm)
+    const oneWay = this.map.warpAt(next.x, next.y)?.enter;
+    if (oneWay && oneWay !== dir) {
+      this.setFrame('stand');
+      return null;
     }
     const rock = this.boulders?.get(`${next.x},${next.y}`);
     if (rock) {
@@ -1660,7 +1728,7 @@ export default class WorldScene extends Phaser.Scene {
     // Giấu chân người ngồi (crop giữ nguyên khi đổi khung hình nên chỉ đặt lại khi đổi hướng nhìn)
     if (this.riderView !== view) {
       this.riderView = view;
-      this.player.setCrop(0, 0, this.player.frame.width, this.player.frame.height - hide * WORLD_SCALE);
+      this.player.setCrop(0, 0, this.player.frame.width, this.player.frame.height - hide * CHAR_PIX);
       this.updateGrassFront(this.pos);
       const shadow = MOUNT_SHADOW[this.rideArt]?.[view];
       if (shadow) this.shadow.setScale((shadow[0] * 2 * WORLD_SCALE * CHAR_SCALE) / 128, (shadow[1] * 2 * WORLD_SCALE * CHAR_SCALE) / 32);
@@ -2303,7 +2371,7 @@ export default class WorldScene extends Phaser.Scene {
   // Loài bay / lơ lửng ở trên ngọn cỏ thì không bị che
   followerGrass(style) {
     const f = this.follower;
-    this.followerGrassImgs ??= [0, 1].map(() => this.add.image(0, 0, 'grass-front').setOrigin(0).setScale(WORLD_SCALE * SMOOTH_UNIT).setVisible(false));
+    this.followerGrassImgs ??= [0, 1].map(() => this.add.image(0, 0, 'grass-front-0').setOrigin(0).setScale(WORLD_SCALE * SMOOTH_UNIT).setVisible(false));
     const show = f.sprite.visible && f.pos && style !== 'fly' && style !== 'float' && !this.map.indoor;
     const cells = show ? [f.pos, f.hop?.cell].filter(Boolean) : [];
     this.followerGrassImgs.forEach((img, i) => {
@@ -2312,7 +2380,7 @@ export default class WorldScene extends Phaser.Scene {
       const grass = ch === 'g' || ch === 'G';
       img.setVisible(grass);
       if (grass) {
-        img.setTexture(ch === 'G' ? 'grass-front-deep' : 'grass-front').setPosition(c.x * CELL, c.y * CELL)
+        img.setTexture(grassFrontKey(ch === 'G', c.x, c.y)).setPosition(c.x * CELL, c.y * CELL)
           .setDepth(10 + cellCenter(c)[1] / 10000 - 0.5e-5).setAlpha(f.alpha ?? 1);
       }
     });
@@ -2344,7 +2412,7 @@ export default class WorldScene extends Phaser.Scene {
     npc.shadow = this.add.image(x, y - 2, 'fx-shadow').setScale(...SHADOW).setAlpha(SHADOW_ALPHA).setDepth(9);
     npc.sprite = def.mon
       ? this.add.sprite(x, y, this.followerTexture(def.mon, false, NPC_MON_LOGICAL), 'down').setOrigin(0.5, 1).setScale(CHAR_SCALE * FOLLOWER_SCALE).setDepth(10)
-      : this.add.sprite(x, y, def.sprite, 'down-stand').setOrigin(0.5, 1).setScale(CHAR_SCALE).setDepth(10);
+      : this.add.sprite(x, y, def.sprite, 'down-stand').setOrigin(0.5, 1).setScale(CHAR_SPRITE).setDepth(10);
     npc.setStep('stand');
     if (def.seated) this.seatNpc(npc);
     if (def.swim) this.swimNpc(npc);
@@ -2364,7 +2432,7 @@ export default class WorldScene extends Phaser.Scene {
   // NPC ngồi trên sofa (mẹ): người lún xuống đệm, chân khuất sau mép ghế, lưng tựa sát lưng ghế; không có bóng dưới chân
   seatNpc(npc) {
     const { sprite } = npc;
-    sprite.setCrop(0, 0, sprite.frame.width, sprite.frame.height - SEAT_HIDE * WORLD_SCALE);
+    sprite.setCrop(0, 0, sprite.frame.width, sprite.frame.height - SEAT_HIDE * CHAR_PIX);
     sprite.y += SEAT_DROP * WORLD_SCALE;
     npc.seatX = sprite.x; // giữa ô ghế; lưng tựa sát lưng ghế theo hướng ngồi (seatFace)
     npc.seatFacing = npc.facing;
@@ -2811,6 +2879,8 @@ export default class WorldScene extends Phaser.Scene {
       ghostDepth: HUD_DEPTH + 11,
       party: this.partyPanel,
       ask: (question) => this.ask(question, null, { safe: true }),
+      // Bấm (không kéo) một Pokémon: mở cửa sổ chi tiết của con đó
+      inspect: (ref) => this.openSummary(ref),
       onChange: () => this.refreshFollower(),
       onClose: () => {
         this.refreshFollower();
@@ -2968,7 +3038,7 @@ export default class WorldScene extends Phaser.Scene {
 
     this.face(joy, 'down');
     await this.say(name, ['Cảm ơn bạn đã chờ đợi!', 'Pokémon của bạn đã hồi phục hoàn toàn.']);
-    await tweenAsync(this, { targets: joy.sprite, scaleY: CHAR_SCALE * 0.9, duration: 160, yoyo: true });
+    await tweenAsync(this, { targets: joy.sprite, scaleY: CHAR_SPRITE * 0.9, duration: 160, yoyo: true });
     await this.say(name, ['Hẹn gặp lại bạn!']);
   }
 
@@ -3619,11 +3689,12 @@ Cho ${mon.name} tiến hoá không?`);
     if (problem) await this.say(null, [problem]);
   }
 
-  // Cửa sổ chi tiết Pokémon (ui/MonDetail.js): bấm Pokémon khác thì đổi sang con đó, bấm lại đúng con đang xem thì đóng
+  // Cửa sổ chi tiết Pokémon (ui/MonDetail.js): bấm Pokémon khác thì đổi sang con đó, bấm lại đúng con đang xem thì đóng.
+  // index: thứ tự trong đội, hoặc { box: i } (Pokémon trong PC, bấm từ Hộp Pokémon)
   openSummary(index) {
     const open = this.windows.get('mon');
     if (open && this.monDetail) {
-      if (this.monDetail.index === index) return open.close();
+      if (sameMonRef(this.monDetail.index, index)) return open.close();
       this.monDetail.show(index);
       this.windows.front(open);
       return;
@@ -3688,7 +3759,8 @@ Cho ${mon.name} tiến hoá không?`);
   heldDropAt(p) {
     const win = this.windows.get('mon');
     if (!win || !this.monDetail || [...this.windows.list].reverse().find((w) => w.contains(p)) !== win) return null;
-    return this.monDetail.overHeld(p) && state.party[this.monDetail.index] ? this.monDetail.index : null;
+    const i = this.monDetail.index;
+    return typeof i === 'number' && this.monDetail.overHeld(p) && state.party[i] ? i : null;
   }
 
   // Bấm vật phẩm trong túi: dùng (túi vẫn mở, cập nhật số lượng); dùng xong phải rời chỗ thì đóng hết cửa sổ.

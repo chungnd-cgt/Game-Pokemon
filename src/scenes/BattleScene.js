@@ -57,6 +57,8 @@ const PLAYER_POS = { x: 250, y: 516 };
 const ENEMY_SIZE = 150;
 const PLAYER_SIZE = 185;
 const BALL_SCALE = 0.45;
+// Mở đầu trận gặp Pokémon hoang dã: lời báo chạy xong giữ chừng này (ms) rồi tự đi tiếp
+const WILD_INTRO_HOLD = 550;
 // Màn hình rộng: khung trận 960x720 nằm giữa, nền vẽ tràn ra hai bên (ui/helpers.js: centerStage)
 const LEFT = -BLEED;
 const SPAN = 960 + BLEED * 2;
@@ -396,10 +398,12 @@ export default class BattleScene extends Phaser.Scene {
       await tweenAsync(this, { targets: [this.enemySprite, this.enemyShadow], x: ENEMY_POS.x, duration: 750, ease: 'Cubic.out' });
       await this.shinySparkle(this.enemy, this.enemySprite);
       await this.slideIn(this.enemyInfo, -60);
-      await this.msg.show(`Một ${this.enemy.name} hoang dã xuất hiện!`);
+      // Gặp Pokémon hoang dã: lời báo tự trôi, thả ngay Pokémon đầu đội ra sân (không phải bấm qua từng câu)
+      await this.msg.show(`Một ${this.enemy.name} hoang dã xuất hiện!`, { auto: WILD_INTRO_HOLD });
     }
-    if (FIELD_WEATHER_TEXT[this.fieldWeather]) await this.msg.show(FIELD_WEATHER_TEXT[this.fieldWeather]);
-    await this.sendOut(this.activeIndex, false);
+    const quick = !this.trainer;
+    if (FIELD_WEATHER_TEXT[this.fieldWeather]) await this.msg.show(FIELD_WEATHER_TEXT[this.fieldWeather], quick ? { auto: WILD_INTRO_HOLD * 2 } : {});
+    await this.sendOut(this.activeIndex, false, quick);
     // Hai bên đã ra sân: kích hoạt đặc tính khi vào sân theo tốc độ, con nhanh trước.
     // Hai bên cùng gọi thời tiết (Drought vs Drizzle) thì con chậm hơn kích hoạt sau nên thời tiết của nó được giữ.
     for (const mon of entryOrder(this.active, this.enemy, Math.random, this.ctx)) await this.entryAbility(mon);
@@ -1992,7 +1996,8 @@ export default class BattleScene extends Phaser.Scene {
     await tweenAsync(this, { targets: sprite, y: sprite.y + 70, alpha: 0, duration: 450, ease: 'Quad.in' });
   }
 
-  async sendOut(index, entry = true) {
+  // quick: lời "Lên nào" tự trôi, không chờ bấm (mở đầu trận gặp Pokémon hoang dã)
+  async sendOut(index, entry = true, quick = false) {
     this.activeIndex = index;
     const mon = this.active;
     clearVolatile(mon);
@@ -2008,7 +2013,7 @@ export default class BattleScene extends Phaser.Scene {
       .setAlpha(1)
       .setVisible(true);
     this.playerInfo.setMonster(mon);
-    await this.msg.show(`Lên nào, ${mon.name}!`);
+    await this.msg.show(`Lên nào, ${mon.name}!`, quick ? { auto: 1 } : {});
 
     const open = { x: PLAYER_POS.x, y: PLAYER_POS.y - 100 };
     const ball = this.add.image(-40, 420, 'ball').setScale(BALL_SCALE).setDepth(6);

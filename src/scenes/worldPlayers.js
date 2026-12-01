@@ -6,7 +6,7 @@ import { cleanMeta, cleanMove } from '../game/remotePlayer.js';
 import { settings } from '../game/settings.js';
 import { playerName, state } from '../game/state.js';
 import { RIDE_SEAT, rideTexture } from '../gfx/mounts.js';
-import { CHAR_HEIGHT, CHAR_SCALE, FOLLOWER_SCALE, makeBikeTexture, makeCharacterTexture } from '../gfx/player.js';
+import { CHAR_HEIGHT, CHAR_PIX, CHAR_SCALE, CHAR_SPRITE, FOLLOWER_SCALE, makeBikeTexture, makeCharacterTexture } from '../gfx/player.js';
 import { displayName, loadNames } from '../online/playerNames.js';
 import { MapPresence } from '../online/presence.js';
 import { supabase } from '../online/supabase.js';
@@ -142,7 +142,7 @@ function placeMount(o, time) {
   o.mountOver.setFrame(frame).setFlipX(flip).setPosition(x, y).setDepth(DEPTH + 0.01);
   if (o.riderView !== view) {
     o.riderView = view;
-    o.sprite.setCrop(0, 0, o.sprite.frame.width, o.sprite.frame.height - hide * WORLD_SCALE);
+    o.sprite.setCrop(0, 0, o.sprite.frame.width, o.sprite.frame.height - hide * CHAR_PIX);
   }
   const lift = (seat - hide) * WORLD_SCALE * CHAR_SCALE - bob;
   o.sprite.setOrigin(0.5, 1 + lift / CHAR_HEIGHT);
@@ -280,7 +280,7 @@ function addOther(world, meta) {
   const facing = meta.facing ?? 'down';
   const [x, y] = cellCenter(pos);
   const shadow = world.add.image(x, y - 2, 'fx-shadow').setScale(...SHADOW).setAlpha(SHADOW_ALPHA).setDepth(DEPTH - 1);
-  const sprite = world.add.sprite(x, y, lookTexture(world, meta), 'down-stand').setOrigin(0.5, 1).setScale(CHAR_SCALE).setDepth(DEPTH);
+  const sprite = world.add.sprite(x, y, lookTexture(world, meta), 'down-stand').setOrigin(0.5, 1).setScale(CHAR_SPRITE).setDepth(DEPTH);
   setFrame(sprite, facing);
   const label = world.add.text(x, y - CHAR_HEIGHT - 4, meta.name || 'Người chơi', textStyle(13, '#ffffff', {
     fontStyle: 'bold', backgroundColor: 'rgba(20,26,44,0.75)', padding: { x: 6, y: 2 },

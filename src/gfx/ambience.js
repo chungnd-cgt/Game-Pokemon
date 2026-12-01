@@ -56,8 +56,10 @@ function ensureWeatherTextures(scene) {
   });
 }
 
-// Vị trí cửa sổ trên ảnh nhà (pixel 16px/ô, tính từ góc nhà) để thắp đèn ban đêm
+// Vị trí cửa sổ trên ảnh nhà (pixel 16px/ô, tính từ góc nhà) để thắp đèn ban đêm: [dx, dy, rộng, cao] (mặc định 14x12).
+// Theo kiểu nhà (building.style) trước, rồi tới loại nhà
 const WINDOWS = {
+  cottage: [[20, 23, 8, 9], [36, 23, 8, 9], [40, 43, 6, 6], [51, 43, 6, 6], [25, 43, 5, 5]],
   big: [[10, 34], [56, 34], [32, 42]],
   small: [[39, 34], [16, 42]],
   league: [[11, 34], [87, 34], [48, 42]],
@@ -190,12 +192,12 @@ export class Ambience {
   lightWindows() {
     const { scene } = this;
     for (const b of this.buildings) {
-      const spots = WINDOWS[b.type] ?? (b.w >= 5 ? WINDOWS.big : WINDOWS.small);
-      for (const [dx, dy] of spots) {
+      const spots = WINDOWS[b.style] ?? WINDOWS[b.type] ?? (b.w >= 5 ? WINDOWS.big : WINDOWS.small);
+      for (const [dx, dy, w = 14, h = 12] of spots) {
         const x = (b.x * TILE + dx) * WORLD_SCALE;
         const y = (b.y * TILE + dy) * WORLD_SCALE;
-        const pane = scene.add.rectangle(x, y, 14 * WORLD_SCALE, 12 * WORLD_SCALE, 0xffd878, 0.55).setOrigin(0).setDepth(this.lightDepth);
-        const glow = scene.add.image(x + 7 * WORLD_SCALE, y + 6 * WORLD_SCALE, 'fx-glow').setScale(0.65 * WORLD_SCALE).setTint(0xffc860)
+        const pane = scene.add.rectangle(x, y, w * WORLD_SCALE, h * WORLD_SCALE, 0xffd878, 0.55).setOrigin(0).setDepth(this.lightDepth);
+        const glow = scene.add.image(x + (w / 2) * WORLD_SCALE, y + (h / 2) * WORLD_SCALE, 'fx-glow').setScale(0.65 * (w / 14) * WORLD_SCALE).setTint(0xffc860)
           .setAlpha(0.55).setBlendMode(Phaser.BlendModes.ADD).setDepth(this.lightDepth);
         this.lights.push(pane, glow);
       }

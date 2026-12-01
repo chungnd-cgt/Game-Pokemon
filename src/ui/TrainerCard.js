@@ -4,6 +4,10 @@ import { itemCount, playerName, state } from '../game/state.js';
 import { closeButton, followCenter, textStyle } from './helpers.js';
 import { FloatWindow } from './Windows.js';
 import { iconUnit } from '../gfx/textures.js';
+import { LOOKS } from '../data/characterLooks.js';
+import { CHAR_PIX } from '../gfx/player.js';
+import { LH, characterPixels } from '../gfx/playerArt.js';
+import { addCanvasTexture, makeCanvas, scale2x, upscaleCanvas } from '../gfx/pixel.js';
 import { matches } from '../game/keybinds.js';
 
 const W = 640;
@@ -29,6 +33,28 @@ const dateText = (ms) => {
   const two = (n) => String(n).padStart(2, '0');
   return `${two(d.getDate())}-${two(d.getMonth() + 1)}-${d.getFullYear()}`;
 };
+
+// Nhân vật đứng trên bục, cao chừng CARD_CHAR_H (khung thiết kế). Diện mạo có sẵn (LOOKS: người chơi trên máy này) thì vẽ
+// riêng một hình sắc nét như hình xem trước khi tạo nhân vật: pixel art bo bậc thang (Scale2x) rồi phóng nguyên lần không lọc
+// mịn, sao cho mỗi điểm ảnh texture ~ 1 điểm ảnh trên màn hình (canvas vẽ dày hơn res lần: game/hires.js) -> nét, không nhoè.
+// Người chơi khác (không có diện mạo ở đây) thì dùng sheet nhân vật trên bản đồ
+const CARD_CHAR_H = 122;
+function cardCharacter(scene, playerKey, x, y) {
+  const look = LOOKS[playerKey];
+  if (!look) return scene.add.image(x, y, playerKey, 'down-stand').setOrigin(0.5, 1).setScale((CARD_CHAR_H / LH) / CHAR_PIX);
+  const res = scene.game.canvas.height / scene.scale.height || 1;
+  const p = characterPixels(look, 'down', 'stand');
+  const { canvas, ctx } = makeCanvas(p.w, p.h);
+  p.data.forEach((col, i) => {
+    if (!col) return;
+    ctx.fillStyle = col;
+    ctx.fillRect(i % p.w, Math.floor(i / p.w), 1, 1);
+  });
+  const m = Math.max(1, Math.round((CARD_CHAR_H * res) / (p.h * 2)));
+  const key = `${playerKey}-card`;
+  addCanvasTexture(scene, key, upscaleCanvas(scale2x(canvas), m));
+  return scene.add.image(x, y, key).setOrigin(0.5, 1).setScale(CARD_CHAR_H / (p.h * 2 * m));
+}
 
 // Biểu tượng thẻ xanh (nút Thẻ HLV và tiêu đề)
 export function drawCardIcon(g, cx, cy, s = 1) {
@@ -128,7 +154,7 @@ function drawCard(scene, add, x0, y0, H, playerKey, { other, badges }) {
   g.fillEllipse(px, y0 + 196, 120, 28);
   g.fillStyle(0xbfe0ff, 0.85);
   g.fillEllipse(px, y0 + 192, 104, 20);
-  if (playerKey && scene.textures.exists(playerKey)) add(scene.add.image(px, y0 + 194, playerKey, 'down-stand').setOrigin(0.5, 1).setScale(1.7));
+  if (playerKey && scene.textures.exists(playerKey)) add(cardCharacter(scene, playerKey, px, y0 + 194));
   // 4 ô phụ kiện hai bên nhân vật (ô trống, không chữ). Sau này gán đồ trong ngăn Phụ kiện vào đây
   COSMETIC_SLOTS.forEach((_slot, i) => {
     const sx = px + (i % 2 ? 50 : -50 - SLOT);

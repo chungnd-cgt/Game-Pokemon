@@ -10,6 +10,7 @@
 //              E ghế công viên (2 ô ngang: EE) • X khúc gỗ đổ (2 ô ngang: XX) • O cây tán tròn (khối 2x2 như cây T)
 //              Y cây hoa anh đào lớn: ký tự đặt ở gốc (chỉ gốc là ô cản), tán hồng rộng 3x3 phủ các ô phía trên gốc
 //              (đi được bên dưới tán, tán vẽ đè lên nhân vật) • ô dưới tán phải là ô cỏ thường
+//              M cột đèn có hộp thư trước nhà của bạn (đọc được như biển báo, sáng ban đêm)
 //  Trong nhà:  # tường • . sàn • c quầy • m máy hồi phục • p chậu cây • P máy tính • b ghế • k kệ
 //              E thảm cửa ra • B giường • V TV • t bàn • d bàn thí nghiệm • M máy thí nghiệm
 //              o cột đá • v ^ < > ô gió / dòng nước đẩy người chơi theo hướng mũi tên (gym)
@@ -58,6 +59,7 @@ export const OUTDOOR_TILES = {
   X: { solid: true },
   O: { solid: true },
   Y: { solid: true },
+  M: { solid: true },
 };
 
 // Đồ trang trí nhiều ô cùng một ký tự: [rộng, cao]. Ghép khối theo thứ tự đọc (trái sang phải, trên xuống dưới):
@@ -129,7 +131,11 @@ export function garlandLights(rows, buildings) {
 
 // Vị trí quầng sáng ban đêm của đèn đường đôi Q (hai bóng đèn trên đỉnh cột, cao hơn ô gốc ~1.5 ô): toạ độ ô, có phần lẻ
 export function streetLampLights(rows) {
-  return rows.flatMap((r, y) => [...r].flatMap((ch, x) => (ch === 'Q' ? [{ x: x - 0.3, y: y - 1.55 }, { x: x + 0.3, y: y - 1.55 }] : [])));
+  return rows.flatMap((r, y) => [...r].flatMap((ch, x) => {
+    if (ch === 'Q') return [{ x: x - 0.3, y: y - 1.55 }, { x: x + 0.3, y: y - 1.55 }];
+    if (ch === 'M') return [{ x, y: y - 1.45 }]; // đèn hộp trên đỉnh cột đèn có hộp thư
+    return [];
+  }));
 }
 
 export const INDOOR_TILES = {

@@ -3,6 +3,7 @@ import { THEMES } from '../data/interiorThemes.js';
 import { PixelBuffer, hash, px, shadeHex } from './pixel.js';
 import {
   MACHINE_SLOTS, MACHINE_SCREEN, drawCenterCounter, drawChamfer, drawFloorEmblem, drawPedestal, drawProps, drawStool, drawYellowTable,
+  propFootprint,
 } from './props.js';
 
 export { MACHINE_SLOTS, MACHINE_SCREEN };
@@ -65,6 +66,14 @@ function drawFloor(ctx, ox, oy, x, y, t) {
 
 // lower: hàng tường sát sàn (giấy dán tường + chân tường), còn lại là phần tường phía trên
 function drawWall(ctx, ox, oy, lower, t) {
+  if (t.wallStyle === 'cottage') {
+    drawCottageWall(ctx, ox, oy, lower, t);
+    return;
+  }
+  if (t.wallStyle === 'stripes') {
+    drawStripedWall(ctx, ox, oy, lower, t);
+    return;
+  }
   if (!lower) {
     px(ctx, t.trim, ox, oy, TILE, TILE);
     px(ctx, t.trimDark, ox, oy + 4, TILE, 1);
@@ -74,6 +83,42 @@ function drawWall(ctx, ox, oy, lower, t) {
   px(ctx, t.wall, ox, oy, TILE, TILE);
   for (let i = 0; i < TILE; i += 4) px(ctx, t.stripe, ox + i, oy, 2, 12);
   px(ctx, t.base, ox, oy + 12, TILE, 3);
+  px(ctx, t.ink, ox, oy + 15, TILE, 1);
+}
+
+// Tường nhà bạn tầng 1: phía trên kem sọc ngang nhạt, diềm chấm xanh ngọc; hàng sát sàn giấy dán tường rêu nhạt
+// sọc dọc mảnh, chân tường gỗ cam đất
+function drawCottageWall(ctx, ox, oy, lower, t) {
+  if (!lower) {
+    px(ctx, t.trim, ox, oy, TILE, TILE);
+    px(ctx, shadeHex(t.trim, 0.25), ox, oy, TILE, 1);
+    for (const y of [4, 8]) px(ctx, t.trimDark, ox, oy + y, TILE, 1);
+    px(ctx, shadeHex(t.trim, 0.12), ox, oy + 11, TILE, 4);
+    for (let i = 1; i < TILE; i += 6) px(ctx, t.dash, ox + i, oy + 12, 3, 2);
+    px(ctx, t.trimDark, ox, oy + 15, TILE, 1);
+    return;
+  }
+  px(ctx, t.wall, ox, oy, TILE, TILE);
+  for (let i = 0; i < TILE; i += 4) px(ctx, t.stripe, ox + i, oy, 1, 11);
+  px(ctx, shadeHex(t.wall, -0.12), ox, oy, TILE, 1);
+  px(ctx, t.base, ox, oy + 11, TILE, 4);
+  px(ctx, shadeHex(t.base, 0.28), ox, oy + 11, TILE, 1);
+  px(ctx, t.ink, ox, oy + 15, TILE, 1);
+}
+
+// Tường phòng ngủ tầng 2: diềm kem phía trên, giấy dán tường sọc dọc vàng rêu, chân tường sẫm
+function drawStripedWall(ctx, ox, oy, lower, t) {
+  px(ctx, t.wall, ox, oy, TILE, TILE);
+  for (let i = 0; i < TILE; i += 4) px(ctx, t.stripe, ox + i + 1, oy, 2, TILE);
+  if (!lower) {
+    px(ctx, t.trim, ox, oy, TILE, 6);
+    px(ctx, shadeHex(t.trim, 0.25), ox, oy, TILE, 1);
+    px(ctx, t.trimDark, ox, oy + 5, TILE, 1);
+    px(ctx, shadeHex(t.wall, -0.2), ox, oy + 6, TILE, 1);
+    return;
+  }
+  px(ctx, t.base, ox, oy + 12, TILE, 3);
+  px(ctx, shadeHex(t.base, 0.3), ox, oy + 12, TILE, 1);
   px(ctx, t.ink, ox, oy + 15, TILE, 1);
 }
 
@@ -760,6 +805,14 @@ function drawRug(ctx, [x1, y1, x2, y2, base, edge, style]) {
     drawRoundRug(ctx, x1, y1, x2, y2, base, edge);
     return;
   }
+  if (style === 'octagon') {
+    drawOctagonRug(ctx, x1, y1, x2, y2, base, edge);
+    return;
+  }
+  if (style === 'wavy') {
+    drawWavyRug(ctx, x1, y1, x2, y2, base, edge);
+    return;
+  }
   const ox = x1 * TILE + 3;
   const oy = y1 * TILE + 3;
   const w = (x2 - x1 + 1) * TILE - 6;
@@ -801,6 +854,76 @@ function drawRoundRug(ctx, x1, y1, x2, y2, base, edge) {
   }
 }
 
+// Thảm bát giác (phòng khách nhà bạn): góc vát chéo, viền sẫm, nền đỏ có hoa văn gấm (các bông hoa thoi sáng / tối xen kẽ)
+function drawOctagonRug(ctx, x1, y1, x2, y2, base, edge) {
+  const ox = x1 * TILE + 1;
+  const oy = y1 * TILE + 2;
+  const w = (x2 - x1 + 1) * TILE - 2;
+  const h = (y2 - y1 + 1) * TILE - 4;
+  const cut = 12;
+  const dark = shadeHex(base, -0.2);
+  const light = shadeHex(base, 0.12);
+  for (let y = 0; y < h; y++) {
+    const c = Math.max(0, cut - y, cut - (h - 1 - y));
+    px(ctx, edge, ox + c, oy + y, w - c * 2, 1);
+    if (y < 2 || y > h - 3) continue;
+    const ci = Math.max(0, cut - y + 1, cut - (h - 2 - y));
+    for (let x = ci + 2; x < w - ci - 2; x++) {
+      // hoa văn gấm: lưới hình thoi 12px, bông hoa nhỏ ở tâm, mép thoi sẫm
+      const gx = ((x + 6) % 12) - 6;
+      const gy = ((y + 6) % 12) - 6;
+      const d = Math.abs(gx) + Math.abs(gy);
+      const alt = (Math.floor((x + 6) / 12) + Math.floor((y + 6) / 12)) % 2;
+      let col = base;
+      if (d === 6) col = dark;
+      else if (d < 3) col = alt ? light : dark;
+      else if (d === 3 && (gx === 0 || gy === 0)) col = light;
+      px(ctx, col, ox + x, oy + y, 1, 1);
+    }
+  }
+}
+
+// Thảm lượn sóng (phòng ngủ): mép uốn sóng, các vòng tím ngoài – hồng – vàng, lòng tím có dải răng cưa vàng và chấm vàng
+function drawWavyRug(ctx, x1, y1, x2, y2, base, edge) {
+  const ox = x1 * TILE;
+  const oy = y1 * TILE;
+  const w = (x2 - x1 + 1) * TILE;
+  const h = (y2 - y1 + 1) * TILE;
+  const cx = w / 2;
+  const cy = h / 2;
+  const pink = '#e8a0c0';
+  const outer = shadeHex(base, -0.1);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      // khoảng cách tới mép (hình chữ nhật bo tròn) cộng sóng theo chu vi
+      const dx = Math.max(0, Math.abs(x + 0.5 - cx) - (cx - 14));
+      const dy = Math.max(0, Math.abs(y + 0.5 - cy) - (cy - 14));
+      const r = Math.sqrt(dx * dx + dy * dy);
+      const wave = Math.sin((x + y * 1.3) / 3.2) * 1.2 + Math.cos((x * 1.1 - y) / 4) * 0.8;
+      const d = 13 - r + wave * 0.6;
+      if (d < 0) continue;
+      let col = base;
+      if (d < 1.2) col = shadeHex(base, -0.35);
+      else if (d < 3.5) col = outer;
+      else if (d < 6) col = pink;
+      else if (d < 8.5) col = edge;
+      else {
+        // lòng thảm: dải răng cưa vàng hai hàng và chấm vàng ở giữa
+        const ix = x - 14;
+        const iy = y - 14;
+        const zig = Math.abs(((ix % 12) + 12) % 12 - 6);
+        const band1 = iy >= 2 + zig * 0.6 && iy <= 5 + zig * 0.6;
+        const band2 = h - 28 - iy >= 2 + zig * 0.6 && h - 28 - iy <= 5 + zig * 0.6;
+        // chấm tròn cách nhau 14px tính từ tâm, chỉ những chấm nằm trọn trong lòng thảm
+        const k = Math.round((x + 0.5 - cx) / 14);
+        const dot = Math.abs(y + 0.5 - cy) < 2.5 && Math.abs(x + 0.5 - cx - k * 14) < 2.5 && Math.abs(k * 14) <= cx - 20;
+        if (band1 || band2 || dot) col = edge;
+      }
+      px(ctx, col, ox + x, oy + y, 1, 1);
+    }
+  }
+}
+
 // Thảm trải kín các hàng y1-y2 từ tường này sang tường kia (Poké Mart, map.carpet): nền xanh hoạ tiết hình thoi đan nhau
 // mỗi ô một hình thoi, viền nẹp vàng đất chạy ngang ở mép trên và mép dưới. Màu theo bảng màu nội thất (carpet...)
 function drawCarpet(ctx, map, { y1, y2 }, t) {
@@ -823,17 +946,70 @@ function drawCarpet(ctx, map, { y1, y2 }, t) {
 }
 
 // Thảm cửa ra. Cửa ra rộng 2 ô (hai ô E liền nhau) thì nối thành một tấm: joinL / joinR là ô bên trái / phải cũng là thảm
-function drawMat(ctx, ox, oy, joinL = false, joinR = false) {
+// colors: [viền, mặt, sọc] (theme.mat, mặc định cam)
+function drawMat(ctx, ox, oy, joinL = false, joinR = false, colors = ['#7a2810', '#e06030', '#f08850']) {
   const x0 = joinL ? 0 : 1; // viền ngoài
   const x1 = joinR ? 16 : 15;
   const i0 = joinL ? 0 : 2; // mặt thảm
   const i1 = joinR ? 16 : 14;
-  px(ctx, '#7a2810', ox + x0, oy + 3, x1 - x0, 12);
-  px(ctx, '#e06030', ox + i0, oy + 4, i1 - i0, 10);
-  for (const dy of [6, 9, 12]) px(ctx, '#f08850', ox + i0, oy + dy, i1 - i0, 1);
+  px(ctx, colors[0], ox + x0, oy + 3, x1 - x0, 12);
+  px(ctx, colors[1], ox + i0, oy + 4, i1 - i0, 10);
+  for (const dy of [6, 9, 12]) px(ctx, colors[2], ox + i0, oy + dy, i1 - i0, 1);
 }
 
-// Đồ treo trên tường sau (map.wallDecor: { cột x: 'photo' | 'poster' | 'calendar' | 'clock' }, ):
+// Dải gạch xám ô lớn ở hàng cửa ra (map.foyer, màu theo theme.foyer): mỗi viên rộng 1 ô, có mép sáng và mạch tối
+function drawFoyerTile(ctx, ox, oy, x, f) {
+  px(ctx, x % 2 ? f.floorAlt : f.floor, ox, oy, TILE, TILE);
+  px(ctx, shadeHex(f.floor, 0.12), ox, oy, TILE, 1);
+  px(ctx, f.grout, ox, oy + 15, TILE, 1);
+  px(ctx, f.grout, ox + 15, oy, 1, TILE);
+  px(ctx, f.grout, ox, oy + 7, TILE, 1);
+  px(ctx, f.grout, ox + 7, oy + 8, 1, 7);
+}
+
+// Đồ treo rộng nhiều ô (map.wallDecor): mép dưới sát chân tường hàng sát sàn, vươn lên phần tường phía trên
+const WIDE_WALL_DECOR = {
+  // Cửa sổ có mái hiên vải sọc nâu trắng mép lượn sóng, khung gỗ sẫm, 4 ô kính xanh nhạt, bậu cửa
+  awning() {
+    const p = new PixelBuffer(24, 27);
+    p.rect(3, 9, 18, 14, '#3a4a3a');
+    p.rect(4, 10, 16, 12, '#2a3a30');
+    for (const [gx, gy] of [[5, 11], [12, 11], [5, 17], [12, 17]]) {
+      p.rect(gx, gy, 7, 5, '#a8d0e0');
+      p.rect(gx, gy, 7, 1, '#d8f0f8');
+      p.rect(gx, gy, 2, 3, '#d8f0f8');
+    }
+    p.rect(2, 22, 20, 2, '#8a6a44');
+    p.rect(2, 22, 20, 1, '#c09868');
+    // mái hiên: các sọc dọc nâu / kem, rủ xuống thành mép lượn
+    for (let x = 0; x < 24; x++) {
+      const stripe = Math.floor(x / 4) % 2 ? '#f4ecd8' : '#a8743c';
+      const drop = 7 + (x % 4 === 1 || x % 4 === 2 ? 2 : 1);
+      p.rect(x, 2, 1, drop, stripe);
+      p.set(x, 2, Math.floor(x / 4) % 2 ? '#ffffff' : '#c8945c');
+    }
+    p.rect(1, 0, 22, 2, '#7a4a24');
+    p.rect(1, 0, 22, 1, '#a8743c');
+    p.outline(-0.5);
+    return p;
+  },
+  // TV màn hình phẳng lớn treo tường (phòng ngủ): viền đen, mặt kính xanh ngọc, vệt sáng chéo, đèn nguồn
+  wallTv() {
+    const p = new PixelBuffer(52, 26);
+    p.rect(0, 0, 52, 24, '#3a3e48');
+    p.rect(1, 1, 50, 22, '#1e2028');
+    p.rect(3, 3, 46, 18, '#3aa8b8');
+    p.rect(3, 3, 46, 7, '#58c0cc');
+    for (let i = 0; i < 6; i++) p.rect(8 + i, 3 + i, 4, 1, '#a8e8ee');
+    p.rect(3, 19, 46, 2, '#2a8a9a');
+    p.rect(40, 22, 2, 1, '#48a8f8');
+    p.rect(22, 24, 8, 2, '#2a2c34');
+    p.outline(-0.5);
+    return p;
+  },
+};
+
+// Đồ treo trên tường sau (map.wallDecor: { cột x: 'photo' | 'poster' | 'calendar' | 'clock' | 'awning' | 'wallTv' }, ):
 // vẽ trên hàng tường sát sàn, nằm dưới đồ đạc cao (tủ sách, tủ lạnh) nếu chồng lên nhau
 function drawWallDecor(ctx, map) {
   let row = 0;
@@ -841,6 +1017,12 @@ function drawWallDecor(ctx, map) {
   const oy = (row - 1) * TILE;
   for (const [col, kind] of Object.entries(map.wallDecor ?? {})) {
     const ox = Number(col) * TILE;
+    if (WIDE_WALL_DECOR[kind]) {
+      // đồ treo rộng hơn một ô: tâm đặt giữa cột col (col có thể lẻ, vd 1.5 là giữa hai cột 1 và 2)
+      const p = WIDE_WALL_DECOR[kind]();
+      p.drawTo(ctx, Math.round(ox + TILE / 2 - p.w / 2), oy + TILE - p.h - 1);
+      continue;
+    }
     const p = new PixelBuffer(TILE, TILE);
     if (kind === 'clock') {
       p.ellipse(8, 5, 5, 5, '#8a5a30');
@@ -881,6 +1063,13 @@ export function drawInterior(map, ground, objects, over = objects) {
   const t = THEMES[map.theme];
   // Máy hồi phục (ô 'mm' sau quầy Pokémon Center) là đồ đạc lớn như map.props
   const machines = [];
+  // Ô nằm dưới đồ đạc lớn (map.props) chỉ vẽ sàn: hình đồ đạc do props vẽ. Nhờ vậy ô vẫn giữ ký tự có ý nghĩa
+  // (giường B, TV V, cầu thang S / s, ghế [ ]) mà dùng hình riêng (nhà của bạn)
+  const covered = new Set();
+  for (const prop of map.props ?? []) {
+    const { w, h } = propFootprint(prop);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) covered.add(`${prop.x + i},${prop.y + j}`);
+  }
   for (let y = 0; y < map.height; y++) {
     for (let x = 0; x < map.width; x++) {
       const ch = map.tileAt(x, y);
@@ -894,8 +1083,10 @@ export function drawInterior(map, ground, objects, over = objects) {
         drawWall(ground, ox, oy, true, t);
         drawBigDoor(ground, ox, oy, t);
       }
+      else if (map.foyer && t.foyer && y === map.height - 1) drawFoyerTile(ground, ox, oy, x, t.foyer);
       else drawFloor(ground, ox, oy, x, y, t);
       if (ch !== 'Z' && map.tileAt(x, y - 1) === 'Z') px(ground, 'rgba(8,10,20,0.45)', ox, oy, TILE, 3);
+      if (covered.has(`${x},${y}`)) continue;
 
       if (ch === 'c' && t.uCounter) drawCenterCounter(objects, ox, oy, map, x, y, t);
       else if (ch === 'c') drawCounter(objects, ox, oy, map.tileAt(x - 1, y) === 'c', map.tileAt(x + 1, y) === 'c', t);
@@ -908,7 +1099,7 @@ export function drawInterior(map, ground, objects, over = objects) {
       else if (ch === 'b') drawBench(objects, ox, oy);
       else if (ch === 'k' && map.shelfGoods === 'bikes') drawBikeStand(objects, ox, oy, x, y, isWall(map.tileAt(x, y - 1)));
       else if (ch === 'k') drawShelf(objects, ox, oy, x, y, isWall(map.tileAt(x, y - 1)));
-      else if (ch === 'E') drawMat(ground, ox, oy, map.tileAt(x - 1, y) === 'E', map.tileAt(x + 1, y) === 'E');
+      else if (ch === 'E') drawMat(ground, ox, oy, map.tileAt(x - 1, y) === 'E', map.tileAt(x + 1, y) === 'E', t.mat);
       else if (ch === 'B') drawBed(objects, ox, oy, map.tileAt(x, y - 1) !== 'B', map.bedColor);
       else if (ch === 'V') drawTV(objects, ox, oy, map.tileAt(x - 1, y) !== 'V', map.tileAt(x + 1, y) !== 'V');
       else if (ch === 't') drawTable(objects, ox, oy, map, x, y, WOOD_TABLE);

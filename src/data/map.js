@@ -11,12 +11,19 @@ import { furnishHouses } from './npcHouses.js';
 import { INDOOR_TILES, OUTDOOR_TILES, garlandLights, lanternPoleLights, streetLampLights } from './tiles.js';
 
 // Các bản đồ trong game (ký tự ô: xem data/tiles.js).
-// warps: ô chuyển sang bản đồ khác khi bước lên { x, y, to, tx, ty, facing, cave } (cave: hiệu ứng ra vào hang)
+// warps: ô chuyển sang bản đồ khác khi bước lên { x, y, to, tx, ty, facing, cave, enter } (cave: hiệu ứng ra vào hang;
+//  enter: chỉ bước vào được theo hướng này, vd cầu thang chỉ vào từ phía thảm)
 // heal: chỗ đứng trước Y tá Joy (Pokémon Center), thua trận / dùng Escape Rope thì về đây
 // place: khu vực trên bản đồ vùng (data/region.js); trong nhà thì lấy theo bản đồ ngoài cửa
 
+// Cầu thang trong nhà 2 tầng (nhà bạn, nhà Gary): cầu thang 2 ô ở góc trên bên phải (x 13-14, y 2), thảm đỏ ngay bên trái
+// (x 12). Chỉ ô cầu thang sát thảm (x 13) là ô chuyển tầng, và chỉ bước vào được từ thảm (đi sang phải, enter), ô còn lại
+// là thân cầu thang (cản). Lên / xuống tới nơi thì đứng trên thảm đỏ của tầng kia, quay mặt ra phòng (sang trái)
+// Đi cầu thang có hiệu ứng leo lên / bước xuống (WorldScene.stairWalk), lên / xuống theo ký tự ô cầu thang (S / s)
+const STAIRS = (to) => ({ x: 13, y: 2, to, tx: 12, ty: 2, facing: 'left', enter: 'right', stairs: true });
+
 const MAP_DEFS = {
-  // Thị trấn Pallet: thị trấn nhỏ chỉ có 4 ngôi nhà (nhà bạn, nhà Gary, nhà hàng xóm, phòng thí nghiệm).
+  // Thị trấn Pallet: thị trấn nhỏ chỉ có 3 toà nhà (nhà bạn, nhà Gary, phòng thí nghiệm); bà Tư và bé Na ở vườn bên hồ.
   // Không có Pokémon Center / Poké Mart (ở Thị trấn Lục Bình): chỗ hồi phục duy nhất là nhà bạn (mẹ).
   // Lối ra phía bắc sang Tuyến đường 2 phải băng qua bụi cỏ duy nhất của thị trấn.
   // Hồ nước phía nam chảy ra Sông Lục Bình (lướt nước mới đi được, xem river1).
@@ -36,13 +43,13 @@ const MAP_DEFS = {
       'TT...........=..............TT',
       'TT.......f...=...f..........TT',
       'TT...........=..............TT',
-      'TT.....s.....=.....s......Y.TT',
+      'TTM..........=.....s......Y.TT',
       'TT.========================.TT',
-      'TT......eeee.=Q.............TT',
-      'TT......ffff.=...........OO.TT',
-      'TT......ffff.=...........OO.TT',
-      'TT......h..h.=..............TT',
-      'TT.a=aEEu....=...s.......f.kTT',
+      'TT.OO...eeee.=Q.............TT',
+      'TT.OO.f.ffff.=...........OO.TT',
+      'TT...ff.ffff.=...........OO.TT',
+      'TT.f....h..h.=..............TT',
+      'TT....EEu....=...s.......f.kTT',
       'TT.========================.TT',
       'TT....wwwwwwwwwwwwwwwwww....TT',
       'TT...wwwwwwwwwwwwwwwwwwww...TT',
@@ -64,10 +71,11 @@ const MAP_DEFS = {
     ],
     // Đi vào cửa (đi lên) thì sang bản đồ `to`
     buildings: [
-      // Bên trái đường: nhà bạn, nhà bà Tư • bên phải đường: nhà Gary, phòng thí nghiệm
-      { type: 'house', x: 3, y: 7, w: 4, h: 4, door: { x: 4, y: 10 }, to: 'home', floors: 2 },
-      { type: 'house', x: 20, y: 7, w: 4, h: 4, door: { x: 21, y: 10 }, to: 'garyHome', roof: 'houseRed', floors: 2 },
-      { type: 'house', x: 3, y: 12, w: 4, h: 4, door: { x: 4, y: 15 }, to: 'palletHouse', roof: 'houseGreen' },
+      // Bên trái đường: nhà bạn (phía dưới là vườn nhỏ của bà Tư) • bên phải đường: nhà Gary, phòng thí nghiệm
+      // Nhà của bạn: kiểu nhà gỗ mái ngói đỏ có ống khói (style 'cottage', gfx/world.js: drawCottage)
+      { type: 'house', x: 3, y: 7, w: 4, h: 4, door: { x: 4, y: 10 }, to: 'home', floors: 2, style: 'cottage' },
+      // Nhà Gary: cùng kiểu nhà gỗ nhưng mái ngói xanh dương, cửa xanh
+      { type: 'house', x: 20, y: 7, w: 4, h: 4, door: { x: 21, y: 10 }, to: 'garyHome', roof: 'blue', floors: 2, style: 'cottage' },
       // Phòng thí nghiệm to hơn nhà dân (7x5 ô), cửa ở giữa nhìn thẳng ra đường
       { type: 'lab', x: 18, y: 12, w: 7, h: 5, door: { x: 21, y: 16 }, to: 'lab' },
     ],
@@ -78,163 +86,220 @@ const MAP_DEFS = {
       { x: 3, y: 20, kind: 'item', id: 'r1-antidote', item: 'antidote', qty: 2 },
     ],
     signs: {
-      '7,10': ['NHÀ CỦA BẠN', 'Về nhà nghỉ một lát là mẹ chăm Pokémon cho khoẻ lại.'],
+      '2,10': ['NHÀ CỦA BẠN', 'Về nhà nghỉ một lát là mẹ chăm Pokémon cho khoẻ lại.'],
       '19,10': ['NHÀ GARY'],
       '11,6': ['THỊ TRẤN PALLET', '↑ Bụi cỏ phía bắc, Tuyến đường 2 và Thị trấn Lục Bình', '↓ Hồ nước chảy ra Sông Lục Bình'],
       '17,16': ['PHÒNG THÍ NGHIỆM POKéMON', 'Giáo sư Oak, chuyên gia hàng đầu về Pokémon.'],
     },
   },
 
-  // Nhà của bạn, tầng 1: phòng khách (bộ sofa đối xứng hai bên bàn nước, mẹ ngồi sofa bên phải) và góc bếp.
-  // Cầu thang lên tầng 2 ở góc trên bên phải.
+  // Nhà của bạn, tầng 1 (15x11): sàn gạch xám, sát tường sau từ trái sang phải là tủ lạnh, bếp (bồn rửa + bếp nấu), tủ ngăn
+  // kéo, TV trên kệ trắng, lò sưởi gạch, thảm đỏ và cầu thang lên tầng 2 (2 ô, góc trên bên phải). Hai cửa sổ có mái hiên.
+  // Giữa phòng: thảm bát giác đỏ, bàn ăn trải khăn caro với 4 ghế đẩu ở bốn góc (ô [ ]: ghế quay mặt vào bàn), mẹ ngồi ghế
+  // trên bên phải. Đồ đạc vẽ theo props (gfx/props.js), ô bên dưới vẫn giữ ký tự riêng (F c k V S [ ] t)
   home: {
     name: 'Nhà của bạn – Tầng 1',
     indoor: true,
-    theme: 'home',
+    theme: 'playerHome',
     tiles: INDOOR_TILES,
     fallback: '#',
+    foyer: true, // hàng cửa ra lát gạch xám
     rows: [
-      '###########',
-      '###########',
-      'FcckVVV..pS',
-      '...........',
-      '...[ttt]...',
-      '...[ttt]...',
-      '...........',
-      '...........',
-      'p..EE.....p',
+      '###############',
+      '###############',
+      'Fcck.VV.ggg..Sg',
+      '...............',
+      '...............',
+      '....[tt].......',
+      '....[tt].......',
+      '...............',
+      '...............',
+      '...............',
+      '....EE.........',
     ],
-    // Thảm trải sàn dưới bộ sofa: [x1, y1, x2, y2, màu nền, màu viền] (tính cả hai đầu)
-    rugs: [[2, 3, 8, 6, '#c8604a', '#f0d8a8']],
-    // Đồ treo tường sau (gfx/interior.js: drawWallDecor): { cột x: loại }
-    wallDecor: { 5: 'photo', 8: 'clock' },
-    warps: [{ x: 10, y: 2, to: 'home2f', tx: 10, ty: 3, facing: 'down' }],
+    props: [
+      { kind: 'tallFridge', x: 0, y: 2 },
+      { kind: 'kitchen', x: 1, y: 2 },
+      { kind: 'drawers', x: 3, y: 2 },
+      { kind: 'tvStand', x: 5, y: 2 },
+      { kind: 'fireplace', x: 8, y: 2 },
+      { kind: 'stairMat', x: 12, y: 2 },
+      { kind: 'stairsUp', x: 13, y: 2 },
+      { kind: 'clothTable', x: 5, y: 5 },
+      ...[[4, 5], [4, 6], [7, 5], [7, 6]].map(([x, y]) => ({ kind: 'diningStool', x, y })),
+    ],
+    // Thảm trải sàn: [x1, y1, x2, y2, màu nền, màu viền, kiểu] (tính cả hai đầu). Thảm bát giác đỏ hoa văn gấm dưới bàn ăn
+    rugs: [[3, 4, 8, 7, '#b82c2c', '#7a1418', 'octagon']],
+    // Đồ treo tường sau (gfx/interior.js: drawWallDecor): { cột x: loại }, cột lẻ (1.5) là giữa hai cột
+    wallDecor: { 1.5: 'awning', 11.75: 'awning' },
+    warps: [STAIRS('home2f')],
     // Đứng trước đồ đạc bấm Enter: lời mô tả (cùng cơ chế với biển báo)
     signs: {
       '0,2': ['Tủ lạnh đầy ắp đồ ăn mẹ vừa đi chợ về.'],
-      '1,2': ['Bồn rửa bát sạch bong, cửa sổ nhìn ra vườn.'],
+      '1,2': ['Bồn rửa bát sạch bong, cửa sổ phía trên nhìn ra vườn.'],
       '2,2': ['Nồi canh trên bếp đang sôi lăn tăn, thơm phức.'],
-      '3,2': ['Kệ sách của mẹ: sách dạy nấu ăn và mấy cuốn tạp chí về Pokémon.'],
-      ...Object.fromEntries([4, 5, 6].map((x) => [`${x},2`, ['TV đang chiếu bản tin thời tiết vùng Sơn Thủy.', 'Hôm nay trời đẹp, rất hợp để lên đường!']])),
+      '3,2': ['Tủ ngăn kéo của mẹ: khăn trải bàn, kim chỉ và mấy cuốn sổ công thức nấu ăn.'],
+      ...Object.fromEntries([5, 6].map((x) => [`${x},2`, ['TV đang chiếu bản tin thời tiết vùng Sơn Thủy.', 'Hôm nay trời đẹp, rất hợp để lên đường!']])),
+      ...Object.fromEntries([8, 9, 10].map((x) => [`${x},2`, ['Lò sưởi tí tách, cả phòng khách ấm áp.']])),
+      ...Object.fromEntries([5, 6].flatMap((x) => [5, 6].map((y) => [`${x},${y}`, ['Bàn ăn trải khăn caro. Tách trà của mẹ vẫn còn nóng.']]))),
     },
-    entry: { x: 3, y: 7 }, // chỗ đứng khi vừa vào nhà
+    entry: { x: 4, y: 9 }, // chỗ đứng khi vừa vào nhà
     exit: { to: 'route1', x: 3, y: 15 }, // bước lên thảm E thì ra chỗ này
   },
 
-  // Tầng 2: phòng ngủ của bạn (chơi mới thì thức dậy ở đây). Cầu thang xuống ở góc trên bên phải.
+  // Tầng 2 (15x11): phòng ngủ của bạn (chơi mới thì thức dậy cạnh giường). Sát tường sau: kệ sách thấp, tủ ngăn kéo, máy chơi
+  // game, bàn máy tính; TV lớn treo tường, hai gối ngồi bệt bên dưới. Ghế tập tạ bên trái, giường đôi nằm ngang góc dưới bên
+  // trái, thảm lượn sóng tím vàng giữa phòng. Cầu thang xuống 2 ô ở góc trên bên phải (thẳng chỗ cầu thang lên ở tầng 1)
   home2f: {
     name: 'Nhà của bạn – Phòng ngủ',
     place: 'pallet',
     indoor: true,
-    theme: 'home',
+    theme: 'playerRoom',
     tiles: INDOOR_TILES,
     fallback: '#',
     rows: [
-      '###########',
-      '###########',
-      'Bkw.VVV..ps',
-      'B..........',
-      '...........',
-      '...........',
-      '...........',
-      'p.........p',
+      '###############',
+      '###############',
+      'kgggg........sg',
+      '.......gg......',
+      'ggg............',
+      'ggg............',
+      '...............',
+      '...............',
+      'BBB............',
+      'BBB............',
+      '...............',
     ],
-    rugs: [[3, 3, 7, 5, '#4a78c8', '#f0e0b0']],
-    wallDecor: { 3: 'poster', 7: 'calendar' },
-    warps: [{ x: 10, y: 2, to: 'home', tx: 10, ty: 3, facing: 'down' }],
+    props: [
+      { kind: 'lowBookshelf', x: 0, y: 2 },
+      { kind: 'drawers', x: 1, y: 2 },
+      { kind: 'gameConsole', x: 2, y: 2 },
+      { kind: 'pcDesk', x: 3, y: 2 },
+      { kind: 'stairMat', x: 12, y: 2 },
+      { kind: 'stairsDown', x: 13, y: 2 },
+      { kind: 'cushion', x: 7, y: 3, color: '#a868b8' },
+      { kind: 'cushion', x: 8, y: 3, color: '#5a8ac8' },
+      { kind: 'weightBench', x: 0, y: 4 },
+      { kind: 'bigBed', x: 0, y: 8 },
+    ],
+    rugs: [[5, 5, 10, 8, '#9a58a8', '#e8d070', 'wavy']],
+    wallDecor: { 7.5: 'wallTv' },
+    warps: [STAIRS('home')],
     signs: {
-      '0,2': ['Giường của bạn. Chăn gối vẫn còn ấm.'],
-      '0,3': ['Giường của bạn. Chăn gối vẫn còn ấm.'],
-      '1,2': ['Kệ sách đầy truyện tranh và sách về Pokémon.'],
-      '2,2': ['Bàn học của bạn. Vở bài tập vẫn còn mở dở...'],
-      ...Object.fromEntries([4, 5, 6].map((x) => [`${x},2`, ['Máy chơi game đang cắm vào TV.', 'Hôm nay là ngày quan trọng, chơi sau nhé!']])),
+      '0,2': ['Kệ sách đầy truyện tranh và sách về Pokémon. Cuốn trên nóc là "Cẩm nang Huấn luyện viên".'],
+      '1,2': ['Tủ quần áo của bạn. Bộ đồ đi đường mẹ đã gấp sẵn.'],
+      '2,2': ['Máy chơi game đang cắm vào TV.', 'Hôm nay là ngày quan trọng, chơi sau nhé!'],
+      ...Object.fromEntries([3, 4].map((x) => [`${x},2`, ['Máy tính của bạn. Hộp thư có lời nhắn của Giáo sư Oak: "Ghé phòng thí nghiệm nhé!"']])),
+      ...Object.fromEntries([6, 7, 8, 9].map((x) => [`${x},1`, ['TV lớn treo tường. Màn hình đang chờ máy chơi game khởi động.']])),
+      ...Object.fromEntries([7, 8].map((x) => [`${x},3`, ['Gối ngồi bệt êm ái, chỗ quen thuộc mỗi lần chơi game.']])),
+      ...Object.fromEntries([0, 1, 2].flatMap((x) => [4, 5].map((y) => [`${x},${y}`, ['Ghế tập tạ. Muốn làm Huấn luyện viên thì phải khoẻ đã!']]))),
+      ...Object.fromEntries([0, 1, 2].flatMap((x) => [8, 9].map((y) => [`${x},${y}`, ['Giường của bạn. Chăn gối vẫn còn ấm.']]))),
     },
   },
 
-  // Nhà Gary 2 tầng: tầng 1 có chị Đào (chị gái Gary, biết tin Gary đang ở đâu), tầng 2 là phòng của Gary
+  // Nhà Gary 2 tầng, tầng 1 (15x11): bố trí như nhà bạn nhưng sàn gỗ ván, TV kệ đen, lò sưởi đá xám, thảm bát giác vàng rêu.
+  // Chị Đào (chị gái Gary, biết tin Gary đang ở đâu) ngồi ghế đẩu dưới bên trái bàn ăn. Tầng 2 là phòng của Gary
   garyHome: {
     name: 'Nhà Gary – Tầng 1',
     indoor: true,
-    theme: 'home',
+    theme: 'garyHome',
     tiles: INDOOR_TILES,
     fallback: '#',
+    foyer: true, // hàng cửa ra lát gạch xám
     rows: [
-      '###########',
-      '###########',
-      'Fck.VVV..pS',
-      '...........',
-      '...[ttt]...',
-      '...[ttt]...',
-      '...........',
-      'p..EE.....p',
+      '###############',
+      '###############',
+      'Fcck.VV.ggg..Sg',
+      '...............',
+      '...............',
+      '....[tt].......',
+      '....[tt].......',
+      '...............',
+      '...............',
+      '...............',
+      '....EE.........',
     ],
-    rugs: [[2, 3, 8, 6, '#6a8ac8', '#f0e0b0']],
-    wallDecor: { 7: 'photo' },
-    warps: [{ x: 10, y: 2, to: 'garyHome2f', tx: 10, ty: 3, facing: 'down' }],
+    props: [
+      { kind: 'tallFridge', x: 0, y: 2 },
+      { kind: 'kitchen', x: 1, y: 2 },
+      { kind: 'drawers', x: 3, y: 2 },
+      { kind: 'tvStand', x: 5, y: 2, alt: true },
+      { kind: 'fireplace', x: 8, y: 2, alt: true },
+      { kind: 'stairMat', x: 12, y: 2 },
+      { kind: 'stairsUp', x: 13, y: 2 },
+      { kind: 'clothTable', x: 5, y: 5 },
+      ...[[4, 5], [4, 6], [7, 5], [7, 6]].map(([x, y]) => ({ kind: 'diningStool', x, y })),
+    ],
+    rugs: [[3, 4, 8, 7, '#a8a030', '#6a6418', 'octagon']],
+    wallDecor: { 1.5: 'awning', 11.75: 'awning' },
+    warps: [STAIRS('garyHome2f')],
     signs: {
       '0,2': ['Tủ lạnh dán đầy ảnh Gary chụp với Pokémon.'],
-      '2,2': ['Kệ sách: "Cẩm nang trở thành Nhà vô địch", "Bí kíp luyện Pokémon"... đều của Gary.'],
-      ...Object.fromEntries([4, 5, 6].map((x) => [`${x},2`, ['TV đang chiếu trận đấu Liên minh Pokémon.']])),
+      '1,2': ['Bồn rửa bát. Cốc của Gary in hình Pokémon hệ Rồng.'],
+      '2,2': ['Chị Đào đang hầm món gì đó, thơm cả nhà.'],
+      '3,2': ['Tủ ngăn kéo: "Cẩm nang trở thành Nhà vô địch", "Bí kíp luyện Pokémon"... đều của Gary.'],
+      ...Object.fromEntries([5, 6].map((x) => [`${x},2`, ['TV đang chiếu trận đấu Liên minh Pokémon.']])),
+      ...Object.fromEntries([8, 9, 10].map((x) => [`${x},2`, ['Lò sưởi ốp đá xám, lửa cháy đều. Trên bệ có cúp nhỏ Gary thắng hồi bé.']])),
+      ...Object.fromEntries([5, 6].flatMap((x) => [5, 6].map((y) => [`${x},${y}`, ['Bàn ăn trải khăn caro. Tách trà của chị Đào còn bốc khói.']]))),
     },
-    entry: { x: 3, y: 6 },
+    entry: { x: 4, y: 9 },
   },
 
-  // Tầng 2 nhà Gary: phòng riêng của Gary (Gary ở đây cho tới khi bạn nhận Pokémon). Cầu thang xuống ở góc trên bên phải
+  // Tầng 2 nhà Gary (15x11): phòng riêng của Gary (Gary ở đây cho tới khi bạn nhận Pokémon), tường xanh dương, sàn gỗ.
+  // Sát tường sau: tủ ngăn kéo, bàn máy tính, thùng rác, kệ sách rộng xanh ngọc; TV lớn treo tường, hai gối ngồi bệt bên dưới.
+  // Giường chăn xanh nằm ngang góc dưới bên trái, bàn gỗ hai ghế đẩu góc dưới bên phải (mỗi bên một tấm thảm lượn sóng),
+  // hai chậu cây cảnh ở góc. Cầu thang xuống 2 ô ở góc trên bên phải (thẳng chỗ cầu thang lên ở tầng 1)
   garyHome2f: {
     name: 'Nhà Gary – Phòng của Gary',
     place: 'pallet',
     indoor: true,
-    theme: 'home',
+    theme: 'garyRoom',
     tiles: INDOOR_TILES,
     fallback: '#',
     rows: [
-      '###########',
-      '###########',
-      'Bkw.VVV..ps',
-      'B..........',
-      '...........',
-      '...........',
-      '...........',
-      'p.........p',
+      '###############',
+      '###############',
+      'ggggkk.......sg',
+      '.......gg......',
+      '...............',
+      '...............',
+      '...............',
+      'BBB........ttg.',
+      'BBB.......gtt..',
+      '...............',
+      '.............gg',
     ],
-    rugs: [[3, 3, 7, 5, '#c84848', '#f0e0b0']],
-    bedColor: '#d04848', // chăn đỏ của Gary
-    wallDecor: { 3: 'poster', 7: 'photo' },
-    warps: [{ x: 10, y: 2, to: 'garyHome', tx: 10, ty: 3, facing: 'down' }],
-    signs: {
-      '0,2': ['Giường của Gary. Chăn gối vứt bừa bộn, chắc sáng nay dậy vội.'],
-      '0,3': ['Giường của Gary. Chăn gối vứt bừa bộn, chắc sáng nay dậy vội.'],
-      '1,2': ['Kệ đầy sách chiến thuật đấu Pokémon. Cuốn nào cũng gạch chân chi chít.'],
-      '2,2': ['Bàn học của Gary. Trên bàn có tờ giấy ghi: "Mục tiêu: Nhà vô địch vùng Sơn Thủy!"'],
-      ...Object.fromEntries([4, 5, 6].map((x) => [`${x},2`, ['TV đang chiếu lại trận chung kết Liên minh Pokémon.', 'Gary xem đi xem lại cả chục lần rồi.']])),
-    },
-  },
-
-  // Nhà hàng xóm: bà Tư và bé Na
-  palletHouse: {
-    name: 'Nhà bà Tư',
-    indoor: true,
-    theme: 'home',
-    tiles: INDOOR_TILES,
-    fallback: '#',
-    rows: [
-      '###########',
-      '###########',
-      'kk..VVVpFcc',
-      '...........',
-      '....ttt....',
-      '....ttt....',
-      '...........',
-      'p..EE.....p',
+    props: [
+      { kind: 'drawers', x: 0, y: 2 },
+      { kind: 'pcDesk', x: 1, y: 2 },
+      { kind: 'trashBin', x: 3, y: 2 },
+      { kind: 'wideBookshelf', x: 4, y: 2 },
+      { kind: 'stairMat', x: 12, y: 2 },
+      { kind: 'stairsDown', x: 13, y: 2 },
+      { kind: 'cushion', x: 7, y: 3, color: '#a868b8' },
+      { kind: 'cushion', x: 8, y: 3, color: '#7a98c0' },
+      { kind: 'bigBed', x: 0, y: 7, color: '#2a7ab0' },
+      { kind: 'woodTable', x: 11, y: 7 },
+      { kind: 'boxStool', x: 13, y: 7 },
+      { kind: 'boxStool', x: 10, y: 8 },
+      { kind: 'topiary', x: 13, y: 10 },
+      { kind: 'topiary', x: 14, y: 10 },
     ],
-    rugs: [[3, 3, 7, 6, '#c8a04a', '#f8e8c0']],
-    wallDecor: { 2: 'clock' },
+    rugs: [[0, 6, 4, 9, '#9a58a8', '#e8d070', 'wavy'], [10, 6, 14, 9, '#9a58a8', '#e8d070', 'wavy']],
+    wallDecor: { 7.5: 'wallTv' },
+    warps: [STAIRS('garyHome')],
     signs: {
-      '0,2': ['Kệ đầy hũ mứt quả mọng bà Tư tự làm.'],
-      '1,2': ['Kệ đầy hũ mứt quả mọng bà Tư tự làm.'],
-      ...Object.fromEntries([4, 5, 6].map((x) => [`${x},2`, ['TV đang chiếu phim hoạt hình Pokémon. Bé Na xem say sưa.']])),
+      '0,2': ['Tủ quần áo của Gary. Cửa tủ không đóng nổi vì nhét quá nhiều đồ.'],
+      ...Object.fromEntries([1, 2].map((x) => [`${x},2`, ['Bàn học của Gary. Trên bàn có tờ giấy ghi: "Mục tiêu: Nhà vô địch vùng Sơn Thủy!"']])),
+      '3,2': ['Thùng rác đầy giấy nháp vẽ sơ đồ chiến thuật.'],
+      ...Object.fromEntries([4, 5].map((x) => [`${x},2`, ['Kệ đầy sách chiến thuật đấu Pokémon. Cuốn nào cũng gạch chân chi chít.']])),
+      ...Object.fromEntries([6, 7, 8, 9].map((x) => [`${x},1`, ['TV đang chiếu lại trận chung kết Liên minh Pokémon.', 'Gary xem đi xem lại cả chục lần rồi.']])),
+      ...Object.fromEntries([7, 8].map((x) => [`${x},3`, ['Gối ngồi bệt. Gary hay ngồi đây xem đấu Pokémon.']])),
+      ...Object.fromEntries([0, 1, 2].flatMap((x) => [7, 8].map((y) => [`${x},${y}`, ['Giường của Gary. Chăn gối vứt bừa bộn, chắc sáng nay dậy vội.']]))),
+      ...Object.fromEntries([11, 12].flatMap((x) => [7, 8].map((y) => [`${x},${y}`, ['Bàn gỗ bày đầy thẻ bài Pokémon xếp theo hệ.']]))),
+      '13,10': ['Chậu cây cảnh chị Đào chăm, lá cắt tỉa tròn xoe.'],
+      '14,10': ['Chậu cây cảnh chị Đào chăm, lá cắt tỉa tròn xoe.'],
     },
-    entry: { x: 3, y: 6 },
   },
 
   // Phòng thí nghiệm của Giáo sư Oak (14x12): sát tường sau là kệ sách, tủ máy in, máy chủ, bàn máy tính, tủ kính trưng bày,
@@ -284,7 +349,7 @@ const MAP_DEFS = {
       { x: 11, y: 5, kind: 'starter', species: 'squirtle' },
       { x: 8, y: 2, kind: 'starter', species: 'pikachu', mark: 'bolt' },
       // Pokédex Giáo sư Oak để trong tủ kính, trao cho người chơi rồi thì không còn
-      { x: 6, y: 2, kind: 'decor', look: 'pokedex', dy: -9, until: 'gotPokedex', lines: ['Trong tủ kính là một chiếc Pokédex đời mới. Giáo sư Oak đang chuẩn bị nó cho ai đó.'] },
+      { x: 6, y: 2, kind: 'decor', look: 'pokedex', dy: -12, until: 'gotPokedex', lines: ['Trong tủ kính là một chiếc Pokédex đời mới. Giáo sư Oak đang chuẩn bị nó cho ai đó.'] },
     ],
     signs: {
       '0,2': ['Kệ đầy sách nghiên cứu về Pokémon. Cuốn nào cũng dày cộp.'],
@@ -523,11 +588,15 @@ class GameMap {
 export const MAPS = Object.fromEntries(Object.entries(MAP_DEFS).map(([id, def]) => [id, new GameMap(id, def)]));
 
 // Chơi mới: thức dậy cạnh giường trong phòng ngủ trên tầng 2
-export const SPAWN = { map: 'home2f', x: 1, y: 3, facing: 'down' };
+export const SPAWN = { map: 'home2f', x: 3, y: 8, facing: 'down' };
 // Chỗ đứng khi tải bản lưu (Tiếp tục). Bản đồ trong bản lưu không còn (bản cũ): về điểm bắt đầu.
 // Bản đồ trong nhà đã sửa (nhà cũ 1 tầng thành 2 tầng) mà chỗ đứng giờ là đồ đạc: về chỗ đứng ở cửa vào.
 // Chỉ xét trong nhà: ngoài trời ô "cản" có thể là mặt nước khi đang lướt nước (WorldScene tự đặt lại khối nước / thú cưỡi)
+// Bản đồ đã bỏ: bản lưu đang đứng trong đó thì ra chỗ cũ ngoài trời (nhà bà Tư ở Pallet giờ là vườn nhỏ bên hồ)
+const REMOVED_MAPS = { palletHouse: { map: 'route1', x: 4, y: 16, facing: 'down' } };
+
 export function resumePosition(position) {
+  if (REMOVED_MAPS[position.map]) return { ...REMOVED_MAPS[position.map] };
   const map = MAPS[position.map];
   if (!map) return SPAWN;
   if (map.indoor && map.isSolid(position.x, position.y)) return map.entry ? { ...position, ...map.entry } : SPAWN;
@@ -556,4 +625,4 @@ function nearestOpen(map, { x, y }) {
 // Thua trận thì tỉnh dậy trong Pokémon Center, trước mặt Y tá Joy
 export const HEAL_RESPAWN = { map: 'center', ...MAP_DEFS.center.heal, healer: 'Y tá Joy' };
 // Chưa ghé Pokémon Center nào thì thua trận tỉnh dậy ở nhà, đứng trước sofa mẹ đang ngồi (story/chapter1.js: mom)
-export const HOME_RESPAWN = { map: 'home', x: 7, y: 3, facing: 'down', healer: 'Mẹ' };
+export const HOME_RESPAWN = { map: 'home', x: 7, y: 4, facing: 'down', healer: 'Mẹ' };

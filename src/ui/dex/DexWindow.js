@@ -13,7 +13,8 @@ import { DEX_COLORS as C, DEX_TEXT as T } from './theme.js';
 // trên cùng để dời, mở song song với túi đồ / thẻ HLV...; nút / phím Pokédex bấm lần nữa thì đóng (WorldScene.openPokedex).
 // Cột trái: "Ẩn chưa gặp", lưới Pokémon (cuộn), ô tìm kiếm, số đã bắt / đã gặp / đã tiến hoá, góc đỏ "Pokédex". Đường xanh
 // ngọc chia đôi. Bên phải là thông tin loài đang chọn (ui/dex/DexDetail.js), góc phải trên có nút đóng trên nền đỏ.
-// Mở / đóng như Pokédex trong phim: lật mở từ bản lề giữa (đường chia đôi) ra hai bên, đóng thì gập vào (flip).
+// Mở như Pokédex trong phim: lật mở từ bản lề giữa (đường chia đôi) ra hai bên (flip). Đóng: bốn mép thu vào giữa thành
+// một hộp Pokédex vuông rồi sập nắp, biến mất (collapse).
 // Chưa gặp: bóng đen, không có thông tin.
 // Các phần lưới / chi tiết (DexGrid, DexDetail) dựng bằng scene thường: windowScene() gom mọi thứ chúng tạo vào cửa sổ,
 // hình mặt nạ của vùng cuộn (make.graphics) ghim theo màn hình và đi theo cửa sổ khi kéo
@@ -30,6 +31,8 @@ const CORNER = { w: 92, h: 34 }; // góc đỏ "Pokédex" dưới trái
 const FLIP_STEP = 34; // ms: bước thời gian tối đa mỗi khung hình của hiệu ứng lật (flip)
 const QUERY_MAX = 12;
 const PAGE = GRID_COLS * GRID_ROWS;
+
+const lerpByte = (a, b, k) => Math.round(a + (b - a) * k);
 
 // Tuỳ chọn "Ẩn chưa gặp" giữ nguyên giữa các lần mở trong một lần chơi
 let hideUnseen = false;
@@ -113,50 +116,23 @@ export class DexWindow {
     this.scene.input.on('pointerdown', this.onDown);
     this.scene.input.on('pointermove', this.onMove);
     this.caret = this.scene.time.addEvent({ delay: 500, loop: true, callback: () => this.drawSearch(!this.caretOn) });
-    // Đóng (✕, phím, nút Pokédex, đóng hết): gập vào rồi mới đóng thật
+    // Đóng (✕, phím, nút Pokédex, đóng hết): thu về giữa thành hộp Pokédex rồi mới đóng thật
     const close = this.win.close.bind(this.win);
     this.win.close = () => {
       if (this.closing) return;
       this.closing = true;
-      this.flip(false, close);
+      this.collapse(close);
     };
     manager.open(this.win);
-    this.flip(true);
+    this.flip();
   }
 
-  // Mở: lật mở quanh bản lề là đường chia đôi (co giãn bề ngang, bản lề đứng yên). Đóng: hai nửa gom vào chính giữa cửa sổ
-  // như gập hộp Pokédex, mờ dần rồi tắt.
-  // Tự chạy theo từng khung hình với bước thời gian tối đa FLIP_STEP ms: khung hình ngay sau lúc dựng Pokédex rất dài
-  // (dựng cả trăm đối tượng), tween thường sẽ nhảy thẳng tới cuối nên không thấy hiệu ứng.
-  // Hai hộp cuộn (mặt nạ ghim theo màn hình) ẩn trong lúc lật
-  flip(open, done = null) {
-    const root = this.win.root;
+  // Chạy hiệu ứng theo từng khung hình với bước thời gian tối đa FLIP_STEP ms: khung hình ngay sau lúc dựng Pokédex rất dài
+  // (dựng cả trăm đối tượng), tween thường sẽ nhảy thẳng tới cuối nên không thấy hiệu ứng. apply(t) vẽ theo tiến độ 0..1
+  animate(duration, apply, done) {
     const { scene } = this;
     this.flipStop?.();
-    const baseX = root.x - DIVIDER_X * (1 - root.scaleX);
-    const lists = [this.detail.moveList, this.detail.areaList];
-    for (const l of lists) l.setVisible(false);
-    const duration = open ? 460 : 380;
-    const ease = open ? Phaser.Math.Easing.Back.Out : Phaser.Math.Easing.Sine.InOut;
-    const cx = WIN.x + WIN.w / 2;
-    const cy = WIN.y + WIN.h / 2;
     let t = 0;
-    const apply = () => {
-      if (open) {
-        const k = Math.max(0.01, ease(t));
-        root.scaleX = k;
-        root.scaleY = 0.92 + 0.08 * Math.min(1, k);
-        root.x = baseX + DIVIDER_X * (1 - k);
-        root.alpha = Math.min(1, 0.2 + k);
-      } else {
-        const e = ease(t);
-        root.scaleX = Math.max(0.01, 1 - e);
-        root.scaleY = 1 - 0.3 * e;
-        root.x = baseX + cx * (1 - root.scaleX);
-        root.alpha = 1 - t * t;
-      }
-      root.y = this.win.oy + cy * (1 - root.scaleY);
-    };
     const stop = () => {
       scene.events.off('update', step);
       scene.events.off('shutdown', stop);
@@ -164,19 +140,142 @@ export class DexWindow {
     };
     const step = (_time, delta) => {
       t = Math.min(1, t + Math.min(delta, FLIP_STEP) / duration);
-      apply();
+      apply(t);
       if (t < 1) return;
       stop();
-      if (!open) return done?.();
-      root.setScale(1).setAlpha(1);
-      root.setPosition(baseX, this.win.oy);
-      this.detail.areaList.setVisible(true);
-      this.detail.drawTabs();
+      done?.();
     };
-    apply();
+    apply(0);
     this.flipStop = stop;
     scene.events.on('update', step);
     scene.events.once('shutdown', stop);
+  }
+
+  // Mở: lật mở quanh bản lề là đường chia đôi (co giãn bề ngang, bản lề đứng yên). Hai hộp cuộn (mặt nạ ghim theo màn
+  // hình) ẩn trong lúc lật
+  flip() {
+    const root = this.win.root;
+    const baseX = root.x;
+    for (const l of [this.detail.moveList, this.detail.areaList]) l.setVisible(false);
+    const ease = Phaser.Math.Easing.Back.Out;
+    const cy = WIN.y + WIN.h / 2;
+    this.animate(460, (t) => {
+      const k = Math.max(0.01, ease(t));
+      root.scaleX = k;
+      root.scaleY = 0.92 + 0.08 * Math.min(1, k);
+      root.x = baseX + DIVIDER_X * (1 - k);
+      root.alpha = Math.min(1, 0.2 + k);
+      root.y = this.win.oy + cy * (1 - root.scaleY);
+    }, () => {
+      root.setScale(1).setAlpha(1);
+      this.win.place();
+      this.detail.areaList.setVisible(true);
+      this.detail.drawTabs();
+    });
+  }
+
+  // Đóng: bốn mép cửa sổ cùng thu vào (trên xuống, dưới lên, trái sang, phải sang) gom về chính giữa, khung đổi dần sang
+  // màu đỏ thành một hộp Pokédex vuông (ống kính xanh, ba đèn, bản lề), hộp nảy nhẹ như sập nắp rồi thu nhỏ biến mất.
+  // Nội dung bên trong mờ đi ngay lúc đầu; lớp vẽ hiệu ứng (fx) nằm trên cùng trong root
+  collapse(done) {
+    const root = this.win.root;
+    root.setScale(1).setAlpha(1);
+    this.win.place();
+    for (const l of [this.detail.moveList, this.detail.areaList]) l.setVisible(false);
+    const content = root.list.slice();
+    const fx = this.win.add(this.scene.add.graphics());
+    const { x, y, w, h } = WIN;
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    const BOX = 96; // cạnh hộp Pokédex lúc gom xong
+    const FADE = 0.16; // tiến độ: nội dung mờ hẳn
+    const SHUT = 0.6; // tiến độ: gom xong thành hộp
+    const lerp = (a, b, k) => a + (b - a) * k;
+    const mix = (a, b, k) => {
+      const c = Phaser.Display.Color.Interpolate.ColorWithColor(
+        Phaser.Display.Color.IntegerToColor(a), Phaser.Display.Color.IntegerToColor(b), 100, Math.round(k * 100));
+      return Phaser.Display.Color.GetColor(c.r, c.g, c.b);
+    };
+    this.animate(820, (t) => {
+      fx.clear();
+      // Nội dung mờ dần, khung phủ hiện dần thay vào
+      const f = Math.min(1, t / FADE);
+      for (const o of content) o.setAlpha?.(1 - f);
+      if (t < SHUT) {
+        // Bốn mép thu vào: khung co từ cả cửa sổ về hộp vuông ở giữa, màu xanh đậm chuyển sang đỏ
+        const k = Phaser.Math.Easing.Cubic.InOut(Math.max(0, t - FADE * 0.5) / (SHUT - FADE * 0.5));
+        const bw = lerp(w, BOX, k);
+        const bh = lerp(h, BOX, k);
+        const r = lerp(14, 16, k);
+        fx.fillStyle(0x000000, 0.25 * f);
+        fx.fillRoundedRect(cx - bw / 2 + 4, cy - bh / 2 + 6, bw, bh, r);
+        fx.fillStyle(mix(C.bg, C.red, k), lerp(C.bgAlpha, 1, k) * f);
+        fx.fillRoundedRect(cx - bw / 2, cy - bh / 2, bw, bh, r);
+        fx.lineStyle(lerp(2, 3, k), mix(C.edge, 0x6a1014, k), f);
+        fx.strokeRoundedRect(cx - bw / 2 + 1, cy - bh / 2 + 1, bw - 2, bh - 2, r);
+        // Vệt sáng chạy theo bốn mép đang thu vào
+        fx.lineStyle(2, C.accent, (1 - k) * 0.8 * f);
+        fx.strokeRoundedRect(cx - bw / 2 + 5, cy - bh / 2 + 5, bw - 10, bh - 10, Math.max(2, r - 4));
+        // gần gom xong: chi tiết hộp Pokédex hiện dần
+        if (k > 0.7) this.drawDexBox(fx, cx, cy, bw, bh, 0, (k - 0.7) / 0.3);
+        return;
+      }
+      // Hộp Pokédex: sập nắp (nảy dẹt rồi bật lại), sau đó thu nhỏ biến mất
+      const u = (t - SHUT) / (1 - SHUT);
+      let sx = 1;
+      let sy = 1;
+      if (u < 0.35) {
+        const b = Math.sin((u / 0.35) * Math.PI);
+        sx = 1 + 0.12 * b;
+        sy = 1 - 0.14 * b;
+      } else {
+        const v = Phaser.Math.Easing.Back.In((u - 0.35) / 0.65);
+        sx = sy = Math.max(0, 1 - v);
+      }
+      fx.setAlpha(u < 0.35 ? 1 : Math.max(0, 1 - ((u - 0.35) / 0.65) ** 2));
+      this.drawDexBox(fx, cx, cy, BOX * sx, BOX * sy, u < 0.35 ? Math.sin((u / 0.35) * Math.PI) : 0);
+    }, done);
+  }
+
+  // Hộp Pokédex vuông đỏ (lúc đóng cửa sổ): ống kính xanh to góc trên trái, ba đèn đỏ / vàng / xanh, đường bản lề ngang,
+  // màn hình nhỏ phía dưới. flash 0..1: đèn ống kính loé lên lúc sập nắp
+  drawDexBox(g, cx, cy, bw, bh, flash, a = 1) {
+    if (bw < 1 || bh < 1) return;
+    const x = cx - bw / 2;
+    const y = cy - bh / 2;
+    const sx = bw / 96;
+    const sy = bh / 96;
+    g.fillStyle(0x000000, 0.3 * a);
+    g.fillRoundedRect(x + 3 * sx, y + 5 * sy, bw, bh, 16 * Math.min(sx, sy));
+    g.fillStyle(C.red, a);
+    g.fillRoundedRect(x, y, bw, bh, 16 * Math.min(sx, sy));
+    g.fillStyle(C.redLight, a);
+    g.fillRoundedRect(x + 4 * sx, y + 4 * sy, bw - 8 * sx, 30 * sy, { tl: 12 * Math.min(sx, sy), tr: 12 * Math.min(sx, sy), bl: 0, br: 0 });
+    g.lineStyle(3, 0x6a1014, a);
+    g.strokeRoundedRect(x + 1, y + 1, bw - 2, bh - 2, 16 * Math.min(sx, sy));
+    // bản lề
+    g.fillStyle(0x6a1014, a);
+    g.fillRect(x + 3 * sx, y + 38 * sy, bw - 6 * sx, 4 * sy);
+    // ống kính
+    g.fillStyle(0xffffff, a);
+    g.fillEllipse(x + 22 * sx, y + 20 * sy, 30 * sx, 30 * sy);
+    g.fillStyle(Phaser.Display.Color.GetColor(lerpByte(0x38, 0xb8, flash), lerpByte(0x98, 0xf0, flash), 0xf0), a);
+    g.fillEllipse(x + 22 * sx, y + 20 * sy, 22 * sx, 22 * sy);
+    g.fillStyle(0xd8f4ff, a);
+    g.fillEllipse(x + 18 * sx, y + 16 * sy, 7 * sx, 7 * sy);
+    // ba đèn
+    [[0xf04848, 46], [0xf8d040, 58], [0x58d068, 70]].forEach(([c, lx]) => {
+      g.fillStyle(c, a);
+      g.fillEllipse(x + lx * sx, y + 12 * sy, 8 * sx, 8 * sy);
+    });
+    // màn hình nhỏ + nút
+    g.fillStyle(0x6a1014, a);
+    g.fillRoundedRect(x + 14 * sx, y + 52 * sy, 46 * sx, 30 * sy, 4 * Math.min(sx, sy));
+    g.fillStyle(0xdff4ff, a);
+    g.fillRoundedRect(x + 17 * sx, y + 55 * sy, 40 * sx, 24 * sy, 3 * Math.min(sx, sy));
+    g.fillStyle(0x2a2a32, a);
+    g.fillEllipse(x + 74 * sx, y + 60 * sy, 10 * sx, 10 * sy);
+    g.fillRect(x + 66 * sx, y + 72 * sy, 16 * sx, 4 * sy);
   }
 
   cleanup() {

@@ -20,6 +20,8 @@ export const STAGE_SHORT = STAT_NAMES;
 // Bậc chỉ số hiện thành thẻ dưới thanh HP (độ chính xác / né tránh không hiện thẻ, chỉ báo bằng lời)
 export const CHIP_STAGE_KEYS = ['atk', 'def', 'spAtk', 'spDef', 'speed'];
 
+// IV (chỉ số cá thể) mỗi chỉ số từ IV_MIN tới IV_MAX (hiện 01-31, không có 00)
+export const IV_MIN = 1;
 export const IV_MAX = 31;
 export const EV_MAX_STAT = 252;
 export const EV_MAX_TOTAL = 510;

@@ -461,8 +461,8 @@ test('tải bản lưu: đang lướt nước thì giữ nguyên chỗ, đứng 
   const surfing = { map: 'route1', ...water, facing: 'down', vehicle: 'surf' };
   assert.deepEqual(resumePosition(surfing), surfing, 'không bị đưa về phòng ngủ');
   // Bản lưu nhà 1 tầng cũ đứng ở chỗ giờ là sofa
-  assert.ok(MAPS.home.isSolid(3, 5));
-  const fixed = resumePosition({ map: 'home', x: 3, y: 5, facing: 'down' });
+  assert.ok(MAPS.home.isSolid(4, 5)); // giờ là ghế đẩu cạnh bàn ăn
+  const fixed = resumePosition({ map: 'home', x: 4, y: 5, facing: 'down' });
   assert.deepEqual([fixed.map, fixed.x, fixed.y], ['home', MAPS.home.entry.x, MAPS.home.entry.y]);
   assert.deepEqual(resumePosition({ map: 'banDoKhongCon', x: 1, y: 1 }), SPAWN);
   const ok = { map: 'home', x: 5, y: 7, facing: 'up' };

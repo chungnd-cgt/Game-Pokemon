@@ -112,7 +112,8 @@ test('đèn đường đôi và cột đèn lồng (hai đèn treo) sáng ban đ
   for (const m of outdoor) {
     const lamps = cells(m, 'Q');
     const garland = m.lanterns.filter((l) => l.small).length;
-    assert.equal(m.lanterns.length, cells(m, 'l').length * 2 + lamps.length * 2 + garland, `${m.id}: thiếu quầng sáng đèn đường / đèn lồng`);
+    // cột đèn có hộp thư (M, trước nhà của bạn): một đèn hộp trên đỉnh
+    assert.equal(m.lanterns.length, cells(m, 'l').length * 2 + lamps.length * 2 + cells(m, 'M').length + garland, `${m.id}: thiếu quầng sáng đèn đường / đèn lồng`);
     if (!m.lanternGarlands) assert.equal(garland, 0, `${m.id}: có dây đèn mà không khai báo lanternGarlands`);
   }
   const town4 = MAPS.town4;

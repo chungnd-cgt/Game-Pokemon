@@ -146,14 +146,15 @@ export function makeGymObjects(scene) {
 
 // Pokédex đỏ dựng đứng trong tủ kính phòng thí nghiệm (đặt ở tâm ô, WorldScene nâng lên cho khớp giá đỡ trong tủ)
 function drawPokedex() {
+  // Nhỏ gọn (6x8 px), đáy ở y 13 (map.js nâng lên bằng dy cho nằm giữa hộp kính, đứng trên giá)
   const p = new PixelBuffer(16, 16);
-  p.rect(3, 1, 10, 13, '#a01818');
-  p.rect(4, 2, 8, 11, '#d83030');
-  p.rect(5, 3, 3, 1, '#f87070');
-  p.rect(5, 6, 6, 4, '#dff4ff');
-  p.rect(6, 7, 4, 2, '#58a8e0');
-  p.ellipse(10.5, 3.5, 1.4, 1.4, '#58c8f8');
-  p.rect(4, 11, 8, 1, '#a01818');
+  p.rect(5, 6, 6, 8, '#a01818');
+  p.rect(6, 7, 4, 6, '#d83030');
+  p.set(6, 7, '#f87070');
+  p.set(9, 7, '#58c8f8');
+  p.rect(6, 9, 4, 2, '#dff4ff');
+  p.rect(7, 9, 2, 1, '#58a8e0');
+  p.rect(6, 12, 4, 1, '#a01818');
   p.outline(-0.6);
   return p.toCanvas();
 }

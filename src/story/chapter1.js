@@ -145,7 +145,7 @@ export const STORY_NPCS = [
   },
   {
     // Mẹ ngồi trên sofa bên phải bàn nước ở tầng 1 (seated: ngồi yên, quay mặt vào bàn, không đứng dậy quay theo người chơi)
-    id: 'mom', sprite: 'npc-mom', name: 'Mẹ', map: 'home', x: 7, y: 4, facing: 'left', fixed: true, seated: true,
+    id: 'mom', sprite: 'npc-mom', name: 'Mẹ', map: 'home', x: 7, y: 5, facing: 'left', fixed: true, seated: true,
     async onTalk(world) {
       if (!hasFlag(F.MOM)) {
         // Chưa gặp mẹ mà đã đi gặp Giáo sư (bỏ qua mẹ, hoặc thua trận về nhà): đưa thuốc rồi nói tiếp như bình thường
@@ -190,7 +190,7 @@ export const STORY_NPCS = [
   },
   {
     // Gary ở trên phòng mình (tầng 2 nhà Gary) cho tới khi bạn nhận Pokémon; lúc đó mới chạy sang phòng thí nghiệm (rivalPicksAndBattles)
-    id: 'gary-home', sprite: 'npc-gary', name: 'Gary', map: 'garyHome2f', x: 5, y: 4, facing: 'down', wander: 1,
+    id: 'gary-home', sprite: 'npc-gary', name: 'Gary', map: 'garyHome2f', x: 9, y: 5, facing: 'down', wander: 1,
     show: () => !hasFlag(F.STARTER),
     async onTalk(world) {
       await world.say('Gary', hasFlag(F.MET_OAK)
@@ -304,7 +304,8 @@ export const STORY_NPCS = [
 STORY_NPCS.push(
   {
     // Chị gái Gary ở nhà, kể Gary đang ở đâu; lần đầu gặp sau khi Gary rời Pallet thì tặng Repel
-    id: 'daisy', sprite: 'npc-woman', name: 'Chị Đào', map: 'garyHome', x: 5, y: 3, facing: 'down', wander: 1,
+    // ngồi ghế đẩu dưới bên trái bàn ăn, quay mặt vào bàn
+    id: 'daisy', sprite: 'npc-woman', name: 'Chị Đào', map: 'garyHome', x: 4, y: 6, facing: 'right', fixed: true, seated: true,
     async onTalk(world) {
       const name = 'Chị Đào';
       if (!hasFlag(F.STARTER)) {
@@ -533,6 +534,7 @@ async function rivalPicksAndBattles(world) {
     'Nó tự ghi lại thông tin về mọi Pokémon cháu gặp và bắt được.',
   ]);
   setFlag(F.DEX);
+  world.refreshObjects?.(); // Pokédex trong tủ kính sau lưng Giáo sư Oak không còn nữa
   await (world.showKeyGift ? world.showKeyGift('dex', 'Bạn đã nhận được Pokédex! (Bấm {key:dex} để mở)') : world.say(null, ['Bạn đã nhận được Pokédex! (Bấm {key:dex} để mở)']));
   await world.say('Giáo sư Oak', ['Ta cho cháu thêm mấy quả Poké Ball để bắt Pokémon.']);
   await world.giveItem('ball', 5);

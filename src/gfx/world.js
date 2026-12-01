@@ -2,24 +2,27 @@ import { TILE } from '../config.js';
 import { MAPS } from '../data/map.js';
 import { dirtGrid, drawDecorTall, drawDecorTile, drawDirt } from './decor.js';
 import { drawInterior } from './interior.js';
-import { PixelBuffer, addCanvasTexture, dither, hash, makeCanvas, px, scale2x, shadeHex } from './pixel.js';
+import { PixelBuffer, addCanvasTexture, dither, hash, makeCanvas, markSmooth, px, scale2x, shadeHex, upscaleCanvas } from './pixel.js';
 
 // Vẽ mỗi bản đồ thành 4 lớp ảnh pixel (mỗi ô 16x16):
 //  <map>-ground  : nền (cỏ, đường, sàn, tường)
 //  <map>-anim    : nước và hoa (cả nước ngầm trong hang), có ANIM_FRAMES frame chuyển động
 //  <map>-objects : cây, nhà, đồ đạc
 //  <map>-over    : phần ngọn cây nhô lên, vẽ đè lên nhân vật đứng phía sau cây
-// và 2 ảnh 'grass-front*' để che chân nhân vật khi đứng trong cỏ cao.
+// và các ảnh 'grass-front*' (mỗi biến thể bụi cỏ một ảnh, grassFrontKey) để che chân nhân vật khi đứng trong cỏ cao.
 
 export const ANIM_FRAMES = 3;
 
 // Bảng màu kiểu GBA: nền cỏ xanh bạc hà, cỏ cao lá đậm có gân sáng
 const GRASS = { light: '#a4e2b4', base: '#7cca96', mid: '#62b47e', dark: '#4a9a68', outline: '#2c6a44' };
 const FOREST_FLOOR = '#4e9a68';
-const TALL = { tip: '#a8e488', light: '#6cc060', mid: '#3e9a4a', dark: '#2a7a3c', base: '#5aae74' };
-const TALL_DEEP = { tip: '#88cc74', light: '#4ea44e', mid: '#2e7e3e', dark: '#1e5e30', base: '#3e8e5a' };
+// Cỏ cao: lá xanh lục đậm viền sẫm (như bụi cỏ game gốc); cỏ rậm (G) tối và ngả xanh rêu hơn
+const TALL = { ink: '#1a3a22', dark: '#2a5c32', mid: '#3a7a40', light: '#58a050', vein: '#78bc62', tip: '#9cd47a' };
+const TALL_DEEP = { ink: '#12302a', dark: '#204e3a', mid: '#2c6848', light: '#428a5a', vein: '#5ea46c', tip: '#80c486' };
 const SAND = { light: '#ecd6a8', base: '#dcc08c', dark: '#c0a070', edge: '#9c7c50' };
 const WATER = { light: '#9cd4fc', base: '#4c98e0', dark: '#2f6cc0', foam: '#e8f6ff', edge: '#2c5e2c' };
+// Bờ đất quanh ao / hồ / sông ngoài trời: nét viền sẫm, mặt đứng nâu đất, mép sáng
+const BANK = { ink: '#3a2418', dark: '#5a3422', face: '#8a5634', light: '#b07a4c' };
 
 // Nền cỏ phẳng màu bạc hà, rải vài nhúm cỏ nhỏ hình chữ "v" (hai nét xiên) như GBA
 function drawGrass(ctx, ox, oy, x, y) {
@@ -38,44 +41,111 @@ function drawGrass(ctx, ox, oy, x, y) {
   if (hash(x, y, 7) > 0.8) px(ctx, GRASS.light, ox + Math.floor(hash(x, y, 8) * 14) + 1, oy + Math.floor(hash(x, y, 9) * 14) + 1);
 }
 
-// Một bụi cỏ cao kiểu GBA: các lá nhọn xoè ra từ gốc (lá trên dài nhất), mỗi lá có gân sáng ở giữa
-function drawLeafPlant(p, cx, cy, pal, onlyLow = false) {
-  const leaves = [[-90, 10], [-62, 10], [-118, 10], [-36, 9], [-144, 9], [-12, 8], [-168, 8], [14, 7], [166, 7], [40, 5], [140, 5]];
-  for (const [deg, len] of leaves) {
-    const a = (deg * Math.PI) / 180;
-    if (onlyLow && Math.sin(a) < -0.6) continue;
-    for (let r = 0; r <= len; r++) {
-      const t = r / len;
-      const x = Math.round(cx + Math.cos(a) * r);
-      const y = Math.round(cy + Math.sin(a) * r);
-      const width = t < 0.8 ? 1 : 0;
-      for (let w = -width; w <= width; w++) {
-        const nx = Math.round(x - Math.sin(a) * w);
-        const ny = Math.round(y + Math.cos(a) * w);
-        if (onlyLow && ny < cy - 1) continue;
-        p.set(nx, ny, w === 0 && t > 0.15 ? (t > 0.75 ? pal.tip : pal.light) : t < 0.35 ? pal.dark : pal.mid);
-      }
+// Bụi cỏ cao kiểu cây lá nhọn xoè hình sao (như game gốc), vẽ ở độ chi tiết gấp đôi ô bản đồ (GRASS_RES px / ô) rồi đặt
+// thẳng lên texture nền đã phóng (buildMapTextures), nên lá thanh và rõ hơn hẳn nền 16px. Mỗi lá: thuôn, rộng giữa nhọn
+// đầu, hơi cong rủ xuống, có viền sẫm riêng (lá trước đè lên lá sau vẫn tách bạch), nửa trái sáng, nửa phải tối, gân sáng
+// ở giữa, chóp lá sáng hơn. Lá sau (chĩa lên) vẽ trước và tối hơn, lá hai bên rồi lá trước (chĩa xuống) vẽ sau cùng.
+const GRASS_RES = TILE * 2;
+const GRASS_ROOT = { x: GRASS_RES / 2, y: Math.round(GRASS_RES * 0.72) }; // gốc bụi
+const GRASS_LEAVES = [
+  // [góc (độ, 0 = sang phải, -90 = lên), dài, nửa bề rộng lớn nhất, độ cong rủ (+: chóp cong xuống phía phải hướng lá), sáng / tối]
+  [-101, 16, 3, -0.25, -0.2], [-79, 16, 3, 0.25, -0.2],
+  [-90, 21, 3.4, 0.15, -0.14], [-113, 19.5, 3.3, -0.45, -0.1], [-67, 19.5, 3.3, 0.45, -0.1],
+  [-138, 16.5, 3.2, -0.6, -0.05], [-42, 16.5, 3.2, 0.6, -0.05],
+  [-162, 13.5, 3, -0.7, 0], [-18, 13.5, 3, 0.7, 0],
+  [176, 11, 2.4, -0.7, 0.04], [4, 11, 2.4, 0.7, 0.04],
+  [148, 8, 2.1, 0, 0.08], [32, 8, 2.1, 0, 0.08], [102, 6.5, 1.9, 0, 0.1], [78, 6.5, 1.9, 0, 0.1],
+];
+// Một lá: các điểm ảnh (khoá 'x,y') -> { x, y, t: 0 gốc..1 chóp, s: -1 mép trái..1 mép phải }
+function leafPixels(cx, cy, deg, len, maxW, bend) {
+  const a = (deg * Math.PI) / 180;
+  const [ux, uy] = [Math.cos(a), Math.sin(a)];
+  const out = new Map();
+  for (let r = 0; r <= len; r += 0.3) {
+    const t = r / len;
+    const hw = Math.max(0.45, maxW * (t < 0.3 ? 0.45 + (t / 0.3) * 0.55 : ((1 - t) / 0.7) ** 0.85));
+    const drift = bend * t * t * len * 0.3; // cong rủ dần về phía chóp
+    for (let w = -hw; w <= hw; w += 0.3) {
+      const n = w + drift;
+      const x = Math.round(cx + ux * r - uy * n);
+      const y = Math.round(cy + uy * r + ux * n);
+      const key = `${x},${y}`;
+      const s = w / hw;
+      const old = out.get(key);
+      if (!old || Math.abs(s) < Math.abs(old.s)) out.set(key, { x, y, t, s });
     }
   }
-  p.set(cx, cy, pal.dark);
+  return out;
+}
+// onlyLow: chỉ phần thấp của bụi (lá hai bên + lá trước, từ ngang gốc trở xuống) để che chân nhân vật đứng trong cỏ
+function drawGrassBush(p, pal, { onlyLow = false, mirror = false } = {}) {
+  const { x: cx, y: cy } = GRASS_ROOT;
+  const keep = (y) => !onlyLow || y >= cy + 1;
+  for (const [deg0, len, maxW, bend0, lift] of GRASS_LEAVES) {
+    const deg = mirror ? 180 - deg0 : deg0;
+    const bend = mirror ? -bend0 : bend0;
+    if (onlyLow && Math.sin((deg * Math.PI) / 180) < -0.35) continue;
+    const leaf = leafPixels(cx, cy, deg, len, maxW, bend);
+    const tone = (c) => shadeHex(c, lift);
+    // viền sẫm quanh lá (đè lên lá phía sau)
+    for (const { x, y } of leaf.values()) {
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        if (!leaf.has(`${x + dx},${y + dy}`) && keep(y + dy)) p.set(x + dx, y + dy, pal.ink);
+      }
+    }
+    for (const { x, y, t, s } of leaf.values()) {
+      if (!keep(y)) continue;
+      let c;
+      if (Math.abs(s) < 0.24 && t > 0.1 && t < 0.9) c = pal.vein;
+      else if (t > 0.78) c = s < 0.3 ? pal.tip : pal.light;
+      else if (t < 0.16 || s > 0.7) c = pal.dark;
+      else c = s < 0 ? pal.light : pal.mid;
+      p.set(x, y, tone(c));
+    }
+  }
 }
 
-// Ô cỏ cao 16x16: một bụi lá lớn giữa ô. part 'front': chỉ nửa dưới bụi (che chân nhân vật đứng trong cỏ)
+// Ô cỏ cao: một bụi lá lớn giữa ô, nền là cỏ thường (không thành mảng màu vuông). Bụi có vài biến thể (đậm / nhạt,
+// lật ngang) chọn theo vị trí ô cho đỡ đều như giấy dán tường. part 'front': chỉ phần thấp của bụi (che chân nhân vật)
+const GRASS_VARIANTS = 4;
+export const grassVariant = (x, y) => Math.floor(hash(x, y, 333) * GRASS_VARIANTS);
+// Texture phần che chân của ô cỏ cao (x, y): WorldScene đặt lên trên nhân vật đứng trong cỏ
+export const grassFrontKey = (deep, x, y) => `grass-front${deep ? '-deep' : ''}-${grassVariant(x, y)}`;
+const variantPal = (pal, v) => {
+  const f = [0, -0.2, 0.08, -0.08][v];
+  return Object.fromEntries(Object.entries(pal).map(([k, c]) => [k, k === 'ink' ? c : shadeHex(c, f)]));
+};
 const tallGrassCache = new Map();
-function tallGrassTile(pal, part) {
-  const key = `${pal.base}-${part}`;
+function tallGrassTile(pal, part, v) {
+  const key = `${pal.mid}-${part}-${v}`;
   if (!tallGrassCache.has(key)) {
-    const p = new PixelBuffer(TILE, TILE);
-    drawLeafPlant(p, 8, 12, pal, part === 'front');
-    p.outline(-0.55);
+    const p = new PixelBuffer(GRASS_RES, GRASS_RES);
+    drawGrassBush(p, variantPal(pal, v), { onlyLow: part === 'front', mirror: v % 2 === 1 });
     tallGrassCache.set(key, p);
   }
   return tallGrassCache.get(key);
 }
 
-function drawTallGrass(ctx, ox, oy, pal, part = 'all') {
-  if (part === 'all') px(ctx, pal.base, ox, oy, TILE, TILE);
-  tallGrassTile(pal, part).drawTo(ctx, ox, oy);
+// Nền ô cỏ cao (16px): cỏ thường và bóng dưới gốc bụi. Bụi vẽ sau ở độ chi tiết cao (drawTallGrassBushes)
+function drawTallGrassGround(ctx, ox, oy, x, y) {
+  drawGrass(ctx, ox, oy, x, y);
+  px(ctx, GRASS.mid, ox + 3, oy + 12, 10, 3);
+  px(ctx, GRASS.mid, ox + 2, oy + 13, 12, 1);
+  px(ctx, GRASS.dark, ox + 5, oy + 13, 6, 1);
+}
+
+// Vẽ các bụi cỏ cao lên texture nền đã phóng MAP_RES lần (ctx: mỗi ô TILE * MAP_RES px)
+function drawTallGrassBushes(map, ctx) {
+  const cell = TILE * MAP_RES;
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      const ch = map.tileAt(x, y);
+      if (ch !== 'g' && ch !== 'G') continue;
+      const buf = tallGrassTile(ch === 'G' ? TALL_DEEP : TALL, 'all', grassVariant(x, y));
+      if (cell === GRASS_RES) buf.drawTo(ctx, x * cell, y * cell);
+      else ctx.drawImage(buf.toCanvas(), x * cell, y * cell, cell, cell);
+    }
+  }
 }
 
 // Màu nền quanh đường đất / bờ nước: cỏ, hoặc tuyết ở bản đồ tuyết
@@ -126,20 +196,30 @@ function drawWater(ctx, ox, oy, x, y, frame, map) {
   const s = shore(x, y + 1);
   const w = shore(x - 1, y);
   const e = shore(x + 1, y);
-  if (n) { px(ctx, WATER.edge, ox, oy, TILE, 1); px(ctx, WATER.dark, ox, oy + 1, TILE, 2); px(ctx, WATER.foam, ox, oy + 3, TILE, 1); }
-  if (s) { px(ctx, WATER.foam, ox, oy + 14, TILE, 1); px(ctx, WATER.edge, ox, oy + 15, TILE, 1); }
-  if (w) { px(ctx, WATER.edge, ox, oy, 1, TILE); px(ctx, WATER.foam, ox + 1, oy, 1, TILE); }
-  if (e) { px(ctx, WATER.foam, ox + 14, oy, 1, TILE); px(ctx, WATER.edge, ox + 15, oy, 1, TILE); }
+  // Bờ đất như ao trong game gốc: mép bờ phía trên là vách đất nâu (nhìn thấy mặt đứng của bờ, đổ bóng xuống nước), ba
+  // phía còn lại là viền đất mỏng; ngoài cùng là nét viền sẫm
+  if (n) {
+    px(ctx, BANK.ink, ox, oy, TILE, 1);
+    px(ctx, BANK.light, ox, oy + 1, TILE, 1);
+    px(ctx, BANK.face, ox, oy + 2, TILE, 3);
+    for (let i = 0; i < 4; i++) px(ctx, BANK.light, ox + Math.floor(hash(x, y, 140 + i) * 14) + 1, oy + 3, 1, 1);
+    px(ctx, BANK.dark, ox, oy + 5, TILE, 1);
+    px(ctx, WATER.dark, ox, oy + 6, TILE, 2);
+  }
+  if (s) { px(ctx, WATER.foam, ox, oy + 12, TILE, 1); px(ctx, BANK.face, ox, oy + 13, TILE, 2); px(ctx, BANK.ink, ox, oy + 15, TILE, 1); }
+  if (w) { px(ctx, BANK.ink, ox, oy, 1, TILE); px(ctx, BANK.face, ox + 1, oy, 2, TILE); px(ctx, WATER.foam, ox + 3, oy, 1, TILE); }
+  if (e) { px(ctx, WATER.foam, ox + 12, oy, 1, TILE); px(ctx, BANK.face, ox + 13, oy, 2, TILE); px(ctx, BANK.ink, ox + 15, oy, 1, TILE); }
 
-  // Bo tròn góc lồi theo cung tròn bán kính 6px (ao nhỏ không thành ô vuông): (sx, sy) là hướng của góc
+  // Bo tròn góc lồi theo cung tròn bán kính 7px (ao nhỏ không thành ô vuông): (sx, sy) là hướng của góc
   const corner = (sx, sy) => {
     const X = (i) => (sx > 0 ? ox + TILE - 1 - i : ox + i);
     const Y = (j) => (sy > 0 ? oy + TILE - 1 - j : oy + j);
-    const r = 6;
+    const r = 7;
+    const band = sy < 0 ? 5 : 3; // bờ trên dày hơn (vách đất)
     for (let j = 0; j < r; j++) {
       for (let i = 0; i < r; i++) {
         const d = Math.hypot(r - i - 0.5, r - j - 0.5);
-        const c = d > r ? groundColor(map) : d > r - 1 ? WATER.edge : d > r - 2 ? WATER.foam : sy < 0 && d > r - 4 ? WATER.dark : null;
+        const c = d > r ? groundColor(map) : d > r - 1 ? BANK.ink : d > r - band ? BANK.face : d > r - band - 1 ? WATER.foam : null;
         if (c) px(ctx, c, X(i), Y(j));
       }
     }
@@ -298,11 +378,171 @@ function pineTree(snow = false) {
   return p;
 }
 
-// Vẽ cây cho khối 2x2 tại (ox, oy): thân và tán dưới vào lớp objects, phần nhô lên ô trên vào lớp over
-function drawTree(objects, over, ox, oy, snow) {
-  const p = pineTree(snow);
-  p.drawTo(objects, ox, oy - 16, 16, 48);
-  p.drawTo(over, ox, oy - 16, 0, 16);
+// ---------- Rừng (khối cây 'T'): trộn cây thông và cây lá rộng, nhiều tông xanh, xếp lệch chồng lên nhau ----------
+// Mỗi khối 2x2 chọn ngẫu nhiên (ổn định theo toạ độ) một trong các loại: cây thông thường / thông cao (tầng lá rủ, mép
+// vỏ sò) hoặc cây lá rộng (tán nhiều chùm lá, bên dưới tán tối thấy chạc cây hình chữ V). Ba tông màu: xanh vàng nhạt,
+// xanh vừa, xanh rêu đậm. Cây lệch vài px khỏi lưới, tán rộng hơn khối, thêm cây chen giữa (forestTrees) nên các cây đè lên
+// nhau như rừng rậm, cây hàng dưới đè lên cây hàng trên. Bản đồ tuyết vẫn dùng cây thông phủ tuyết (pineTree)
+const PINE_PALS = [
+  ['#1c3a1e', '#2c5a2a', '#467a34', '#6a9a3e', '#94b852', '#c2d878'],
+  ['#163a2c', '#22563a', '#337346', '#4e9154', '#74ae68', '#a2cc88'],
+  ['#0f2a28', '#173f38', '#245748', '#36705a', '#4e8a6e', '#76a88a'],
+];
+const BROAD_PALS = [
+  ['#2a3a16', '#43582a', '#62782e', '#86983e', '#aab858', '#d0d884'],
+  ['#1a3424', '#2a4e30', '#40683a', '#5a8646', '#7ea45a', '#a8c47c'],
+  ['#14302a', '#1f4636', '#2e5e44', '#427850', '#5e9466', '#88b484'],
+];
+const FOREST_BARK = { dark: '#2e1e12', base: '#5a3a20', light: '#7a5432' };
+
+// Cây thông rừng: rộng 36, cao 50 (thường, 4 tầng lá) hoặc 58 (cao, 5 tầng). Mép dưới mỗi tầng rủ thành từng chùm nhọn
+const forestCache = new Map();
+function forestPine(pal, tall) {
+  const key = `p${pal}${tall}`;
+  if (forestCache.has(key)) return forestCache.get(key);
+  const W = 36;
+  const H = tall ? 58 : 50;
+  const colors = PINE_PALS[pal];
+  const p = new PixelBuffer(W, H);
+  const cx = W / 2;
+  p.rect(cx - 2, H - 10, 4, 9, FOREST_BARK.base);
+  p.rect(cx - 2, H - 10, 1, 9, FOREST_BARK.light);
+  p.rect(cx + 1, H - 10, 1, 9, FOREST_BARK.dark);
+  const n = tall ? 5 : 4;
+  const bottom = H - 8; // đáy tầng lá dưới cùng
+  const step = (bottom - 9) / n;
+  for (let i = 0; i < n; i++) {
+    const y1 = Math.round(9 + step * (i + 1));
+    const y0 = i === 0 ? 1 : Math.round(y1 - step * 1.75);
+    const w0 = 2 + i * 1.6;
+    const w1 = 7 + (i + 1) * (10.5 / n);
+    for (let y = y0; y <= y1; y++) {
+      const t = (y - y0) / (y1 - y0);
+      const hw = w0 + (w1 - w0) * t;
+      for (let x = 0; x < W; x++) {
+        const dx = x + 0.5 - cx;
+        if (Math.abs(dx) > hw) continue;
+        // mép dưới rủ thành chùm: đầu chùm chạm y1, giữa hai chùm hở lên 3px
+        const edge = y1 - 3 * Math.abs(Math.sin((dx * Math.PI) / 5.5));
+        if (y > edge) continue;
+        // sáng bên trái tối bên phải, mặt trên tầng sáng, mép dưới tối (bóng tầng trên đổ xuống), vệt lá chéo bên trái
+        let v = 0.7 - dx / (hw * 2.2) - t * 0.34;
+        if (y > edge - 1.5) v -= 0.32;
+        else if (dx < -1 && (Math.round(-dx + (y - y0) * 0.7) % 5) === 0) v += 0.14;
+        p.set(x, y, dither(v, x, y, colors));
+      }
+    }
+  }
+  // vài điểm sáng trên đầu các chùm lá phía trái
+  for (let i = 0; i < n; i++) p.set(Math.round(cx - 3 - i), Math.round(9 + step * (i + 0.45)), colors[5]);
+  p.outline(-0.5);
+  forestCache.set(key, p);
+  return p;
+}
+
+// Cây lá rộng: 40x46, tán nhiều chùm lá tròn sáng phía trên trái; giữa đáy tán hở ra khoảng tối thấy chạc cây chữ V
+function forestBroad(pal) {
+  const key = `b${pal}`;
+  if (forestCache.has(key)) return forestCache.get(key);
+  const colors = BROAD_PALS[pal];
+  const p = new PixelBuffer(40, 46);
+  // khoảng tối dưới tán và chạc cây
+  p.ellipse(20, 31, 10, 6, colors[0]);
+  for (let y = 26; y < 44; y++) {
+    const spread = Math.max(0, (36 - y) * 0.75);
+    for (const s of [-1, 1]) {
+      const x = Math.round(20 + s * spread);
+      p.rect(x - 1, y, 2, 1, FOREST_BARK.dark);
+    }
+    if (y >= 34) p.rect(18, y, 4, 1, y < 36 ? FOREST_BARK.dark : FOREST_BARK.base);
+  }
+  p.rect(18, 36, 1, 8, FOREST_BARK.light);
+  p.rect(21, 36, 1, 8, FOREST_BARK.dark);
+  p.rect(16, 43, 8, 1, FOREST_BARK.base);
+  const lumps = [[20, 9, 9], [11, 13, 8], [29, 13, 8], [20, 18, 9], [6, 22, 6.5], [34, 22, 6.5], [14, 23, 7.5], [26, 23, 7.5], [9, 29, 6.5], [31, 29, 6.5]];
+  for (let y = 0; y < 37; y++) {
+    for (let x = 0; x < 40; x++) {
+      let best = null;
+      for (const [lx, ly, r] of lumps) {
+        const dd = Math.hypot(x + 0.5 - lx, y + 0.5 - ly) / r;
+        if (dd <= 1 && (!best || ly > best[1] || (ly === best[1] && dd < best[3]))) best = [lx, ly, r, dd];
+      }
+      if (!best) continue;
+      const [lx, ly, r, dd] = best;
+      const local = ((x + 0.5 - lx) + (y + 0.5 - ly)) / (r * 2);
+      let v = 0.8 - (x - 20) / 80 - y / 48 - local * 0.6;
+      if (dd > 0.82 && y + 0.5 > ly) v -= 0.22; // mép dưới mỗi chùm tối: thấy rõ từng chùm lá
+      p.set(x, y, dither(v, x, y, colors));
+    }
+  }
+  for (const [hx, hy] of [[15, 5], [7, 10], [24, 8], [16, 14], [3, 19], [26, 17], [11, 20], [6, 26]]) p.set(hx, hy, colors[5]);
+  p.outline(-0.5);
+  forestCache.set(key, p);
+  return p;
+}
+
+// Chọn loại cây và chỗ lệch cho khối 2x2 ở ô (x, y)
+function forestPick(x, y) {
+  const kind = hash(x, y, 501);
+  const pal = Math.floor(hash(x, y, 502) * 3);
+  const p = kind < 0.42 ? forestBroad(pal) : forestPine(pal, kind > 0.78);
+  const jx = Math.round((hash(x, y, 503) - 0.5) * 8);
+  const jy = Math.round((hash(x, y, 504) - 0.5) * 5);
+  return { p, broad: kind < 0.42, jx, jy };
+}
+
+// Hình cây vẽ sẵn ra canvas (vẽ bằng drawImage, nhanh hơn tô từng điểm ảnh: rừng có cả nghìn cây)
+const spriteCanvases = new WeakMap();
+function blitRows(ctx, p, ix, iy, from, to) {
+  if (to <= from) return;
+  let c = spriteCanvases.get(p);
+  if (!c) spriteCanvases.set(p, (c = p.toCanvas()));
+  ctx.drawImage(c, 0, from, p.w, to - from, ix, iy + from, p.w, to - from);
+}
+
+// Vẽ cây cho khối 2x2 có góc trên trái ở ô (x, y): phần nằm trong khối (và thấp hơn) vào lớp objects, phần nhô lên trên
+// khối vào lớp over (đè lên người đi phía sau cây)
+function drawTree(objects, over, x, y, snow) {
+  const ox = x * TILE;
+  const oy = y * TILE;
+  if (snow) {
+    const p = pineTree(true);
+    p.drawTo(objects, ox, oy - 16, 16, 48);
+    p.drawTo(over, ox, oy - 16, 0, 16);
+    return;
+  }
+  const { p, jx, jy } = forestPick(x, y);
+  const ix = ox + 16 - p.w / 2 + jx;
+  const iy = oy + 32 - p.h + jy;
+  const cut = Math.max(0, Math.min(p.h, oy - iy));
+  blitRows(over, p, ix, iy, 0, cut);
+  blitRows(objects, p, ix, iy, cut, p.h);
+}
+
+// Bóng dưới gốc cây rừng (theo chỗ lệch của cây)
+function treeShadow(ground, x, y, snow) {
+  if (snow) return ovalShadow(ground, x * TILE + TILE, (y + 2) * TILE - 2, 11, 2);
+  const { broad, jx, jy } = forestPick(x, y);
+  ovalShadow(ground, x * TILE + TILE + jx + 1, (y + 2) * TILE - 2 + jy, broad ? 15 : 12, 3);
+}
+
+// Các cây của rừng, xếp theo hàng từ trên xuống (cây hàng dưới đè lên cây hàng trên):
+//  - cây chính: mỗi khối 2x2 ô 'T' ở toạ độ chẵn
+//  - cây chen (không có ở bản đồ tuyết): khối lệch nửa nhịp (toạ độ lẻ) mà cả 4 ô đều là rừng, cho rừng rậm, không hở nền.
+//    Ô ngoài bản đồ tính là rừng (fallback 'T'), nên dọc mép bản đồ có thêm cây đứng vắt ngang mép: chỉ thấy 1/2 hay 1/3
+//    cây, như rừng còn kéo dài ra ngoài màn hình
+function forestTrees(map) {
+  const trees = [];
+  const forest = (x, y) => map.tileAt(x, y) === 'T';
+  for (let y = 0; y < map.height; y += 2) for (let x = 0; x < map.width; x += 2) if (forest(x, y)) trees.push([x, y]);
+  if (!map.snow) {
+    for (let y = -1; y < map.height; y += 2) {
+      for (let x = -1; x < map.width; x += 2) {
+        if (forest(x, y) && forest(x + 1, y) && forest(x, y + 1) && forest(x + 1, y + 1)) trees.push([x, y]);
+      }
+    }
+  }
+  return trees.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
 }
 
 // Bóng đổ mờ xuống nền phía dưới (cây, nhà)
@@ -762,6 +1002,135 @@ function drawDormer(ctx, ox, oy, roof) {
   px(ctx, '#d8ccb0', ox, oy + 16, 14, 1);
 }
 
+// Nhà của bạn (building.style 'cottage', 64x64 như nhà nhỏ): mái ngói đỏ hai mái dốc có sống mái giữa, đầu hồi phía trước
+// khung gỗ trát vữa kem với hai cửa sổ xanh, ống khói đá trên mái phải. Tầng trệt: dầm gỗ, cột gỗ, cửa gỗ đỏ có núm vàng
+// (cùng chỗ cửa nhà nhỏ để hiệu ứng mở cửa khớp), hai cửa sổ xanh có bồn hoa, bậc đá trước cửa
+// building.roof chọn bảng màu: mặc định mái đỏ cửa đỏ (nhà bạn), 'blue' mái xanh dương cửa xanh (nhà Gary)
+const COTTAGE_BASE = {
+  wood: '#5a3420', woodLight: '#8a5a38', plaster: '#ece4d0', plasterShade: '#d2c8b0', wall: '#e2dccb', wallShade: '#c4bca8',
+  glass: '#4a70d8', glassLight: '#9cc0f8',
+};
+const COTTAGE = {
+  red: {
+    ...COTTAGE_BASE,
+    ink: '#3a140c', tile: '#c8503a', tileLight: '#e47456', tileDark: '#9a3424', tileShade: '#a84230', tileShadeLight: '#c05a40',
+    door: '#c03434', doorLight: '#e05454', doorDark: '#8a2020',
+  },
+  blue: {
+    ...COTTAGE_BASE,
+    ink: '#101c40', tile: '#3a64c8', tileLight: '#5a8ae8', tileDark: '#26449a', tileShade: '#3254b0', tileShadeLight: '#4670d0',
+    door: '#3a6ac8', doorLight: '#5a8ae0', doorDark: '#24489a', glass: '#5a5ad8',
+  },
+};
+function drawCottage(ctx, ox, oy, roofKey) {
+  const c = COTTAGE[roofKey] ?? COTTAGE.red;
+  const W = 64;
+  const mid = 31.5;
+  // mép dưới mái (đường xiên từ đỉnh đầu hồi xuống hai bên hiên)
+  const eave = (x) => Math.round(14 + Math.abs(x - mid) * 0.62);
+  // ---- tầng trệt ----
+  px(ctx, c.wood, ox + 1, oy + 36, W - 2, 24);
+  px(ctx, c.wall, ox + 2, oy + 38, W - 4, 21);
+  px(ctx, c.wallShade, ox + 2, oy + 38, W - 4, 2);
+  for (const x of [1, 34, 60]) {
+    px(ctx, c.wood, ox + x, oy + 36, 3, 23);
+    px(ctx, c.woodLight, ox + x, oy + 36, 1, 23);
+  }
+  // cửa gỗ đỏ (mép trái 15, rộng 18 như cửa nhà nhỏ)
+  px(ctx, c.ink, ox + 15, oy + 40, 18, 20);
+  px(ctx, c.door, ox + 16, oy + 41, 16, 18);
+  px(ctx, c.doorLight, ox + 16, oy + 41, 16, 1);
+  px(ctx, c.doorDark, ox + 23, oy + 42, 1, 17);
+  px(ctx, c.doorDark, ox + 17, oy + 50, 5, 1);
+  px(ctx, c.doorDark, ox + 25, oy + 50, 6, 1);
+  px(ctx, c.glass, ox + 25, oy + 43, 5, 5);
+  px(ctx, c.glassLight, ox + 25, oy + 43, 2, 2);
+  px(ctx, '#f0c040', ox + 18, oy + 52, 2, 2);
+  px(ctx, '#fff0a0', ox + 18, oy + 52, 1, 1);
+  // hai cửa sổ có bồn hoa
+  for (const wx of [38, 49]) {
+    px(ctx, c.ink, ox + wx, oy + 41, 10, 10);
+    px(ctx, '#f4f4f0', ox + wx + 1, oy + 42, 8, 8);
+    px(ctx, c.glass, ox + wx + 2, oy + 43, 6, 6);
+    px(ctx, c.glassLight, ox + wx + 2, oy + 43, 2, 2);
+    px(ctx, '#f4f4f0', ox + wx + 4, oy + 43, 1, 6);
+    px(ctx, '#f4f4f0', ox + wx + 2, oy + 45, 6, 1);
+    // bồn hoa
+    px(ctx, c.ink, ox + wx - 1, oy + 51, 12, 5);
+    px(ctx, '#9a5a2a', ox + wx, oy + 52, 10, 3);
+    px(ctx, '#c07a40', ox + wx, oy + 52, 10, 1);
+    for (let i = 0; i < 5; i++) {
+      px(ctx, '#3a8a3a', ox + wx + i * 2, oy + 50, 2, 1);
+      px(ctx, ['#e84848', '#f08ac0', '#f8d048', '#e84848', '#f08ac0'][i], ox + wx + i * 2 + (i % 2), oy + 49, 1, 1);
+    }
+  }
+  // móng đá và bậc cửa
+  px(ctx, '#5a5a64', ox + 1, oy + 59, W - 2, 5);
+  px(ctx, '#9a9aa6', ox + 2, oy + 60, W - 4, 3);
+  px(ctx, '#c0c0ca', ox + 2, oy + 60, W - 4, 1);
+  px(ctx, '#b8b4aa', ox + 13, oy + 59, 22, 4);
+  px(ctx, '#dad6cc', ox + 13, oy + 59, 22, 1);
+  // ---- đầu hồi: trát vữa kem, khung gỗ, hai cửa sổ nhỏ ----
+  for (let x = 2; x < W - 2; x++) {
+    const top = eave(x) + 1;
+    if (top < 36) px(ctx, c.plaster, ox + x, oy + top, 1, 36 - top);
+  }
+  px(ctx, c.plasterShade, ox + 2, oy + 33, W - 4, 3);
+  for (const wx of [20, 36]) {
+    px(ctx, c.wood, ox + wx - 1, oy + 22, 10, 11);
+    px(ctx, c.glass, ox + wx, oy + 23, 8, 9);
+    px(ctx, c.glassLight, ox + wx, oy + 23, 3, 3);
+    px(ctx, c.wood, ox + wx + 3, oy + 23, 2, 9);
+    px(ctx, c.wood, ox + wx, oy + 27, 8, 1);
+  }
+  px(ctx, c.wood, ox + 30, oy + 15, 4, 21); // cột giữa đầu hồi
+  for (let i = 0; i < 12; i++) {
+    // thanh giằng chéo hai bên
+    px(ctx, c.wood, ox + 7 + i, oy + 35 - Math.round(i * 0.55), 2, 1);
+    px(ctx, c.wood, ox + 55 - i, oy + 35 - Math.round(i * 0.55), 2, 1);
+  }
+  // dầm ngang dưới đầu hồi (mái hiên tầng trệt)
+  px(ctx, c.ink, ox, oy + 35, W, 4);
+  px(ctx, c.woodLight, ox + 1, oy + 36, W - 2, 1);
+  px(ctx, c.wood, ox + 1, oy + 37, W - 2, 1);
+  // ---- mái ngói ----
+  for (let x = 0; x < W; x++) {
+    const bottom = eave(x);
+    const left = x < mid;
+    for (let y = 0; y <= bottom; y++) {
+      // bo góc trên
+      if (y < 3 && (x < 3 - y || x > W - 4 + y)) continue;
+      let col;
+      if (y === bottom || y === 0 || x === 0 || x === W - 1 || (y < 3 && (x === 3 - y || x === W - 4 + y))) col = c.ink;
+      else {
+        // hàng ngói 5px, mạch dọc so le mỗi 6px, viền sáng trên mỗi hàng; mái phải khuất sáng
+        const row = Math.floor((y - 1) / 5);
+        const ry = (y - 1) % 5;
+        const seam = (x + (row % 2) * 3) % 6 === 0 && ry < 4;
+        if (ry === 4) col = left ? c.tileDark : shadeHex(c.tileDark, -0.12);
+        else if (ry === 0) col = left ? c.tileLight : c.tileShadeLight;
+        else col = left ? c.tile : c.tileShade;
+        if (seam) col = shadeHex(col, -0.22);
+      }
+      px(ctx, col, ox + x, oy + y, 1, 1);
+    }
+  }
+  // sống mái giữa
+  px(ctx, c.ink, ox + 30, oy, 4, eave(31) + 1);
+  px(ctx, c.tileLight, ox + 31, oy + 1, 1, eave(31) - 1);
+  px(ctx, c.tileDark, ox + 32, oy + 1, 1, eave(31) - 1);
+  // diềm mái sáng chạy theo mép dưới
+  for (let x = 1; x < W - 1; x++) px(ctx, '#f0e4cc', ox + x, oy + eave(x) + 1, 1, 1);
+  // ống khói đá trên mái phải
+  px(ctx, c.ink, ox + 43, oy, 11, 13);
+  px(ctx, '#9a9aa6', ox + 44, oy + 3, 9, 9);
+  px(ctx, '#c8c8d2', ox + 44, oy + 3, 2, 9);
+  px(ctx, '#7a7a86', ox + 44, oy + 7, 9, 1);
+  px(ctx, '#6a6a74', ox + 43, oy, 11, 3);
+  px(ctx, '#8a8a94', ox + 44, oy + 1, 9, 1);
+  px(ctx, '#2a2a30', ox + 46, oy + 1, 5, 1);
+}
+
 // Biển hiệu nhà nhỏ: Trung tâm thương mại, tiệm xe đạp (Poké Mart vẽ riêng: drawPokeMart)
 const SMALL_SIGNS = { store: 'SHOP', bikeShop: 'BIKE' };
 
@@ -813,7 +1182,7 @@ const BUILDING_DRAW = {
   lab: (ctx, ox, oy) => drawLab(ctx, ox, oy),
   gym: (ctx, ox, oy, roof) => drawBigBuilding(ctx, ox, oy, 'gym', roof),
   mart: (ctx, ox, oy) => drawPokeMart(ctx, ox, oy),
-  house: (ctx, ox, oy, roof, floors) => drawSmallBuilding(ctx, ox, oy, 'house', roof, floors),
+  house: (ctx, ox, oy, roof, floors, style) => (style === 'cottage' ? drawCottage(ctx, ox, oy, roof) : drawSmallBuilding(ctx, ox, oy, 'house', roof, floors)),
   store: (ctx, ox, oy, roof) => drawSmallBuilding(ctx, ox, oy, 'store', roof),
   bikeShop: (ctx, ox, oy, roof) => drawSmallBuilding(ctx, ox, oy, 'bikeShop', roof),
 };
@@ -1280,8 +1649,7 @@ function drawOutdoor(map, ground, objects, over, anim) {
       const ox = x * TILE;
       const oy = y * TILE;
       if (ch === '=') drawPath(ground, ox, oy, x, y, map);
-      else if (ch === 'g') drawTallGrass(ground, ox, oy, TALL);
-      else if (ch === 'G') drawTallGrass(ground, ox, oy, TALL_DEEP);
+      else if (ch === 'g' || ch === 'G') drawTallGrassGround(ground, ox, oy, x, y);
       // nền rừng tối chỉ dưới những cây nằm sâu trong rừng; cây đứng lẻ thì vẫn là cỏ
       else if (ch === 'T' && [[-1, 0], [1, 0], [0, -1], [0, 1]].every(([dx, dy]) => map.tileAt(x + dx, y + dy) === 'T')) px(ground, map.snow ? '#c8d8e8' : FOREST_FLOOR, ox, oy, TILE, TILE);
       else if (ch === 'd' || (ch === 'h' && onSand(map, x, y))) drawSand(ground, ox, oy, x, y, map);
@@ -1312,23 +1680,16 @@ function drawOutdoor(map, ground, objects, over, anim) {
   // Cửa hang vẽ sau khối núi (vòm và đá viền tràn sang ô bên cạnh)
   for (let y = 0; y < map.height; y++) for (let x = 0; x < map.width; x++) if (map.tileAt(x, y) === 'C') drawCaveMouth(objects, x * TILE, y * TILE, x, y, map);
   // Bóng đổ trước, rồi cây (từ trên xuống để cây phía dưới đè lên cây phía trên), rồi nhà
-  for (let y = 0; y < map.height; y += 2) {
-    for (let x = 0; x < map.width; x += 2) {
-      if (map.tileAt(x, y) === 'T') ovalShadow(ground, x * TILE + TILE, (y + 2) * TILE - 2, 11, 2);
-    }
-  }
+  const trees = forestTrees(map);
+  for (const [x, y] of trees) treeShadow(ground, x, y, map.snow);
   for (const b of map.buildings) {
     dropShadow(ground, b.x * TILE + 2, (b.y + b.h) * TILE, b.w * TILE, 4);
     dropShadow(ground, (b.x + b.w) * TILE, b.y * TILE + 10, 3, b.h * TILE - 6);
   }
-  for (let y = 0; y < map.height; y += 2) {
-    for (let x = 0; x < map.width; x += 2) {
-      if (map.tileAt(x, y) === 'T') drawTree(objects, over, x * TILE, y * TILE, map.snow);
-    }
-  }
+  for (const [x, y] of trees) drawTree(objects, over, x, y, map.snow);
   // Đồ trang trí nhiều ô / cao: ghế, khúc gỗ, cây tán tròn, cây hoa anh đào, đèn đường (gfx/decor.js)
   drawDecorTall(map, ground, objects, over);
-  for (const b of map.buildings) BUILDING_DRAW[b.type](objects, b.x * TILE, b.y * TILE, b.roof, b.floors);
+  for (const b of map.buildings) BUILDING_DRAW[b.type](objects, b.x * TILE, b.y * TILE, b.roof, b.floors, b.style);
 }
 
 // Trong hang: nền đá tối lốm đốm, vách hang có mép sáng phía dưới, tảng đá tròn, cửa hang sáng.
@@ -1658,7 +2019,13 @@ function buildMapTextures(scene, map) {
   else if (map.cave) drawCave(map, ground.ctx, objects.ctx, anim.map((a) => a.ctx));
   else drawOutdoor(map, ground.ctx, objects.ctx, over.ctx, anim.map((a) => a.ctx));
 
-  addMapTexture(scene, `${map.id}-ground`, ground.canvas);
+  if (map.indoor || map.cave) addMapTexture(scene, `${map.id}-ground`, ground.canvas);
+  else {
+    // Ngoài trời: bụi cỏ cao vẽ ở độ chi tiết cao lên nền đã phóng
+    const big = scale2x(ground.canvas);
+    drawTallGrassBushes(map, big.getContext('2d'));
+    addCanvasTexture(scene, `${map.id}-ground`, big);
+  }
   addMapTexture(scene, `${map.id}-objects`, objects.canvas);
   addMapTexture(scene, `${map.id}-over`, over.canvas);
   anim.forEach((a, i) => addMapTexture(scene, `${map.id}-anim-${i}`, a.canvas));
@@ -1691,9 +2058,12 @@ export function ensureMapTextures(scene, id) {
 
 // Texture dùng chung cho mọi bản đồ (vẽ lúc khởi động)
 export function buildWorldTextures(scene) {
-  for (const [key, pal] of [['grass-front', TALL], ['grass-front-deep', TALL_DEEP]]) {
-    const front = makeCanvas(TILE, TILE);
-    drawTallGrass(front.ctx, 0, 0, pal, 'front');
-    addCanvasTexture(scene, key, front.canvas);
+  for (const [deep, pal] of [[false, TALL], [true, TALL_DEEP]]) {
+    // Cùng hình bụi trên nền (GRASS_RES px / ô), phóng thêm giữ nét: texture gấp 4 ô 16px như đồ vật đã làm mịn
+    // (WorldScene hiển thị x WORLD_SCALE * SMOOTH_UNIT); có sẵn iconUnit nên textures.js không làm mịn lại
+    for (let v = 0; v < GRASS_VARIANTS; v++) {
+      const big = markSmooth(upscaleCanvas(tallGrassTile(pal, 'front', v).toCanvas(), (TILE * 4) / GRASS_RES));
+      addCanvasTexture(scene, `grass-front${deep ? '-deep' : ''}-${v}`, big).customData.iconUnit = 1 / 4;
+    }
   }
 }

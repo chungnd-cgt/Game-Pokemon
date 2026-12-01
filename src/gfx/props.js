@@ -1,10 +1,11 @@
 import { TILE } from '../config.js';
 import { PixelBuffer, hash, px, shadeHex } from './pixel.js';
 
-// Đồ đạc lớn nhiều ô trong nhà (phòng thí nghiệm, Pokémon Center): map.props = [{ kind, x, y }] (x, y: ô góc trên trái
-// của phần chân đồ đạc). Ô chân đồ đạc trong rows là ô cản (thường là 'g', ô cản không vẽ gì), props chỉ để vẽ.
-// Mỗi loại: w x h ô chân đồ, up px nhô lên phía trên (máy cao, tủ sát tường). Phần nhô lên vẽ vào lớp over (đè lên nhân vật
-// đứng ở ô phía trên) khi ô phía trên đi được; sát tường thì vẽ luôn vào lớp objects.
+// Đồ đạc lớn nhiều ô trong nhà (phòng thí nghiệm, Pokémon Center, nhà của bạn): map.props = [{ kind, x, y, color? }] (x, y: ô
+// góc trên trái của phần chân đồ đạc). Ô chân đồ đạc trong rows quyết định đi được hay không (thường là 'g', ô cản không vẽ gì;
+// cũng có thể là ký tự có ý nghĩa như B, V, S, [ ]: gfx/interior.js không vẽ hình riêng của ô nằm dưới props), props chỉ để vẽ.
+// Mỗi loại: w x h ô chân đồ, up px nhô lên phía trên (máy cao, tủ sát tường), pad px tràn sang hai bên (đồ rộng hơn chân).
+// Phần nhô lên vẽ vào lớp over (đè lên nhân vật đứng ở ô phía trên) khi ô phía trên đi được; sát tường thì vẽ luôn vào lớp objects.
 
 const STEEL = { ink: '#262a32', dark: '#5a6270', base: '#8a94a4', light: '#b8c0cc', hi: '#e2e6ee' };
 
@@ -106,7 +107,7 @@ const PROPS = {
       p.rect(2, 0, 44, 13, '#5a7a8a');
       p.rect(3, 1, 42, 11, '#c8e4f0');
       for (const gx of [6, 33]) for (let i = 0; i < 9; i++) p.set(gx + i, 10 - i, '#f4fcff');
-      p.rect(16, 10, 16, 2, '#a8c4d0'); // giá đỡ nhỏ giữa tủ
+      p.rect(18, 10, 12, 1, '#a8c4d0'); // giá đỡ nhỏ giữa tủ (Pokédex đứng trên, giữa hộp kính)
       p.outline(-0.6);
     },
   },
@@ -401,6 +402,522 @@ const PROPS = {
     },
     shadow: [16, 32, 13, 2],
   },
+
+  // ---------- Nhà của bạn (tầng 1: phòng khách + bếp, tầng 2: phòng ngủ) ----------
+
+  // Tủ lạnh cao sát tường, vỏ xám xanh nhạt: ngăn đá phía trên, tay nắm dọc, chân tủ sẫm
+  tallFridge: {
+    w: 1, h: 1, up: 14,
+    draw(p) {
+      p.rect(1, 0, 14, 30, '#c4d0c8');
+      p.rect(1, 0, 14, 2, '#e4ece6');
+      p.rect(12, 2, 3, 26, '#a8b6ae');
+      p.rect(1, 11, 14, 1, '#7a8a82');
+      p.rect(2, 3, 1, 7, '#dce6e0');
+      p.rect(2, 13, 1, 13, '#dce6e0');
+      p.rect(10, 5, 1, 5, '#6a7a74');
+      p.rect(10, 14, 1, 7, '#6a7a74');
+      p.rect(1, 28, 14, 2, '#6a7a74');
+      p.outline(-0.6);
+    },
+    shadow: [8, 30, 7, 1],
+  },
+  // Bếp hai ô: ốp gạch tường phía sau, mặt bếp xám có bồn rửa (trái) và bếp nấu 2 họng (phải), tủ dưới đỏ gạch có tay nắm
+  kitchen: {
+    w: 2, h: 1, up: 6,
+    draw(p) {
+      p.rect(0, 0, 32, 5, '#e8e4dc');
+      for (let x = 0; x < 32; x += 4) p.rect(x, 0, 1, 5, '#c8c0b4');
+      p.rect(0, 2, 32, 1, '#c8c0b4');
+      p.rect(0, 5, 32, 7, '#b8bcc8');
+      p.rect(0, 5, 32, 1, '#e4e8f0');
+      // bồn rửa và vòi
+      p.rect(3, 6, 10, 5, '#7a8494');
+      p.rect(4, 7, 8, 3, '#b8c4d4');
+      p.rect(4, 7, 3, 1, '#e8eef6');
+      p.rect(7, 3, 2, 4, '#8a94a4');
+      p.rect(7, 3, 3, 1, '#b8c0cc');
+      // bếp nấu
+      p.rect(17, 6, 13, 5, '#3a3e48');
+      for (const bx of [18, 24]) {
+        p.rect(bx, 7, 5, 3, '#5a5e68');
+        p.rect(bx + 1, 8, 3, 1, '#2a2c34');
+      }
+      // tủ dưới
+      p.rect(0, 12, 32, 9, '#b04838');
+      p.rect(0, 12, 32, 1, '#d06450');
+      for (const dx of [10, 21]) p.rect(dx, 13, 1, 7, '#7a2a20');
+      for (const hx of [8, 12, 19, 23]) p.rect(hx, 15, 1, 2, '#f0e0d0');
+      p.rect(0, 20, 32, 2, '#5a2420');
+      p.outline(-0.6);
+    },
+  },
+  // Tủ ngăn kéo gỗ hẹp sát tường: khung vàng rêu, hai ngăn kéo đỏ gạch có núm
+  drawers: {
+    w: 1, h: 1, up: 12,
+    draw(p) {
+      p.rect(2, 0, 12, 28, '#b89848');
+      p.rect(2, 0, 12, 2, '#dcc070');
+      p.rect(12, 2, 2, 24, '#8a6a2a');
+      for (const dy of [5, 15]) {
+        p.rect(4, dy, 8, 8, '#a84434');
+        p.rect(4, dy, 8, 1, '#d06450');
+        p.rect(7, dy + 3, 2, 2, '#f0d8a0');
+      }
+      p.rect(3, 25, 2, 3, '#6a4a1a');
+      p.rect(11, 25, 2, 3, '#6a4a1a');
+      p.outline(-0.6);
+    },
+    shadow: [8, 27, 6, 1],
+  },
+  // TV màn hình lớn viền xám trên kệ trắng hai ngăn (chân 2 ô, rộng tràn hai bên 6px). alt (nhà Gary): kệ đen chân gỗ
+  tvStand: {
+    w: 2, h: 1, up: 22, pad: 6,
+    draw(p, { alt }) {
+      // kệ
+      p.rect(1, 21, 42, 5, alt ? '#3a3e48' : '#f4f6f8');
+      p.rect(1, 21, 42, 1, alt ? '#5a5e6a' : '#ffffff');
+      p.rect(1, 26, 42, 10, alt ? '#2a2c34' : '#d4d8e0');
+      for (const sx of [4, 23]) {
+        p.rect(sx, 28, 17, 6, alt ? '#d8dce4' : '#4a4e58');
+        p.rect(sx, 28, 17, 1, alt ? '#9aa0aa' : '#2a2e38');
+      }
+      p.rect(2, 36, 3, 2, alt ? '#8a5a30' : '#8a909a');
+      p.rect(39, 36, 3, 2, alt ? '#8a5a30' : '#8a909a');
+      // chân đế và màn hình
+      p.rect(18, 18, 8, 4, '#8a909a');
+      p.rect(3, 0, 38, 20, '#d8dce4');
+      p.rect(3, 0, 38, 1, '#f4f6fa');
+      p.rect(5, 2, 34, 16, '#2a2e38');
+      p.rect(6, 3, 32, 14, '#3aa8c0');
+      p.rect(6, 3, 32, 6, '#58c0d4');
+      for (let i = 0; i < 5; i++) p.rect(10 + i, 3 + i, 4, 1, '#a8e4ee');
+      p.rect(36, 18, 2, 1, '#48d848');
+      p.outline(-0.6);
+    },
+    shadow: [22, 37, 20, 1],
+  },
+  // Lò sưởi gạch cam (3 ô): ống khói gạch chạy lên tường, bệ gỗ, lòng lò tối có củi và lửa cháy, nền đá trước lò.
+  // alt (nhà Gary): vỏ đá xám, ống khói đá có ô kính tối, viền gạch cam quanh lòng lò
+  fireplace: {
+    w: 3, h: 1, up: 26,
+    draw(p, { alt }) {
+      const brick = (x0, y0, w, h, [base, mortar, lit] = ['#d8884a', '#b0603a', '#e8a068']) => {
+        p.rect(x0, y0, w, h, base);
+        for (let y = y0 + 3; y < y0 + h; y += 4) p.rect(x0, y, w, 1, mortar);
+        for (let y = y0; y < y0 + h; y += 4) {
+          for (let x = x0 + ((y - y0) / 4 % 2 ? 4 : 0); x < x0 + w; x += 8) p.rect(x, y, 1, Math.min(3, y0 + h - y), mortar);
+        }
+        p.rect(x0, y0, 1, h, lit);
+      };
+      const STONE = ['#c8c8cc', '#a8a8b0', '#e4e4e8'];
+      // ống khói, ô thông gió tối
+      brick(13, 0, 22, 16, alt ? STONE : undefined);
+      p.rect(19, 4, 10, 6, alt ? '#2a2c34' : '#4a2418');
+      p.rect(20, 5, 8, 1, alt ? '#4a4e58' : '#2a120c');
+      // bệ lò
+      p.rect(1, 15, 46, 4, alt ? '#b0b0b8' : '#a05a30');
+      p.rect(1, 15, 46, 1, alt ? '#e8e8ec' : '#d08850');
+      // thân lò
+      brick(3, 19, 42, 19, alt ? STONE : undefined);
+      if (alt) brick(10, 21, 28, 17);
+      // lòng lò: vòm tối, củi, lửa
+      p.rect(12, 23, 24, 15, '#2a1410');
+      p.rect(14, 22, 20, 1, '#2a1410');
+      p.rect(13, 24, 22, 1, '#4a2418');
+      p.rect(15, 35, 18, 3, '#5a3018');
+      p.rect(15, 35, 18, 1, '#7a4a28');
+      for (const [fx, fh] of [[16, 7], [19, 10], [22, 12], [25, 9], [28, 11], [31, 6]]) {
+        p.rect(fx, 35 - fh, 3, fh, '#e04020');
+        p.rect(fx + 1, 35 - fh + 2, 2, fh - 2, '#f08030');
+        p.rect(fx + 1, 35 - Math.ceil(fh / 2), 1, Math.ceil(fh / 2), '#f8d848');
+      }
+      // nền đá trước lò
+      p.rect(0, 38, 48, 4, '#8a6a5a');
+      p.rect(0, 38, 48, 1, '#b8988a');
+      p.outline(-0.55);
+    },
+  },
+  // Thảm nhỏ sọc đỏ đặt trước chân cầu thang (ô đi được)
+  stairMat: {
+    w: 1, h: 1, up: 0,
+    draw(p) {
+      p.rect(2, 1, 12, 14, '#8a2020');
+      p.rect(3, 2, 10, 12, '#d03838');
+      for (let y = 3; y < 14; y += 3) p.rect(3, y, 10, 1, '#e86060');
+      for (let x = 3; x < 13; x += 2) {
+        p.set(x, 0, '#e8d8c0');
+        p.set(x, 15, '#e8d8c0');
+      }
+    },
+  },
+  // Cầu thang lên (2 ô) nhìn nghiêng, leo chéo lên bên phải vào tường sau: tay vịn đỏ phía trên, thành cầu thang đỏ phía
+  // dưới chạy song song, giữa là các con tiện trắng và mép bậc xám trắng; dưới thành là mặt hông cầu thang xám, đế sẫm.
+  // Chân cầu thang (bên trái, sát thảm đỏ) có cột đầu cầu thang đỏ
+  stairsUp: {
+    w: 2, h: 1, up: 24,
+    // Phần nằm TRƯỚC người đang leo (propFronts): thành dưới đỏ + mặt hông bên dưới, cột đầu cầu thang. Tay vịn trên và
+    // các bậc / con tiện nằm sau người
+    front: (x, y) => (x < 4 ? y >= 18 : y >= Math.round(25 - x * 0.78) + 13),
+    draw(p) {
+      const H = 40;
+      const railTop = (x) => Math.round(25 - x * 0.78); // mép trên tay vịn
+      const RAIL = 4;
+      const GAP = 9; // khoảng giữa tay vịn và thành dưới (con tiện)
+      for (let x = 0; x < 32; x++) {
+        const t = railTop(x);
+        const s = t + RAIL + GAP; // mép trên thành dưới
+        // khoảng con tiện: mép bậc xám trắng theo hàng (bậc thật đứng sau lan can), con tiện trắng mỗi 4px
+        for (let y = t + RAIL; y < s; y++) {
+          const step = (y + Math.floor(x / 5) * 3) % 5;
+          p.set(x, y, step === 0 ? '#ffffff' : step < 3 ? '#d8dce4' : '#9aa0ac');
+        }
+        if (x % 4 === 1) for (let y = t + RAIL; y < s; y++) p.set(x, y, '#f8f8f4');
+        if (x % 4 === 2) for (let y = t + RAIL; y < s; y++) p.set(x, y, '#b8bcc8');
+        // tay vịn và thành dưới đỏ: sáng mép trên, sẫm mép dưới
+        for (const y0 of [t, s]) {
+          p.set(x, y0, '#f07868');
+          p.set(x, y0 + 1, '#d84040');
+          p.set(x, y0 + 2, '#c83030');
+          p.set(x, y0 + 3, '#8a1c1c');
+        }
+        // mặt hông cầu thang dưới thành, tới sàn
+        for (let y = s + RAIL; y < H - 2; y++) p.set(x, y, y < s + RAIL + 2 ? '#7a808c' : '#a8acb8');
+        p.set(x, H - 2, '#6a6e7a');
+        p.set(x, H - 1, '#4a4e58');
+      }
+      // vệt sáng trên mặt hông (mép các bậc nhìn từ bên hông)
+      for (let i = 0; i < 6; i++) {
+        const x = 4 + i * 5;
+        const y = railTop(x) + RAIL * 2 + GAP + 2;
+        if (y < H - 4) p.rect(x, y, 4, 1, '#c8ccd6');
+      }
+      // cột đầu cầu thang
+      p.rect(0, 20, 4, H - 20, '#c83030');
+      p.rect(0, 20, 1, H - 20, '#f07868');
+      p.rect(3, 20, 1, H - 20, '#8a1c1c');
+      p.rect(0, 18, 4, 2, '#f07868');
+      p.outline(-0.5);
+    },
+    shadow: [16, 39, 15, 1],
+  },
+  // Cầu thang xuống (2 ô, tầng 2) nhìn từ trên: miệng cầu thang mở về bên trái (phía thảm đỏ, chỗ bước vào), khung lan can
+  // đỏ bao ba phía còn lại (trên, phải, dưới; con tiện trắng trên thành dưới). Các bậc xám trắng đổ xuống về bên phải, càng
+  // xuống càng tối
+  stairsDown: {
+    w: 2, h: 1, up: 8,
+    // Phần nằm TRƯỚC người đang bước xuống (propFronts): thành dưới có con tiện và khung phải; người xuống thấp hơn mép dưới
+    // cầu thang thì bị cắt (WorldScene.stairWalk)
+    front: (x, y) => x >= 28 || y >= 18,
+    draw(p) {
+      const BOTTOM = 19; // mép trên thành dưới
+      p.rect(0, 0, 32, 24, '#22222a');
+      for (let x = 0; x < 28; x++) {
+        const k = Math.floor(x / 4); // bậc thứ k (0: sát miệng, sáng nhất)
+        const top = 4 + k * 2;
+        const f = -k * 0.09;
+        for (let y = top; y < BOTTOM; y++) {
+          const d = y - top;
+          p.set(x, y, shadeHex(d === 0 ? '#ffffff' : d < 2 ? '#dcdfe6' : d < 3 ? '#a0a6b2' : '#7a808c', f));
+        }
+        if (x % 4 === 3) for (let y = top; y < BOTTOM; y++) p.set(x, y, shadeHex('#5a606c', f));
+      }
+      // khung đỏ: trên, phải, dưới (miệng bên trái để trống)
+      p.rect(0, 0, 32, 4, '#c83838');
+      p.rect(0, 0, 32, 1, '#e86058');
+      p.rect(0, 3, 28, 1, '#8a2020');
+      p.rect(28, 0, 4, 24, '#c83838');
+      p.rect(28, 0, 1, 24, '#e86058');
+      p.rect(0, BOTTOM, 28, 5, '#c83838');
+      p.rect(0, BOTTOM, 28, 1, '#e86058');
+      p.rect(0, 23, 32, 1, '#8a2020');
+      for (let i = 0; i < 5; i++) p.rect(2 + i * 6, BOTTOM + 1, 2, 3, '#f4f4f0');
+      // cột đầu lan can ở hai góc miệng cầu thang
+      for (const y of [0, BOTTOM - 1]) {
+        p.rect(0, y, 3, y ? 6 : 5, '#d84040');
+        p.rect(0, y, 3, 1, '#f07868');
+      }
+      p.outline(-0.5);
+    },
+  },
+  // Bàn ăn vuông 2x2 ô: khung gỗ vàng, khăn trải bàn caro xanh trắng, tách trà nóng
+  clothTable: {
+    w: 2, h: 2, up: 2,
+    draw(p) {
+      p.rect(1, 0, 30, 28, '#b89040');
+      p.rect(1, 0, 30, 1, '#e0c070');
+      p.rect(3, 2, 26, 23, '#ffffff');
+      for (let y = 0; y < 23; y++) {
+        for (let x = 0; x < 26; x++) {
+          const a = Math.floor(x / 3) % 2;
+          const b = Math.floor(y / 3) % 2;
+          if (a && b) p.set(3 + x, 2 + y, '#4a70c0');
+          else if (a || b) p.set(3 + x, 2 + y, '#98b4e4');
+        }
+      }
+      p.rect(1, 27, 30, 4, '#8a6a2a');
+      p.rect(1, 27, 30, 1, '#c8a050');
+      for (const lx of [2, 27]) p.rect(lx, 31, 3, 3, '#5a3a14');
+      // tách trà
+      p.rect(17, 4, 7, 8, '#f4f4f0');
+      p.rect(23, 6, 2, 3, '#f4f4f0');
+      p.rect(18, 5, 5, 2, '#8a5a30');
+      p.rect(17, 10, 7, 2, '#c8ccd4');
+      p.outline(-0.6);
+    },
+    shadow: [16, 34, 14, 1],
+  },
+  // Ghế đẩu vuông đệm cam (bốn góc bàn ăn, mẹ ngồi một chiếc)
+  diningStool: {
+    w: 1, h: 1, up: 0,
+    draw(p) {
+      p.rect(2, 3, 12, 8, '#a84a20');
+      p.rect(3, 3, 10, 6, '#e8743a');
+      p.rect(3, 3, 10, 1, '#f8a878');
+      p.rect(3, 11, 2, 4, '#4a2a18');
+      p.rect(11, 11, 2, 4, '#4a2a18');
+      p.outline(-0.6);
+    },
+    shadow: [8, 15, 6, 1],
+  },
+  // Kệ sách thấp khung vàng rêu, hai ngăn đầy sách, cuốn sách xanh lá dựng nghiêng trên nóc
+  lowBookshelf: {
+    w: 1, h: 1, up: 12,
+    draw(p) {
+      p.rect(0, 6, 16, 22, '#a89048');
+      p.rect(0, 6, 16, 1, '#d4bc70');
+      p.rect(2, 8, 12, 18, '#4a3a20');
+      p.rect(2, 16, 12, 2, '#a89048');
+      const books = ['#e05050', '#4a7ad8', '#f0c040', '#50b070', '#a050d0', '#f08030'];
+      for (const y0 of [9, 18]) {
+        for (let i = 0; i < 6; i++) {
+          const c = books[(i * 5 + y0) % books.length];
+          p.rect(2 + i * 2, y0 + (i % 3 === 1 ? 1 : 0), 2, 7 - (i % 3 === 1 ? 1 : 0), c);
+          p.set(2 + i * 2, y0 + (i % 3 === 1 ? 1 : 0), shadeHex(c, 0.4));
+        }
+      }
+      // sách xanh lá dựng nghiêng trên nóc
+      for (let i = 0; i < 6; i++) p.rect(4 + i, 5 - Math.floor(i / 2), 4, 2, i < 1 ? '#2a7a3a' : '#48a848');
+      p.rect(5, 1, 3, 1, '#7ad078');
+      p.rect(0, 26, 2, 2, '#6a5020');
+      p.rect(14, 26, 2, 2, '#6a5020');
+      p.outline(-0.6);
+    },
+    shadow: [8, 27, 7, 1],
+  },
+  // Máy chơi game hình khối tím, mặt trước có khe đĩa và hai nút
+  gameConsole: {
+    w: 1, h: 1, up: 2,
+    draw(p) {
+      p.rect(2, 3, 12, 14, '#7a58c0');
+      p.rect(2, 3, 12, 4, '#a888e0');
+      p.rect(2, 3, 12, 1, '#c8b0f0');
+      p.rect(3, 9, 10, 6, '#d8d4e4');
+      p.rect(4, 10, 8, 1, '#4a4060');
+      p.rect(4, 12, 2, 2, '#4a4060');
+      p.rect(10, 12, 2, 2, '#e84848');
+      p.rect(5, 17, 2, 1, '#3a2a60');
+      p.rect(9, 17, 2, 1, '#3a2a60');
+      p.outline(-0.6);
+    },
+    shadow: [8, 17, 6, 1],
+  },
+  // Bàn máy tính: màn hình xanh dương trên mặt bàn gỗ sáng, chân sắt bên trái, tủ ngăn kéo gỗ bên phải
+  pcDesk: {
+    w: 2, h: 1, up: 12,
+    draw(p) {
+      // máy tính
+      p.rect(2, 0, 14, 12, '#2f5aa8');
+      p.rect(2, 0, 14, 1, '#6a98e0');
+      p.rect(4, 2, 10, 7, '#a8d8f8');
+      p.rect(4, 2, 10, 2, '#d8f0ff');
+      p.rect(5, 5, 6, 1, '#4a78c8');
+      p.rect(5, 7, 4, 1, '#4a78c8');
+      p.rect(7, 10, 4, 3, '#2f5aa8');
+      p.rect(18, 10, 10, 2, '#e8e8f0'); // bàn phím
+      // mặt bàn
+      p.rect(0, 12, 32, 5, '#e0c890');
+      p.rect(0, 12, 32, 1, '#f4e0b0');
+      p.rect(0, 16, 32, 1, '#a88c50');
+      // chân sắt, tủ ngăn kéo
+      p.rect(1, 17, 2, 10, '#7a7a84');
+      p.rect(17, 17, 14, 10, '#c8a060');
+      p.rect(17, 21, 14, 1, '#8a6a30');
+      p.rect(22, 18, 4, 1, '#f0e0b0');
+      p.rect(22, 23, 4, 1, '#f0e0b0');
+      p.outline(-0.6);
+    },
+    shadow: [16, 27, 15, 1],
+  },
+  // Gối ngồi bệt vuông (color: màu vải), đường may chần ở giữa
+  cushion: {
+    w: 1, h: 1, up: 0,
+    draw(p, { color = '#a868b8' }) {
+      p.rect(1, 4, 14, 10, shadeHex(color, -0.28));
+      p.rect(1, 4, 14, 8, color);
+      p.rect(2, 4, 12, 1, shadeHex(color, 0.35));
+      p.rect(7, 7, 2, 2, shadeHex(color, -0.2));
+      p.rect(3, 6, 2, 1, shadeHex(color, 0.2));
+      p.outline(-0.55);
+    },
+    shadow: [8, 14, 7, 1],
+  },
+  // Ghế tập tạ (3x2 ô): giá đỡ hai trụ xám, đòn tạ ngang có bánh tạ đen hai đầu, đệm nằm đen chạy dọc, chân đế chữ T
+  weightBench: {
+    w: 3, h: 2, up: 10,
+    draw(p) {
+      const steel = (x, y, w, h) => {
+        p.rect(x, y, w, h, '#9aa0aa');
+        p.rect(x, y, 1, h, '#c8ccd4');
+      };
+      // chân đế và trụ giá đỡ
+      steel(10, 6, 3, 30);
+      steel(35, 6, 3, 30);
+      steel(6, 34, 36, 3);
+      steel(19, 36, 3, 7);
+      steel(26, 36, 3, 7);
+      steel(14, 40, 20, 2);
+      // đệm nằm
+      p.rect(17, 10, 14, 26, '#26262e');
+      p.rect(18, 11, 12, 24, '#3a3a44');
+      p.rect(18, 11, 12, 2, '#5a5a66');
+      p.rect(17, 35, 14, 2, '#1a1a20');
+      // đòn tạ và bánh tạ
+      p.rect(0, 8, 48, 2, '#d8dce4');
+      p.rect(0, 8, 48, 1, '#f4f6fa');
+      for (const [bx, w] of [[1, 5], [42, 5], [6, 2], [40, 2]]) {
+        const tall = w === 5 ? 16 : 12;
+        p.rect(bx, 9 - tall / 2, w, tall, '#26262e');
+        p.rect(bx, 9 - tall / 2, 1, tall, '#5a5a66');
+      }
+      p.outline(-0.5);
+    },
+    shadow: [24, 42, 20, 2],
+  },
+  // Giường đôi nằm ngang (3x2 ô): đầu giường gỗ dựng bên trái sát tường, gối trắng, chăn (color, mặc định đỏ gạch) lật mép,
+  // khung gỗ có chân
+  bigBed: {
+    w: 3, h: 2, up: 6,
+    draw(p, { color = '#a8341e' }) {
+      // khung giường
+      p.rect(4, 30, 44, 6, '#7a4a24');
+      p.rect(4, 30, 44, 1, '#a86c38');
+      p.rect(45, 34, 3, 4, '#5a3418');
+      // đệm + ga trắng
+      p.rect(5, 6, 42, 24, '#ecece8');
+      p.rect(5, 6, 42, 1, '#ffffff');
+      p.rect(5, 26, 42, 4, '#c8c8c4');
+      // gối
+      p.rect(7, 9, 9, 16, '#ffffff');
+      p.rect(7, 21, 9, 4, '#d8dce4');
+      p.rect(8, 10, 2, 5, '#f4f6ff');
+      // chăn: mép lật sáng, thân đỏ gạch có nếp, rủ xuống mặt trước
+      p.rect(19, 5, 3, 22, '#f0e4d0');
+      p.rect(22, 5, 26, 22, color);
+      p.rect(22, 5, 26, 1, shadeHex(color, 0.3));
+      for (const [fx, fy, fh] of [[28, 9, 10], [36, 12, 8], [43, 8, 12]]) p.rect(fx, fy, 1, fh, shadeHex(color, -0.18));
+      p.rect(19, 27, 29, 4, shadeHex(color, -0.28));
+      p.rect(22, 27, 26, 1, shadeHex(color, -0.45));
+      // đầu giường gỗ dựng đứng bên trái
+      p.rect(0, 0, 6, 38, '#a87848');
+      p.rect(0, 0, 6, 2, '#d8a870');
+      p.rect(1, 3, 4, 26, '#c89660');
+      p.rect(0, 34, 2, 4, '#5a3418');
+      p.outline(-0.6);
+    },
+    shadow: [26, 37, 22, 1],
+  },
+
+  // ---------- Nhà Gary (tầng 2: phòng của Gary) ----------
+
+  // Kệ sách rộng 2 ô sơn xanh ngọc, hai cột gỗ vàng hai bên, nóc trống, hai ngăn sách
+  wideBookshelf: {
+    w: 2, h: 1, up: 14,
+    draw(p) {
+      p.rect(2, 0, 28, 30, '#3a9a78');
+      p.rect(2, 0, 28, 2, '#68c8a0');
+      p.rect(4, 3, 24, 9, '#58b890');
+      p.rect(4, 12, 24, 16, '#1e4a3a');
+      p.rect(4, 19, 24, 2, '#3a9a78');
+      const books = ['#e05050', '#4a7ad8', '#f0c040', '#d8d8e0', '#a050d0', '#e05050', '#4a7ad8'];
+      for (const y0 of [13, 22]) {
+        for (let i = 0; i < 11; i++) {
+          const c = books[(i * 3 + y0) % books.length];
+          const tall = i % 4 === 2 ? 5 : 6;
+          p.rect(5 + i * 2, y0 + 6 - tall, 1, tall, c);
+          p.set(5 + i * 2, y0 + 6 - tall, shadeHex(c, 0.4));
+        }
+      }
+      for (const cx of [0, 29]) {
+        p.rect(cx, 0, 3, 30, '#c89038');
+        p.rect(cx, 0, 1, 30, '#f0c060');
+      }
+      p.outline(-0.6);
+    },
+    shadow: [16, 30, 15, 1],
+  },
+  // Thùng rác tròn xanh lá có nắp
+  trashBin: {
+    w: 1, h: 1, up: 2,
+    draw(p) {
+      p.ellipse(8, 5, 6, 3, '#1e6a4a');
+      p.ellipse(8, 5, 5, 2, '#0e3a28');
+      p.rect(3, 6, 10, 10, '#2a8a5e');
+      p.rect(3, 6, 3, 10, '#48b07e');
+      p.rect(11, 6, 2, 10, '#1e6a4a');
+      p.rect(3, 9, 10, 1, '#1e6a4a');
+      p.rect(4, 16, 8, 1, '#0e3a28');
+      p.outline(-0.6);
+    },
+    shadow: [8, 17, 6, 1],
+  },
+  // Bàn gỗ ván 2x2 ô: mặt bàn ghép ván nâu, mặt trước sẫm, bốn chân
+  woodTable: {
+    w: 2, h: 2, up: 2,
+    draw(p) {
+      p.rect(1, 0, 30, 28, '#8a5a30');
+      for (let y = 1; y < 27; y += 5) {
+        p.rect(2, y, 28, 4, '#a87244');
+        p.rect(2, y, 28, 1, '#c08a58');
+      }
+      p.rect(1, 27, 30, 5, '#6a4224');
+      p.rect(1, 27, 30, 1, '#8a5a30');
+      for (const lx of [2, 27]) p.rect(lx, 32, 3, 2, '#4a2a14');
+      p.outline(-0.6);
+    },
+    shadow: [16, 33, 14, 1],
+  },
+  // Ghế đẩu khối vuông bọc vải cam kẻ ô, chân sẫm
+  boxStool: {
+    w: 1, h: 1, up: 2,
+    draw(p) {
+      p.rect(2, 0, 12, 14, '#c85a28');
+      for (let y = 1; y < 13; y++) for (let x = 3; x < 13; x++) if (x % 4 === 0 || y % 4 === 0) p.set(x, y, '#a84418');
+      p.rect(3, 1, 10, 1, '#f09858');
+      p.rect(2, 14, 3, 3, '#3a2014');
+      p.rect(11, 14, 3, 3, '#3a2014');
+      p.outline(-0.6);
+    },
+    shadow: [8, 17, 6, 1],
+  },
+  // Cây cảnh tán tròn trong chậu hồng (góc phòng): tán xanh nhiều lớp, thân gỗ, chậu loe
+  topiary: {
+    w: 1, h: 1, up: 14,
+    draw(p) {
+      p.ellipse(8, 8, 7, 8, '#1e6a2a');
+      p.ellipse(7, 7, 6, 7, '#2e8a3a');
+      p.ellipse(6, 5, 4, 4, '#48a84a');
+      p.ellipse(5, 4, 2, 2, '#78cc68');
+      p.rect(7, 16, 2, 5, '#6a4020');
+      p.rect(3, 21, 10, 2, '#d058a0');
+      p.rect(3, 21, 10, 1, '#f088c8');
+      p.rect(4, 23, 8, 5, '#b8408a');
+      p.rect(4, 23, 3, 5, '#d058a0');
+      p.rect(5, 28, 6, 2, '#8a2a68');
+      p.outline(-0.6);
+    },
+    shadow: [8, 29, 6, 1],
+  },
 };
 
 // Khe đặt Poké Ball trên máy hồi phục (px, tính từ góc trên trái ô 'm' đầu tiên; y âm là phần máy nhô lên trên ô)
@@ -412,10 +929,10 @@ const cache = {};
 function propSprite(prop) {
   const def = PROPS[prop.kind];
   const h = prop.h ?? def.h;
-  const key = `${prop.kind}:${h}:${prop.alt ? 1 : 0}`;
+  const key = `${prop.kind}:${h}:${prop.alt ? 1 : 0}:${prop.color ?? ''}`;
   if (!cache[key]) {
-    const p = new PixelBuffer((prop.w ?? def.w) * TILE, h * TILE + def.up);
-    def.draw(p, { h, alt: prop.alt });
+    const p = new PixelBuffer((prop.w ?? def.w) * TILE + 2 * (def.pad ?? 0), h * TILE + def.up);
+    def.draw(p, { h, alt: prop.alt, color: prop.color });
     cache[key] = p;
   }
   return cache[key];
@@ -432,7 +949,7 @@ export function drawProps(map, ground, objects, over) {
     const def = PROPS[prop.kind];
     const { w } = propFootprint(prop);
     const p = propSprite(prop);
-    const ox = prop.x * TILE;
+    const ox = prop.x * TILE - (def.pad ?? 0);
     const oy = prop.y * TILE - def.up;
     if (def.shadow) {
       const [cx, cy, rx, ry] = def.shadow;
@@ -446,6 +963,21 @@ export function drawProps(map, ground, objects, over) {
     p.drawTo(free ? over : objects, ox, oy, 0, def.up);
     p.drawTo(objects, ox, oy, def.up);
   }
+}
+
+// Phần phía trước của đồ đạc có `front` (cầu thang): vẽ thành lớp riêng nằm trên người đứng / đi trong ô đó (người leo cầu
+// thang ở giữa hai lan can). [{ key, canvas, x, y (px góc trên trái, toạ độ 16px / ô), bottom (hàng ô ngay dưới chân đồ) }]
+export function propFronts(map) {
+  return (map.props ?? []).filter((prop) => PROPS[prop.kind]?.front).map((prop) => {
+    const def = PROPS[prop.kind];
+    const p = propSprite(prop);
+    const out = new PixelBuffer(p.w, p.h);
+    for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (def.front(x, y)) out.set(x, y, p.get(x, y));
+    return {
+      key: `prop-front-${prop.kind}-${prop.alt ? 1 : 0}`, canvas: out.toCanvas(),
+      x: prop.x * TILE - (def.pad ?? 0), y: prop.y * TILE - def.up, bottom: prop.y + propFootprint(prop).h,
+    };
+  });
 }
 
 // ---------- Ô đồ đạc nhỏ ----------

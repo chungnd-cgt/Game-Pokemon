@@ -1,25 +1,31 @@
 import { WORLD_SCALE } from '../config.js';
 import { LOOKS, PLAYER_BASE_LOOKS } from '../data/characterLooks.js';
 import { currentLook, resolveLook } from '../data/playerCustom.js';
-import { addSheetTexture, makeCanvas, smoothUpscale } from './pixel.js';
+import { addSheetTexture, makeCanvas, smoothPixelArt } from './pixel.js';
 import { DIRS, LH, PLAYER_FRAMES, bikerPixels, characterPixels } from './playerArt.js';
 
-// Texture nhân vật: hình vẽ trên lưới logic 16x24 (gfx/playerArt.js), phóng to x3 thành frame 48x72 (cùng cỡ ô bản đồ
-// 16px hiển thị x3). Phóng to MỊN (pixel.js: smoothUpscale, bo tròn bậc thang, lọc tuyến tính) chứ không giữ ô vuông GBA.
+// Texture nhân vật: hình vẽ trên lưới logic 16x24 (gfx/playerArt.js), phóng Scale2x hai lần thành frame 64x96 (CHAR_PIX = 4
+// điểm ảnh texture / pixel logic: bo tròn bậc thang, lọc tuyến tính) và để nguyên cỡ đó, không thu lại x3 (thu lại là lấy mẫu
+// lại thêm một lần, hình bị nhoè). Ô bản đồ 16px hiển thị x3, nên sprite nhân vật hiển thị x CHAR_UNIT (= 3/4) để vẫn đúng
+// cỡ như trước: mọi chỗ hiện sheet nhân vật dùng CHAR_SPRITE (bản đồ) hoặc nhân thêm CHAR_UNIT; crop tính theo CHAR_PIX.
 // Mỗi nhân vật có 3 hướng (down/up/side, side = nhìn sang trái) x 3 frame.
 
 export { PLAYER_FRAMES };
-const PIX = WORLD_SCALE; // mỗi pixel logic = PIX pixel trên texture
+const PIX = WORLD_SCALE; // mỗi pixel logic = PIX đơn vị toạ độ bản đồ (ô 16px hiển thị x3)
+export const CHAR_PIX = 4; // mỗi pixel logic = CHAR_PIX điểm ảnh trên texture nhân vật
+export const CHAR_UNIT = PIX / CHAR_PIX; // hệ số hiển thị bù cho texture to hơn
 // Texture đã phóng to sẵn (48x72); trên bản đồ hiện nhỏ lại còn 0.85 (người cao ~1.3 ô) cho cân với nhà cửa, đồ đạc.
 // Mọi nhân vật (người chơi, NPC, người chơi khác, thú cưỡi) cùng nhân hằng số này
 export const CHAR_SCALE = 0.85;
 // Pokémon đi theo / đứng cạnh NPC: nhỏ hơn người chừng một nửa chiều cao (nhân thêm vào CHAR_SCALE)
 export const FOLLOWER_SCALE = 0.75;
 export const CHAR_HEIGHT = LH * PIX * CHAR_SCALE;
+// Scale của sprite nhân vật (sheet người chơi / NPC / xe đạp) trên bản đồ
+export const CHAR_SPRITE = CHAR_SCALE * CHAR_UNIT;
 // Trong trận đấu: frame 48x72 x 8/3 = 128x192 (mỗi pixel logic thành đúng 8px)
-export const BATTLE_CHAR_SCALE = 2; // 1 điểm ảnh nhân vật = 6 điểm ảnh màn hình trong trận
+export const BATTLE_CHAR_SCALE = 2 * CHAR_UNIT; // 1 pixel logic nhân vật = 6 điểm ảnh màn hình trong trận
 
-// Lưới logic thành canvas cỡ gốc rồi phóng to mịn PIX lần
+// Lưới logic thành canvas cỡ gốc rồi phóng to mịn CHAR_PIX lần (Scale2x x2, không lấy mẫu lại)
 function toScaledCanvas(p) {
   const { canvas, ctx } = makeCanvas(p.w, p.h);
   for (let y = 0; y < p.h; y++) {
@@ -30,7 +36,7 @@ function toScaledCanvas(p) {
       ctx.fillRect(x, y, 1, 1);
     }
   }
-  return smoothUpscale(canvas, PIX);
+  return smoothPixelArt(canvas);
 }
 
 // Ghép các frame thành spritesheet. Texture đã có (cùng cỡ) thì vẽ lại ngay trên canvas cũ: sprite đang dùng texture đó

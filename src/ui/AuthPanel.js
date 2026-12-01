@@ -9,7 +9,8 @@ import { capitalizeFirst, checkUsername, stripPictographs } from '../online/user
 
 // Màn đăng nhập / đăng ký / quên mật khẩu / đặt mật khẩu mới: một màn riêng che kín game (HTML, không vẽ trong Phaser, để
 // gõ được tiếng Việt, trình duyệt gợi ý lưu mật khẩu và bàn phím điện thoại hiện đúng kiểu). Phím gõ không lọt xuống game.
-//  Góc trên trái: phiên bản (package.json) • giữa: logo canh giữa (ảnh riêng trong src/assets/login/, xem README ở đó) •
+//  Góc trên trái: phiên bản (package.json) • logo canh giữa ngay trên khung nhập, huy hiệu tròn ở góc trên phải màn hình
+//  (ảnh riêng trong src/assets/login/, xem README ở đó) •
 //  khung nhập (nền mờ kính, thấy ảnh nền phía sau) •
 //  hai nút ngay dưới khung • góc dưới phải: nút Cài đặt (mở đúng bảng Cài đặt trong game: opts.onSettings, TitleScene).
 //  open(): trả về user khi đã đăng nhập xong • openNewPassword(): tab mở ra từ link "đặt lại mật khẩu" trong email
@@ -20,11 +21,11 @@ import { capitalizeFirst, checkUsername, stripPictographs } from '../online/user
 //  Link trong email kiểu cũ (email gửi trước khi đổi mẫu) vẫn chạy: mở game ở tab mới, tab cũ chỉ báo "đã đăng nhập ở tab
 //  khác" (openNewPassword: tab mở ra từ link đặt lại mật khẩu).
 
-// Ảnh riêng cho màn này: src/assets/login/logo.*, background.* (png / jpg / webp / gif / svg). Thiếu ảnh nào thì
-// dùng mặc định: logo chữ, nền xanh như màn hình chính
-const FILES = import.meta.glob('../assets/login/{logo,background}.{png,jpg,jpeg,webp,gif,svg}', { eager: true, query: '?url', import: 'default' });
+// Ảnh riêng cho màn này: src/assets/login/logo.*, badge.*, background.* (png / jpg / webp / gif / svg). Thiếu ảnh nào thì
+// dùng mặc định: logo chữ, không huy hiệu, nền xanh như màn hình chính
+const FILES = import.meta.glob('../assets/login/{logo,badge,background}.{png,jpg,jpeg,webp,gif,svg}', { eager: true, query: '?url', import: 'default' });
 const imageNamed = (name) => Object.entries(FILES).find(([path]) => new RegExp(`/${name}\\.[a-z]+$`, 'i').test(path))?.[1] ?? null;
-const IMAGES = { logo: imageNamed('logo'), background: imageNamed('background') };
+const IMAGES = { logo: imageNamed('logo'), badge: imageNamed('badge'), background: imageNamed('background') };
 const PIXEL_MAX = 256; // ảnh nhỏ hơn chừng này (ảnh pixel) thì phóng to giữ nét vuông, không nhoè
 
 const CSS = `
@@ -35,20 +36,24 @@ const CSS = `
 #auth.has-bg { background: #1d2b53 var(--bg) center / cover no-repeat; }
 #auth .page { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center;
   padding: clamp(14px, 4vh, 40px) 16px clamp(52px, 8vh, 70px); }
-/* Vừa một màn hình, không cuộn: thiếu chỗ (màn Đăng ký nhiều ô, màn hình thấp) thì logo tự thu nhỏ lại (hero co, ảnh cao
-   tối đa bằng hero). Margin auto: canh giữa theo chiều dọc, nhưng màn quá thấp thì vẫn cuộn được từ trên cùng */
-#auth .page > .hero { margin-top: auto; }
-#auth .page > form { margin-bottom: auto; flex: 0 0 auto; }
+/* Vừa một màn hình, không cuộn. Margin auto: canh giữa theo chiều dọc, nhưng màn quá thấp thì vẫn cuộn được từ trên cùng.
+   Bố cục gọn: logo chữ (hero) nằm thẳng, canh giữa ngay trên khung nhập; huy hiệu tròn (badge) ở góc trên phải màn hình */
+#auth .stage { position: relative; margin: auto 0; flex: 0 0 auto; width: min(360px, 100%); display: flex; flex-direction: column;
+  overflow: visible;
+  align-items: center; }
 #auth .ver { position: fixed; top: 8px; left: 12px; font-size: 13px; font-weight: 800; color: #c8d8ff; text-shadow: 0 1px 3px #000a; }
-#auth .hero { display: flex; align-items: center; justify-content: center; width: 100%; margin-bottom: 14px;
-  flex: 0 1 auto; min-height: 64px; pointer-events: none; }
+#auth .hero { position: relative; z-index: 3; width: min(470px, calc(100vw - 32px)); margin-bottom: 14px; display: flex; justify-content: center;
+  pointer-events: none; }
 #auth .hero img { display: block; filter: drop-shadow(0 8px 16px rgba(0,0,0,.35)); }
-#auth .logo { position: relative; z-index: 1; max-width: min(420px, 46vw); max-height: min(230px, 100%); object-fit: contain; }
-#auth .logo-text { margin-bottom: 26px; text-align: center; }
-#auth .logo-text .t { font-size: 76px; font-weight: 800; line-height: 1; color: #ffe066; -webkit-text-stroke: 10px #2a4a9a;
+/* Huy hiệu tròn góc trên phải màn hình, thay được (badge.svg) */
+#auth .badge { position: fixed; z-index: 4; top: 14px; right: 16px; width: 96px; height: auto; pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,.4)); }
+#auth .logo { width: 100%; height: auto; }
+#auth .logo-text { text-align: center; }
+#auth .logo-text .t { font-size: 52px; font-weight: 800; line-height: 1; color: #ffe066; -webkit-text-stroke: 8px #2a4a9a;
   paint-order: stroke fill; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
-#auth .logo-text .s { margin-top: 8px; font-size: 20px; font-weight: 700; color: #fff; text-shadow: 0 2px 4px #0009; }
-#auth form { position: relative; z-index: 2; width: min(360px, 100%); }
+#auth .logo-text .s { margin-top: 6px; font-size: 17px; font-weight: 700; color: #fff; text-shadow: 0 2px 4px #0009; }
+#auth form { position: relative; z-index: 2; width: 100%; }
 #auth .card { box-sizing: border-box; padding: 18px 20px 14px; background: rgba(14, 22, 44, .84); border: 2px solid rgba(120, 170, 240, .6);
   border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.3); -webkit-backdrop-filter: blur(10px) saturate(1.2);
   backdrop-filter: blur(10px) saturate(1.2); }
@@ -106,21 +111,20 @@ const CSS = `
 #auth .opts:hover { border-color: #ffd860; }
 #auth .opts svg { width: 18px; height: 18px; }
 @media (max-height: 640px) {
-  #auth .page { padding-top: 30px; }
-  #auth .logo { max-height: 130px; }
-  #auth .logo-text { margin-bottom: 18px; }
-  #auth .logo-text .t { font-size: 54px; -webkit-text-stroke-width: 8px; }
+  #auth .page { padding-top: 20px; }
+  #auth .hero { width: 330px; margin-bottom: 8px; }
+  #auth .badge { width: 72px; }
 }
 @media (max-height: 470px) {
-  #auth .page { padding: 26px 16px 16px; }
-  #auth .hero { margin-bottom: 10px; }
-  #auth .logo { max-height: 70px; }
-  #auth .logo-text { margin-bottom: 0; }
-  #auth .logo-text .t { font-size: 38px; -webkit-text-stroke-width: 6px; }
+  #auth .page { padding: 16px 16px 16px; }
+  #auth .hero { width: 220px; margin-bottom: 6px; }
+  #auth .badge { width: 52px; }
   #auth .logo-text .s { display: none; }
 }
-@media (max-width: 560px) {
-  #auth .logo { max-width: 80vw; }
+/* Màn hẹp (điện thoại dọc): huy hiệu nhỏ lại cho khỏi che logo */
+@media (max-width: 640px) {
+  #auth .hero { width: min(340px, 90vw); }
+  #auth .badge { width: 60px; top: 10px; right: 10px; }
 }
 `;
 
@@ -236,7 +240,7 @@ export class AuthPanel {
     this.root = document.createElement('div');
     this.root.id = 'auth';
     this.root.innerHTML = `
-      <div class="page"><div class="hero"></div><form novalidate></form></div>
+      <div class="page"><div class="stage"><div class="hero"></div><form novalidate></form></div></div>
       <div class="ver">v${PKG.version}</div>
       ${this.onSettings ? `<button type="button" class="opts" aria-label="Cài đặt">${GEAR}<span>Cài đặt</span></button>` : ''}`;
     this.buildHero();
@@ -256,10 +260,10 @@ export class AuthPanel {
     });
   }
 
-  // Logo (ảnh riêng nếu có) canh giữa, nền
+  // Logo chữ (hero) canh giữa trên khung nhập + huy hiệu tròn (badge) góc trên phải màn hình, cả hai thay được; nền
   buildHero() {
     const hero = this.root.querySelector('.hero');
-    const img = (src, cls) => {
+    const img = (parent, src, cls) => {
       const el = document.createElement('img');
       el.className = cls;
       el.alt = '';
@@ -269,13 +273,14 @@ export class AuthPanel {
         if (Math.max(el.naturalWidth, el.naturalHeight) <= PIXEL_MAX) el.style.imageRendering = 'pixelated';
       });
       el.src = src;
-      hero.appendChild(el);
+      parent.appendChild(el);
     };
-    if (IMAGES.logo) img(IMAGES.logo, 'logo');
+    if (IMAGES.logo) img(hero, IMAGES.logo, 'logo');
     else {
       hero.insertAdjacentHTML('beforeend', `<div class="logo-text"><div class="t">Pokémon</div>
         <div class="s">Aurora Online</div></div>`);
     }
+    if (IMAGES.badge) img(this.root, IMAGES.badge, 'badge');
     if (IMAGES.background) {
       this.root.classList.add('has-bg');
       this.root.style.setProperty('--bg', `url("${IMAGES.background}")`);

@@ -66,15 +66,70 @@ function cspMeta(supabaseUrl) {
   };
 }
 
+// Làm rối mã (obfuscation) — CHỈ cho bản build phát hành, giúp khó đọc / sửa mã nguồn game trong trình duyệt để chơi gian
+// lận. Lưu ý: mã chạy ở máy người chơi thì không thể giấu tuyệt đối — đây chỉ là nâng rào cản; chặn gian lận THẬT SỰ là ở
+// máy chủ (supabase/anticheat.sql kiểm tra mọi bản lưu). Mức "vừa phải": đổi tên hàm/biến + mã hoá chuỗi (string array,
+// base64), KHÔNG làm rối luồng điều khiển / chống debug nên game gần như không chậm đi và không cần 'unsafe-eval' (hợp CSP).
+//  - Bỏ qua chunk 'vendor' (Phaser + thư viện): làm rối engine sẽ chậm và dễ hỏng.
+//  - Bỏ qua chunk dữ liệu ảnh Pokémon (mon-svg): chỉ là chuỗi SVG, làm rối vừa vô ích vừa phình to.
+//  - Tắt bằng biến môi trường: NO_OBFUSCATE=1 npm run build
+const OBFUSCATE_OPTS = {
+  compact: true,
+  target: 'browser',
+  identifierNamesGenerator: 'mangled-shuffled',
+  renameGlobals: false, // giữ tên cấp module: không phá import/export của ES module
+  simplify: true,
+  numbersToExpressions: false,
+  stringArray: true,
+  stringArrayEncoding: ['base64'],
+  stringArrayThreshold: 0.8,
+  // GIỮ NGUYÊN (không đưa vào string array) các chuỗi tên file chunk: Rolldown thay placeholder "!~{...}~" bằng tên file
+  // thật SAU bước làm rối, nên nếu mã hoá chuỗi này thì import tải-động (vd _mon-svgs) hỏng, 404. '!~\\{' khớp mọi placeholder.
+  reservedStrings: ['!~\\{'],
+  splitStrings: false,
+  transformObjectKeys: false,
+  unicodeEscapeSequence: false,
+  // Những phần sau có thể cần eval / Function (vi phạm CSP) hoặc làm game chậm: TẮT hết
+  controlFlowFlattening: false,
+  deadCodeInjection: false,
+  selfDefending: false,
+  debugProtection: false,
+  disableConsoleOutput: false, // console đã bị gỡ bằng esbuild drop (CSP-an toàn), không cần cơ chế của obfuscator
+};
+
+function obfuscateGame() {
+  return {
+    name: 'obfuscate-game',
+    apply: 'build',
+    enforce: 'post', // chạy sau cùng, làm rối mã đã gộp + rút gọn
+    async renderChunk(code, chunk) {
+      if (process.env.NO_OBFUSCATE === '1') return null;
+      // Bỏ qua theo TÊN FILE chunk: 'vendor' (Phaser + thư viện) và 'mon-svg' (chunk dữ liệu ảnh Pokémon).
+      // Không xét chunk.modules: chunk mã chính có nhập danh sách tên ảnh (virtual:mon-svg-keys) nên sẽ bị bỏ nhầm.
+      if (/vendor|mon-svg/.test(chunk.fileName)) return null;
+      const { default: Obfuscator } = await import('javascript-obfuscator');
+      const out = Obfuscator.obfuscate(code, { ...OBFUSCATE_OPTS, inputFileName: chunk.fileName, sourceMap: false });
+      return { code: out.getObfuscatedCode(), map: null };
+    },
+  };
+}
+
 // base './' để bản build chạy được ở bất kỳ đường dẫn nào (GitHub Pages, Netlify...)
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ command, mode }) => ({
   base: './',
-  plugins: [monSvgPack(), cspMeta(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL)],
+  plugins: [monSvgPack(), cspMeta(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL), obfuscateGame()],
+  // Bản build: gỡ console.* và debugger (CSP-an toàn, không chèn mã chạy thêm); bản dev giữ nguyên để còn gỡ lỗi
+  esbuild: command === 'build' ? { drop: ['console', 'debugger'], legalComments: 'none' } : {},
   // Riêng Phaser đã ~1.2MB (cộng logic game ~1.8MB), không cần cảnh báo
   // assetsInlineLimit 0: luôn xuất ảnh thành file riêng
   build: {
+    sourcemap: false, // không xuất source map: không lộ mã nguồn gốc kèm bản build
     chunkSizeWarningLimit: 2000,
     assetsInlineLimit: 0,
-    rollupOptions: { input: { main: 'index.html' } },
+    rollupOptions: {
+      input: { main: 'index.html' },
+      // Gom Phaser + thư viện vào chunk 'vendor' riêng (không làm rối, giữ tốc độ engine)
+      output: { manualChunks: (id) => (id.includes('node_modules') ? 'vendor' : undefined) },
+    },
   },
 }));

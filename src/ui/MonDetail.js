@@ -16,7 +16,8 @@ import { typeBadges } from './TypeBadge.js';
 import { CARD, STRIP_H, section, strip } from './monCard.js';
 import { FloatWindow } from './Windows.js';
 
-// Bảng chi tiết một Pokémon trong đội: cửa sổ nổi gọn (ui/Windows.js), bấm vào Pokémon ở cột đội hình là mở.
+// Bảng chi tiết một Pokémon trong đội: cửa sổ nổi gọn (ui/Windows.js), bấm vào Pokémon ở cột đội hình là mở (bấm Pokémon
+// trong Hộp Pokémon ở PC cũng mở bảng này cho con đó).
 //  - Dải tiêu đề: tên (chữ S vàng nếu shiny), giới tính, cấp, ✕. Kéo dải này để dời cửa sổ
 //  - Mỗi mục có dải tiêu đề tối, đuôi sọc chéo (strip)
 //  - Trái: mặt cười + thanh thân thiết (cam, ngắn), số máu, thanh HP, thanh EXP (ngắn hơn HP, dài hơn thân thiết), mục
@@ -41,8 +42,13 @@ const HELD = { x: X0 + W - 48, y: Y0 + HEAD + 8, size: 38 };
 const STAT_ORDER = ['atk', 'def', 'speed', 'spAtk', 'spDef', 'hp'];
 const DRAG_START = 6;
 
+// Pokémon theo vị trí: số = thứ tự trong đội, { box: i } = ô i trong PC
+export const monOfRef = (ref) => (typeof ref === 'number' ? state.party[ref] : state.storage[ref?.box]) ?? null;
+export const sameMonRef = (a, b) => (typeof a === 'number' || typeof b === 'number' ? a === b : a?.box === b?.box);
+
 export class MonDetail {
-  // index: Pokémon thứ mấy trong đội • opts.ghostDepth: depth của icon đồ cầm đang kéo
+  // index: Pokémon thứ mấy trong đội, hoặc { box: i } (Pokémon ô i trong PC, state.storage; mở từ Hộp Pokémon)
+  // opts.ghostDepth: depth của icon đồ cầm đang kéo
   // opts.heldLocked(): câu báo nếu lúc này không được lấy đồ cầm ra (đang đấu), hoặc null
   constructor(manager, index, opts = {}) {
     this.manager = manager;
@@ -63,7 +69,7 @@ export class MonDetail {
   }
 
   get mon() {
-    return state.party[this.index] ?? null;
+    return monOfRef(this.index);
   }
 
   // Xem Pokémon khác (bấm vào con khác ở cột đội hình khi bảng đang mở)
@@ -74,8 +80,13 @@ export class MonDetail {
 
   // Mỗi khung hình: máu / cấp / đồ cầm / đội hình đổi thì vẽ lại
   update() {
-    if (!state.party.length) return this.win.close();
-    if (this.index >= state.party.length) this.index = state.party.length - 1;
+    // Pokémon trong PC: bị chuyển đi / thả rồi thì đóng
+    if (typeof this.index !== 'number') {
+      if (!this.mon) return this.win.close();
+    } else {
+      if (!state.party.length) return this.win.close();
+      if (this.index >= state.party.length) this.index = state.party.length - 1;
+    }
     const m = this.mon;
     if (detailKey(m) !== this.key) this.render();
   }

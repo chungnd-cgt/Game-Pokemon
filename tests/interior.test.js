@@ -6,7 +6,8 @@ import { STORY_NPCS } from '../src/story/chapter1.js';
 
 // Nội thất nhà ở (giường, cây cảnh, TV, thảm...): bố trí hợp lý, không chắn lối đi
 
-const homes = Object.values(MAPS).filter((m) => m.indoor && m.theme === 'home');
+// theme 'playerHome' / 'playerRoom': hai tầng nhà của bạn, 'garyHome' / 'garyRoom': hai tầng nhà Gary
+const homes = Object.values(MAPS).filter((m) => m.indoor && ['home', 'playerHome', 'playerRoom', 'garyHome', 'garyRoom'].includes(m.theme));
 const PEOPLE = [...NPCS, ...TRAINERS, ...STORY_NPCS];
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const cells = (m, ch) => m.rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === ch ? [[x, y]] : [])));
@@ -27,13 +28,24 @@ function reachable(m) {
   return seen;
 }
 
-test('nhà ở: giường 1 ô ngang x 2 ô dọc, đầu giường sát tường', () => {
+test('nhà ở: giường đơn 1x2 ô đầu giường sát tường sau, giường đôi nằm ngang 3x2 ô đầu giường sát tường bên', () => {
   for (const m of homes) {
     for (const [x, y] of cells(m, 'B')) {
-      if (m.tileAt(x, y - 1) === 'B') continue;
-      assert.ok(wall(m, x, y - 1), `${m.id} (${x},${y}): đầu giường phải sát tường`);
-      assert.equal(m.tileAt(x, y + 1), 'B', `${m.id} (${x},${y}): giường dài 2 ô`);
-      assert.notEqual(m.tileAt(x, y + 2), 'B', `${m.id} (${x},${y}): giường chỉ dài 2 ô`);
+      if (m.tileAt(x, y - 1) === 'B' || m.tileAt(x - 1, y) === 'B') continue; // góc trên bên trái của mỗi giường
+      if (m.tileAt(x + 1, y) !== 'B') {
+        assert.ok(wall(m, x, y - 1), `${m.id} (${x},${y}): đầu giường phải sát tường`);
+        assert.equal(m.tileAt(x, y + 1), 'B', `${m.id} (${x},${y}): giường dài 2 ô`);
+        assert.notEqual(m.tileAt(x, y + 2), 'B', `${m.id} (${x},${y}): giường chỉ dài 2 ô`);
+        continue;
+      }
+      // giường nằm ngang (nhà của bạn): đầu giường bên trái sát tường, đúng 3x2 ô, vẽ bằng props 'bigBed' đúng chỗ
+      assert.ok(wall(m, x - 1, y), `${m.id} (${x},${y}): đầu giường nằm ngang phải sát tường bên`);
+      for (let j = 0; j < 3; j++) {
+        for (let i = 0; i < 4; i++) {
+          assert.equal(m.tileAt(x + i, y + j) === 'B', i < 3 && j < 2, `${m.id} (${x + i},${y + j}): giường nằm ngang phải đúng 3x2 ô`);
+        }
+      }
+      assert.ok((m.props ?? []).some((p) => p.kind === 'bigBed' && p.x === x && p.y === y), `${m.id} (${x},${y}): thiếu hình giường`);
     }
   }
   assert.equal(MAPS[SPAWN.map].tileAt(SPAWN.x - 1, SPAWN.y), 'B', 'thức dậy cạnh giường');

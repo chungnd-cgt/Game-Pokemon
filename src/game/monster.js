@@ -1,7 +1,7 @@
 import { MOVES } from '../data/moves.js';
 import { SPECIES } from '../data/monsters.js';
 import { NATURE_IDS, natureMultiplier } from '../data/natures.js';
-import { EV_MAX_STAT, EV_MAX_TOTAL, IV_MAX, STAT_KEYS, emptyStats } from '../data/stats.js';
+import { EV_MAX_STAT, EV_MAX_TOTAL, IV_MAX, IV_MIN, STAT_KEYS, emptyStats } from '../data/stats.js';
 import { rollWildHeld } from '../data/wildHeld.js';
 
 export const MAX_LEVEL = 100;
@@ -21,7 +21,7 @@ export const expForLevel = (level, rate = 'Medium Fast') => (level <= 1 ? 0 : Ma
 // EXP cần để Pokémon này đạt cấp level (theo nhóm tăng trưởng của loài)
 export const expToReach = (mon, level) => expForLevel(level, SPECIES[mon.speciesId].growthRate);
 
-// Công thức chuẩn từ Gen 3: chỉ số gốc, IV (0-31), EV (mỗi 4 điểm +1 ở cấp 100) và tính cách (±10%)
+// Công thức chuẩn từ Gen 3: chỉ số gốc, IV (1-31), EV (mỗi 4 điểm +1 ở cấp 100) và tính cách (±10%)
 export function calcStats(species, level, ivs = emptyStats(), evs = emptyStats(), nature = null) {
   const core = (k) => Math.floor(((2 * species.base[k] + ivs[k] + Math.floor(evs[k] / 4)) * level) / 100);
   const stats = { maxHp: core('hp') + level + 10 };
@@ -70,7 +70,7 @@ function rollTraits(species, opts) {
   const { normal, hidden } = species.abilities;
   const hiddenAbility = Boolean(hidden) && (opts.hiddenAbility ?? rng() < 1 / HIDDEN_ABILITY_ODDS);
   return {
-    ivs: Object.fromEntries(STAT_KEYS.map((k) => [k, Math.floor(rng() * (IV_MAX + 1))])),
+    ivs: Object.fromEntries(STAT_KEYS.map((k) => [k, IV_MIN + Math.floor(rng() * (IV_MAX - IV_MIN + 1))])),
     evs: emptyStats(),
     nature: pick(NATURE_IDS, rng),
     ability: hiddenAbility || !normal.length ? hidden : pick(normal, rng),
@@ -131,7 +131,14 @@ export function upgradeMonster(mon, rng = Math.random) {
   syncExpCurve(mon);
   // Bản lưu trước khi có độ thân thiết
   if (!Number.isFinite(mon.happiness)) mon.happiness = HAPPINESS_START;
-  if (mon.ivs) return syncAbility(mon);
+  if (mon.ivs) {
+    // IV từng có thể là 0 (trước khi IV chạy từ IV_MIN): nâng lên IV_MIN rồi tính lại chỉ số
+    if (STAT_KEYS.some((k) => !(mon.ivs[k] >= IV_MIN))) {
+      for (const k of STAT_KEYS) mon.ivs[k] = Math.min(IV_MAX, Math.max(IV_MIN, Math.round(mon.ivs[k] ?? IV_MIN)));
+      recalcStats(mon);
+    }
+    return syncAbility(mon);
+  }
   const hp = mon.hp;
   Object.assign(mon, rollTraits(SPECIES[mon.speciesId], { rng, shiny: false }), { pp: fullPp(mon.moves) });
   recalcStats(mon);

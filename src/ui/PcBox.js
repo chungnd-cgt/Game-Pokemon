@@ -1,36 +1,60 @@
 import Phaser from 'phaser';
-import { ABILITIES } from '../data/abilities.js';
 import { ITEMS } from '../data/items.js';
-import { MOVES } from '../data/moves.js';
-import { SPECIES } from '../data/monsters.js';
-import { NATURES } from '../data/natures.js';
-import { STAT_NAMES } from '../data/stats.js';
-import { TYPES } from '../data/types.js';
 import { BOX_SLOTS, boxCount, monAt, moveMon, releaseMon, releaseProblem } from '../game/storage.js';
 import { PARTY_SIZE, state } from '../game/state.js';
 import { logSystem } from '../game/systemLog.js';
 import { fitScale, pixelMon } from '../gfx/textures.js';
-import { GENDER, closeButton, cssColor, drawHpBar, drawPanel, fitText, hpLabel, monTag, textStyle } from './helpers.js';
+import { matchesQuery, searchKey } from './bagSearch.js';
+import { GENDER, closeButton, fitText, fixToCamera, textStyle, uiX } from './helpers.js';
 import { directionOf, isCancel, isConfirm } from './input.js';
-import { typeBadges } from './TypeBadge.js';
-import { shinyGap, shinyMark } from './shinyMark.js';
 import { FloatWindow } from './Windows.js';
 
 // Hộp Pokémon trong PC: cửa sổ nổi trên bản đồ (ui/Windows.js; kéo dải tiêu đề để dời, mở song song với túi đồ / thẻ
-// HLV...), giao diện bản đồ vẫn hiện. Bên trái là thông tin con đang
-// chọn, bên phải là lưới hộp 6 x 5 ô (nhiều hộp, đổi bằng ◀ ▶ / con lăn chuột / Q E), dưới lưới là thùng rác. Không có cột
-// đội hình riêng: dùng luôn cột đội hình góc trái trên của bản đồ (ui/PartyPanel.js, opts.party).
-//  - Kéo thả Pokémon giữa hộp và cột đội hình: thả lên con khác là đổi chỗ, thả vào ô trống là chuyển sang
+// HLV...), giao diện bản đồ vẫn hiện. Cùng tông tối với túi đồ (ui/BagPanel.js):
+//  - Dải tiêu đề: biểu tượng Poké Ball, "Hộp Pokémon", ô tìm kiếm (theo tên, không phân biệt dấu), nút ✕
+//  - Hàng tab "Hộp 1", "Hộp 2"... (bấm để xem hộp đó; ◀ ▶ hai đầu đổi hộp, con lăn chuột / Q E cũng đổi). Đang tìm thì
+//    hộp có Pokémon khớp có chấm vàng trên tab, Pokémon không khớp mờ đi
+//  - Lưới 5 x 6 thẻ Pokémon (30 ô một hộp): hình, tên, cấp, giới tính, đồ cầm; ô trống mờ (chỗ thả)
+//  - Góc dưới phải: thùng rác (chỉ biểu tượng, không chữ). Không có cột đội hình riêng: dùng luôn cột đội hình góc trái trên của bản đồ
+//    (ui/PartyPanel.js, opts.party)
+//  - Bấm (không kéo) một Pokémon: mở cửa sổ chi tiết Pokémon (ui/MonDetail.js, opts.inspect) như bấm ở cột đội hình
+//  - Kéo thả Pokémon giữa hộp và cột đội hình: thả lên con khác là đổi chỗ, thả vào ô trống là chuyển sang. Đang kéo mà
+//    giữ trên tab / ◀ ▶ một lúc thì sang hộp đó
 //  - Kéo vào thùng rác là thả Pokémon (hỏi lại, mặc định "Không"); báo ở tab Hệ thống (kèm đồ đang cầm được trả vào túi)
 //  - Bàn phím: mũi tên di con trỏ (← ở cột đầu sang cột đội hình), Enter nhấc / đặt Pokémon, Esc huỷ nhấc
 //  - Chỉ đóng bằng nút ✕ (Esc không đóng)
 // Logic đổi chỗ / thả nằm trong game/storage.js
 
-const HEAD = 40; // dải tiêu đề (kéo để dời cửa sổ)
-const PANEL = { x: 236, y: 12, w: 708, h: 556 + HEAD };
-const INFO = { x: 254, y: 30 + HEAD, w: 202, h: 520 };
-const GRID = { x: 482, y: 96 + HEAD, cols: 6, rows: 5, cell: 72 };
-const TRASH = { x: 472, y: 482 + HEAD, w: 452, h: 64 };
+// Màu: than chì tối như túi đồ, tab đang xem xanh dương
+const C = {
+  frame: 0x2a2c32,
+  head: 0x33363d,
+  edge: 0x55585f,
+  shine: 0x6c7078,
+  body: 0x1d1f24,
+  bodyEdge: 0x3a3d44,
+  tab: 0x34373e,
+  tabEdge: 0x4b4e56,
+  tabOn: 0x2f6eb8,
+  tabOnEdge: 0x6aa6ec,
+  cell: 0x34373e,
+  cellEdge: 0x4b4e56,
+  empty: 0x24262b,
+  emptyEdge: 0x2e3036,
+  iconBox: 0x24262b,
+  gold: 0xffd860,
+  field: 0x1a1c20,
+  fieldEdge: 0x5a5e68,
+};
+const HEAD_H = 50; // dải tiêu đề (kéo để dời cửa sổ)
+const PANEL = { x: 318, y: 16, w: 626, h: 492 };
+const SEARCH = { x: PANEL.x + PANEL.w - 52 - 176, y: PANEL.y + 11, w: 176, h: 30 };
+const TABS = { x: PANEL.x + 12, y: PANEL.y + HEAD_H + 8, w: PANEL.w - 24, h: 32, arrow: 26, tabW: 73, gap: 4, shown: 7 };
+const GRID = { x: PANEL.x + 21, y: TABS.y + TABS.h + 18, cols: 5, rows: 6, cw: 112, ch: 46, gap: 6 };
+const BODY = { x: GRID.x - 10, y: GRID.y - 10, w: 5 * 112 + 4 * 6 + 20, h: 6 * 46 + 5 * 6 + 20 };
+const TRASH = { x: BODY.x + BODY.w - 46, y: BODY.y + BODY.h + 10, w: 46, h: 46 };
+const NOTE = { x: BODY.x, y: TRASH.y, w: BODY.w - TRASH.w - 10, h: TRASH.h };
+const MAX_QUERY = 20;
 const DRAG_START = 8;
 const ACCENT = 0xf0b030;
 const DROP = 0x38c068;
@@ -40,41 +64,52 @@ const slotRect = ({ area, k }) => {
   if (area === 'box') {
     const col = k % GRID.cols;
     const row = Math.floor(k / GRID.cols);
-    return { x: GRID.x + col * GRID.cell + 3, y: GRID.y + row * GRID.cell + 3, w: GRID.cell - 6, h: GRID.cell - 6 };
+    return { x: GRID.x + col * (GRID.cw + GRID.gap), y: GRID.y + row * (GRID.ch + GRID.gap), w: GRID.cw, h: GRID.ch };
   }
   return { ...TRASH };
 };
+// Tab thứ i đang hiện (0..TABS.shown-1): khung tab
+const tabRect = (i) => ({ x: TABS.x + TABS.arrow + 6 + i * (TABS.tabW + TABS.gap), y: TABS.y, w: TABS.tabW, h: TABS.h });
+const ARROWS = [
+  { dir: -1, x: TABS.x, y: TABS.y, w: TABS.arrow, h: TABS.h },
+  { dir: 1, x: TABS.x + TABS.w - TABS.arrow, y: TABS.y, w: TABS.arrow, h: TABS.h },
+];
+const inside = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 
 export class PcBox {
   // opts.windows: WindowManager • opts.ask(câu hỏi) → Promise<boolean> • opts.onChange(): đội hình vừa đổi
   // opts.party: cột đội hình (ui/PartyPanel.js) • opts.ghostDepth: depth của hình Pokémon đang kéo
+  // opts.inspect(ref): bấm một Pokémon (ref: thứ tự trong đội, hoặc { box: i } ô trong PC)
   constructor(scene, opts) {
     this.scene = scene;
     this.opts = opts;
     this.depth = opts.depth ?? 102;
     this.page = 0;
+    this.tabStart = 0; // tab đầu tiên đang hiện (hàng tab cuộn khi có nhiều hộp)
+    this.query = '';
     this.party = opts.party;
-    // Hộp chưa có Pokémon: con trỏ đứng ở con đầu đội hình (khung thông tin không trống)
+    // Hộp chưa có Pokémon: con trỏ đứng ở con đầu đội hình
     this.cursor = { area: state.storage.some(Boolean) ? 'box' : 'party', k: 0 };
     this.held = null; // đang nhấc bằng bàn phím: { area, k }
     this.press = null; // đang nhấn chuột: { slot, x, y, ghost }
     this.locked = false; // đang hỏi / thông báo: bỏ qua chuột
     this.win = new FloatWindow(opts.windows, {
-      id: 'pc', rect: { ...PANEL }, dragRect: { x: PANEL.x, y: PANEL.y, w: PANEL.w - 50, h: HEAD + 6 },
+      id: 'pc', rect: { ...PANEL }, dragRect: { x: PANEL.x, y: PANEL.y, w: SEARCH.x - PANEL.x - 8, h: HEAD_H },
       onKey: (e) => this.onKey(e), onClose: () => this.cleanup(),
     });
     this.container = scene.add.container(0, 0);
     this.content = scene.add.container(0, 0);
+    this.head = scene.add.container(0, 0);
     this.cursorG = scene.add.graphics();
-    this.info = scene.add.container(0, 0);
     this.buildBase();
-    // Thứ tự vẽ trong cửa sổ: khung, nội dung hộp, thông tin, viền con trỏ
-    for (const o of [this.container, this.content, this.info, this.cursorG]) this.win.add(o);
+    // Thứ tự vẽ trong cửa sổ: khung, dải tiêu đề (ô tìm kiếm), nội dung hộp, viền con trỏ
+    for (const o of [this.container, this.head, this.content, this.cursorG]) this.win.add(o);
     // Mượn cột đội hình: rê chuột chọn, nhấn để nhấc / kéo
     this.party.hooks = {
       hover: (k) => !this.locked && !this.press && this.setCursor({ area: 'party', k }),
       down: (k, p) => this.pressSlot({ area: 'party', k }, p),
     };
+    this.drawHead();
     this.render();
   }
 
@@ -85,7 +120,7 @@ export class PcBox {
     this.onWheel = (p, objs, dx, dy) => {
       const { x, y } = this.pt(p);
       const over = [...this.opts.windows.list].reverse().find((w) => w.contains(p)) === this.win;
-      if (over && !this.locked && dy && x >= GRID.x && x <= GRID.x + GRID.cols * GRID.cell && y >= GRID.y - 60 && y <= GRID.y + GRID.rows * GRID.cell) this.turnPage(Math.sign(dy));
+      if (over && !this.locked && dy && (inside(BODY, x, y) || inside(TABS, x, y))) this.turnPage(Math.sign(dy));
     };
     this.scene.input.on('pointermove', this.onPointerMove);
     this.scene.input.on('pointerup', this.onPointerUp);
@@ -106,11 +141,13 @@ export class PcBox {
   cleanup() {
     if (this.closed) return;
     this.closed = true;
+    this.blurSearch();
     this.scene.input.off('pointermove', this.onPointerMove);
     this.scene.input.off('pointerup', this.onPointerUp);
     this.scene.input.off('wheel', this.onWheel);
     this.noteTimer?.remove();
     this.flipTimer?.remove();
+    this.caretTween?.remove();
     this.press?.ghost?.destroy();
     this.party.hooks = null;
     this.party.mark(null);
@@ -128,42 +165,55 @@ export class PcBox {
     if (this.monOf(slot)) this.press = { slot: { ...slot }, x: p.x, y: p.y, ghost: null };
   }
 
-  // ---------- Khung cố định: nền, tiêu đề, ô bấm ----------
+  // ---------- Khung cố định: nền, tiêu đề, ◀ ▶, thùng rác, ô bấm ----------
 
   buildBase() {
     const { scene } = this;
     const add = (o) => this.container.add(o);
-    add(drawPanel(scene, PANEL.x, PANEL.y, PANEL.w, PANEL.h, 18, true));
     const g = scene.add.graphics();
     add(g);
-    // Dải tiêu đề (kéo để dời cửa sổ)
-    g.fillStyle(0x2c3550);
-    g.fillRoundedRect(PANEL.x + 6, PANEL.y + 6, PANEL.w - 12, HEAD, { tl: 14, tr: 14, bl: 4, br: 4 });
-    add(scene.add.text(PANEL.x + 24, PANEL.y + 6 + HEAD / 2, 'Hộp Pokémon', textStyle(19, '#ffffff', { fontStyle: 'bold' })).setOrigin(0, 0.5));
-    // Khung thông tin bên trái
-    g.fillStyle(0xeef2f8);
-    g.fillRoundedRect(INFO.x, INFO.y, INFO.w, INFO.h, 12);
-    // Nền lưới hộp
-    g.fillStyle(0x9cc8e8);
-    g.fillRoundedRect(GRID.x - 10, GRID.y - 60, GRID.cols * GRID.cell + 20, GRID.rows * GRID.cell + 70, 14);
-    g.fillStyle(0xc6e2f4);
-    g.fillRoundedRect(GRID.x - 4, GRID.y - 4, GRID.cols * GRID.cell + 8, GRID.rows * GRID.cell + 8, 10);
-    // Thùng rác
-    g.fillStyle(0xfbe9e9);
-    g.fillRoundedRect(TRASH.x, TRASH.y, TRASH.w, TRASH.h, 12);
-    g.lineStyle(2, 0xe8a0a0);
-    g.strokeRoundedRect(TRASH.x, TRASH.y, TRASH.w, TRASH.h, 12);
-    drawTrashCan(g, TRASH.x + 34, TRASH.y + TRASH.h / 2);
-    add(scene.add.text(TRASH.x + 64, TRASH.y + TRASH.h / 2, 'Thả Pokémon', textStyle(18, '#c04040', { fontStyle: 'bold' })).setOrigin(0, 0.5));
-    add(closeButton(scene, PANEL.x + PANEL.w - 26, PANEL.y + 6 + HEAD / 2, () => !this.locked && !this.press && this.close(), 26));
-    // Mũi tên đổi hộp
-    for (const [dx, label, dir] of [[26, '◀', -1], [GRID.cols * GRID.cell - 26, '▶', 1]]) {
-      const t = scene.add.text(GRID.x + dx, GRID.y - 32, label, textStyle(24, '#ffffff', { stroke: '#4a7aa8', strokeThickness: 5 }))
-        .setOrigin(0.5).setInteractive({ useHandCursor: true });
-      t.on('pointerdown', () => !this.locked && this.turnPage(dir));
-      t.flip = dir;
-      add(t);
+    // Khung ngoài than chì, viền sáng mép trên
+    g.fillStyle(0x000000, 0.35);
+    g.fillRoundedRect(PANEL.x + 2, PANEL.y + 5, PANEL.w, PANEL.h, 12);
+    g.fillStyle(C.frame);
+    g.fillRoundedRect(PANEL.x, PANEL.y, PANEL.w, PANEL.h, 12);
+    g.lineStyle(2, C.edge);
+    g.strokeRoundedRect(PANEL.x + 1, PANEL.y + 1, PANEL.w - 2, PANEL.h - 2, 12);
+    // Dải tiêu đề
+    g.fillStyle(C.head);
+    g.fillRoundedRect(PANEL.x + 4, PANEL.y + 4, PANEL.w - 8, HEAD_H - 4, { tl: 10, tr: 10, bl: 3, br: 3 });
+    g.lineStyle(1, C.shine, 0.6);
+    g.lineBetween(PANEL.x + 12, PANEL.y + 5, PANEL.x + PANEL.w - 12, PANEL.y + 5);
+    drawPcIcon(g, PANEL.x + 30, PANEL.y + HEAD_H / 2 + 2);
+    add(scene.add.text(PANEL.x + 52, PANEL.y + HEAD_H / 2 + 2, 'Hộp Pokémon', textStyle(21, '#ffffff', {
+      fontStyle: 'bold', shadow: { offsetX: 0, offsetY: 2, color: '#000000', blur: 0, fill: true },
+    })).setOrigin(0, 0.5));
+    // Nền lõm chứa lưới
+    g.fillStyle(C.body);
+    g.fillRoundedRect(BODY.x, BODY.y, BODY.w, BODY.h, 8);
+    g.lineStyle(1, C.bodyEdge);
+    g.strokeRoundedRect(BODY.x + 0.5, BODY.y + 0.5, BODY.w - 1, BODY.h - 1, 8);
+    // ◀ ▶ hai đầu hàng tab
+    for (const a of ARROWS) {
+      g.fillStyle(C.tab);
+      g.fillRoundedRect(a.x, a.y, a.w, a.h, 6);
+      g.lineStyle(1, C.tabEdge);
+      g.strokeRoundedRect(a.x + 0.5, a.y + 0.5, a.w - 1, a.h - 1, 6);
+      const cx = a.x + a.w / 2;
+      const cy = a.y + a.h / 2;
+      g.fillStyle(0xd8dce6);
+      g.fillTriangle(cx - 5 * a.dir, cy - 7, cx - 5 * a.dir, cy + 7, cx + 6 * a.dir, cy);
+      const zone = scene.add.zone(a.x, a.y, a.w, a.h).setOrigin(0).setInteractive({ useHandCursor: true });
+      zone.on('pointerdown', () => !this.locked && this.turnPage(a.dir));
+      add(zone);
     }
+    // Thùng rác góc dưới phải
+    g.fillStyle(0x3a2428);
+    g.fillRoundedRect(TRASH.x, TRASH.y, TRASH.w, TRASH.h, 8);
+    g.lineStyle(1.5, 0x8a4048);
+    g.strokeRoundedRect(TRASH.x + 0.5, TRASH.y + 0.5, TRASH.w - 1, TRASH.h - 1, 8);
+    drawTrashCan(g, TRASH.x + TRASH.w / 2, TRASH.y + TRASH.h / 2 + 2);
+    closeButton(scene, PANEL.x + PANEL.w - 26, PANEL.y + HEAD_H / 2 + 2, () => !this.locked && !this.press && this.close(), 28).forEach(add);
     // Ô bấm cho từng ô hộp / thùng rác (hàng đội hình: cột đội hình góc trái, xem party.hooks)
     const slots = [...Array.from({ length: BOX_SLOTS }, (_, k) => ({ area: 'box', k })), { area: 'trash', k: 0 }];
     for (const slot of slots) {
@@ -173,6 +223,114 @@ export class PcBox {
       zone.on('pointerdown', (p) => this.pressSlot(slot, p));
       add(zone);
     }
+  }
+
+  // Ô tìm kiếm trên dải tiêu đề (vẽ lại khi gõ / bật tắt ô nhập)
+  drawHead() {
+    const { scene } = this;
+    this.head.removeAll(true);
+    this.caretTween?.remove();
+    const { x: fx, y: fy, w: fw, h: fh } = SEARCH;
+    const g = scene.add.graphics();
+    g.fillStyle(C.field);
+    g.fillRoundedRect(fx, fy, fw, fh, 5);
+    g.lineStyle(1, this.query || this.searchInput ? C.gold : C.fieldEdge);
+    g.strokeRoundedRect(fx + 0.5, fy + 0.5, fw - 1, fh - 1, 5);
+    // nút ✕ xoá chữ (mờ khi chưa có chữ)
+    const bs = fh - 10;
+    const bx = fx + fw - bs - 5;
+    const by = fy + 5;
+    g.fillStyle(this.query ? 0xe8e8ec : 0x80848e);
+    g.fillRoundedRect(bx, by, bs, bs, 3);
+    g.lineStyle(2, 0x2a2c32);
+    const d = bs * 0.24;
+    g.lineBetween(bx + bs / 2 - d, by + bs / 2 - d, bx + bs / 2 + d, by + bs / 2 + d);
+    g.lineBetween(bx + bs / 2 - d, by + bs / 2 + d, bx + bs / 2 + d, by + bs / 2 - d);
+    this.head.add(g);
+    const text = scene.add.text(fx + 9, fy + fh / 2, this.query || 'Tìm kiếm..', textStyle(14, this.query ? '#ffffff' : '#4aaee0', { fontStyle: 'bold' })).setOrigin(0, 0.5);
+    fitText(text, bx - fx - 14, 0.7);
+    this.head.add(text);
+    // Bấm vào ô mới gõ được (ô nhập HTML để gõ tiếng Việt, điện thoại hiện bàn phím)
+    const field = scene.add.zone(fx, fy, bx - fx - 2, fh).setOrigin(0).setInteractive({ useHandCursor: true });
+    field.on('pointerdown', (p, lx, ly, e) => {
+      e?.stopPropagation();
+      scene.time.delayedCall(0, () => !this.closed && this.focusSearch());
+    });
+    this.head.add(field);
+    if (this.searchInput) {
+      const caret = scene.add.rectangle(this.query ? text.x + text.displayWidth + 2 : text.x - 2, fy + fh / 2, 2, 16, C.gold);
+      this.head.add(caret);
+      this.caretTween = scene.tweens.add({ targets: caret, alpha: 0, duration: 450, yoyo: true, repeat: -1, ease: 'Stepped' });
+    }
+    const clear = scene.add.zone(bx + bs / 2, by + bs / 2, bs + 6, fh).setInteractive({ useHandCursor: true });
+    clear.on('pointerdown', (p, lx, ly, e) => {
+      e?.stopPropagation();
+      if (this.query) scene.time.delayedCall(0, () => !this.closed && this.setQuery(''));
+    });
+    this.head.add(clear);
+    // Vẽ lại sau khi cửa sổ đã ghim: ghim các phần mới (vùng bấm đúng chỗ khi camera bản đồ trôi)
+    fixToCamera(this.head);
+  }
+
+  // Ô nhập HTML trong suốt đè đúng chỗ ô tìm kiếm. Enter / Esc / bấm ra chỗ khác thì thôi gõ (chữ đã gõ vẫn giữ)
+  focusSearch() {
+    if (this.searchInput) return this.searchInput.focus();
+    const { scene } = this;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.enterKeyHint = 'search';
+    input.value = this.query;
+    input.maxLength = MAX_QUERY;
+    input.autocomplete = 'off';
+    const r = scene.game.canvas.getBoundingClientRect();
+    const k = r.width / scene.scale.width;
+    Object.assign(input.style, {
+      position: 'fixed', left: `${r.left + (uiX(scene) + this.win.ox + SEARCH.x + 8) * k}px`, top: `${r.top + (this.win.oy + SEARCH.y) * k}px`,
+      width: `${(SEARCH.w - SEARCH.h - 12) * k}px`, height: `${SEARCH.h * k}px`, fontSize: `${14 * k}px`, zIndex: 30, boxSizing: 'border-box',
+      border: '0', outline: 'none', background: 'transparent', color: 'transparent', caretColor: 'transparent', padding: '0',
+    });
+    input.addEventListener('input', () => this.setQuery(input.value));
+    input.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.isComposing) return;
+      if (e.key === 'Enter' || e.key === 'Escape') input.blur();
+    });
+    input.addEventListener('keyup', (e) => e.stopPropagation());
+    input.addEventListener('blur', () => this.blurSearch());
+    this.searchInput = input;
+    document.body.appendChild(input);
+    input.focus();
+    this.drawHead();
+  }
+
+  blurSearch() {
+    const input = this.searchInput;
+    if (!input) return;
+    this.searchInput = null;
+    input.remove();
+    if (!this.closed) this.drawHead();
+  }
+
+  // Gõ tìm: hộp đang xem không có con nào khớp thì sang hộp đầu tiên có
+  setQuery(q) {
+    const next = q.slice(0, MAX_QUERY);
+    if (next === this.query) return;
+    this.query = next;
+    if (searchKey(next) && !this.pageHasMatch(this.page)) {
+      const hit = Array.from({ length: boxCount() }, (_, i) => i).find((i) => this.pageHasMatch(i));
+      if (hit !== undefined) this.page = hit;
+    }
+    this.drawHead();
+    this.render();
+  }
+
+  matches(mon) {
+    return Boolean(mon) && (!searchKey(this.query) || matchesQuery(mon.name, this.query));
+  }
+
+  pageHasMatch(page) {
+    for (let k = 0; k < BOX_SLOTS; k++) if (this.matches(state.storage[page * BOX_SLOTS + k])) return true;
+    return false;
   }
 
   // ---------- Vẽ nội dung ----------
@@ -189,41 +347,95 @@ export class PcBox {
   render() {
     const { scene } = this;
     this.content.removeAll(true);
-    const add = (o) => this.content.add(o);
     this.page = Phaser.Math.Clamp(this.page, 0, boxCount() - 1);
+    this.renderTabs();
     const lifted = this.press?.ghost ? this.press.slot : this.held;
     const isLifted = (slot) => lifted && lifted.area === slot.area && lifted.k === slot.k && (slot.area !== 'box' || lifted.page === this.page);
-    const boxes = boxCount();
-    add(scene.add.text(GRID.x + (GRID.cols * GRID.cell) / 2, GRID.y - 32, boxes > 1 ? `Hộp ${this.page + 1} / ${boxes}` : 'Hộp 1', textStyle(24, '#ffffff', {
-      fontStyle: 'bold', stroke: '#4a7aa8', strokeThickness: 5,
-    })).setOrigin(0.5));
+    const searching = Boolean(searchKey(this.query));
     const g = scene.add.graphics();
-    add(g);
+    this.content.add(g);
     for (let k = 0; k < BOX_SLOTS; k++) {
       const slot = { area: 'box', k };
       const r = slotRect(slot);
-      g.fillStyle(0xffffff, 0.55);
-      g.fillRoundedRect(r.x, r.y, r.w, r.h, 10);
       const mon = this.monOf(slot);
-      if (mon) this.drawMonIcon(mon, r.x + r.w / 2, r.y + r.h / 2 + 2, 52, isLifted(slot), [r.x + r.w - 10, r.y + 10]);
+      if (!mon) {
+        g.fillStyle(C.empty);
+        g.fillRoundedRect(r.x, r.y, r.w, r.h, 6);
+        g.lineStyle(1, C.emptyEdge);
+        g.strokeRoundedRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1, 6);
+        continue;
+      }
+      this.drawCard(g, mon, r, isLifted(slot) || (searching && !this.matches(mon)));
     }
+    fixToCamera(this.content);
     this.drawCursor();
-    this.renderInfo();
   }
 
-  // held: [x, y] chỗ đặt icon nhỏ của đồ đang cầm (góc trên phải ô)
-  drawMonIcon(mon, x, y, size, dim, held) {
-    const key = pixelMon(this.scene, mon.speciesId, '', 28, mon.shiny);
-    this.content.add(this.scene.add.image(x, y, key).setScale(fitScale(this.scene, key, size)).setAlpha(dim ? 0.25 : mon.hp > 0 ? 1 : 0.5));
-    if (mon.heldItem && !dim) {
+  // Thẻ Pokémon: ô hình bên trái, tên, cấp; giới tính góc dưới phải, đồ cầm góc trên phải, ★ vàng nếu shiny
+  drawCard(g, mon, r, dim) {
+    const { scene } = this;
+    const add = (o) => this.content.add(o.setAlpha(dim ? 0.3 : o.alpha));
+    g.fillStyle(C.cell, dim ? 0.45 : 1);
+    g.fillRoundedRect(r.x, r.y, r.w, r.h, 6);
+    g.lineStyle(1, C.cellEdge, dim ? 0.45 : 1);
+    g.strokeRoundedRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1, 6);
+    g.fillStyle(C.iconBox, dim ? 0.45 : 1);
+    g.fillRoundedRect(r.x + 4, r.y + 4, r.h - 8, r.h - 8, 5);
+    const key = pixelMon(scene, mon.speciesId, '', 28, mon.shiny);
+    const fainted = mon.hp <= 0;
+    add(scene.add.image(r.x + r.h / 2, r.y + r.h / 2 + 1, key).setScale(fitScale(scene, key, r.h - 10)).setAlpha(fainted ? 0.5 : 1));
+    const tx = r.x + r.h + 2;
+    const name = scene.add.text(tx, r.y + 6, mon.name, textStyle(14, fainted ? '#9aa2b4' : '#ffffff', { fontStyle: 'bold' }));
+    fitText(name, r.x + r.w - tx - 6, 0.7);
+    add(name);
+    add(scene.add.text(tx, r.y + 25, `Lv ${mon.level}`, textStyle(12, '#b8c0d0', { fontStyle: 'bold' })));
+    if (mon.shiny) add(scene.add.text(r.x + 6, r.y + 3, '★', textStyle(11, '#ffd860')));
+    if (mon.gender) {
+      const s = 15;
+      const gx = r.x + r.w - s - 4;
+      const gy = r.y + r.h - s - 4;
+      const box = scene.add.graphics();
+      box.fillStyle(mon.gender === 'female' ? 0xd04858 : 0x3a78d8);
+      box.fillRoundedRect(gx, gy, s, s, 3);
+      add(box);
+      add(scene.add.text(gx + s / 2, gy + s / 2, GENDER[mon.gender].symbol, textStyle(11, '#ffffff', { fontStyle: 'bold' })).setOrigin(0.5));
+    }
+    if (mon.heldItem) {
       const icon = ITEMS[mon.heldItem].icon;
-      const g = this.scene.add.graphics();
-      g.fillStyle(0xffffff, 0.95);
-      g.fillCircle(held[0], held[1], 9);
-      g.lineStyle(1.5, 0xc8d0de);
-      g.strokeCircle(held[0], held[1], 9);
-      this.content.add(g);
-      this.content.add(this.scene.add.image(held[0], held[1], icon).setScale(fitScale(this.scene, icon, 14)));
+      add(scene.add.image(r.x + r.w - 12, r.y + 12, icon).setScale(fitScale(scene, icon, 15)));
+    }
+  }
+
+  // Hàng tab: cuộn để tab đang xem luôn hiện. Đang tìm: chấm vàng trên tab có Pokémon khớp
+  renderTabs() {
+    const { scene } = this;
+    const boxes = boxCount();
+    if (this.page < this.tabStart) this.tabStart = this.page;
+    if (this.page >= this.tabStart + TABS.shown) this.tabStart = this.page - TABS.shown + 1;
+    this.tabStart = Phaser.Math.Clamp(this.tabStart, 0, Math.max(0, boxes - TABS.shown));
+    const searching = Boolean(searchKey(this.query));
+    const g = scene.add.graphics();
+    this.content.add(g);
+    for (let i = 0; i < Math.min(TABS.shown, boxes); i++) {
+      const page = this.tabStart + i;
+      const r = tabRect(i);
+      const on = page === this.page;
+      g.fillStyle(on ? C.tabOn : C.tab);
+      g.fillRoundedRect(r.x, r.y, r.w, r.h, 6);
+      g.lineStyle(1, on ? C.tabOnEdge : C.tabEdge);
+      g.strokeRoundedRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1, 6);
+      if (on) {
+        g.fillStyle(0xffffff, 0.14);
+        g.fillRoundedRect(r.x + 2, r.y + 2, r.w - 4, r.h / 2 - 2, { tl: 5, tr: 5, bl: 0, br: 0 });
+      }
+      if (searching && this.pageHasMatch(page)) {
+        g.fillStyle(C.gold);
+        g.fillCircle(r.x + r.w - 7, r.y + 7, 3.5);
+      }
+      this.content.add(scene.add.text(r.x + r.w / 2, r.y + r.h / 2, `Hộp ${page + 1}`, textStyle(14, on ? '#ffffff' : '#c8cede', { fontStyle: 'bold' })).setOrigin(0.5));
+      const zone = scene.add.zone(r.x, r.y, r.w, r.h).setOrigin(0).setInteractive({ useHandCursor: true });
+      zone.on('pointerdown', () => !this.locked && this.goPage(page));
+      this.content.add(zone);
     }
   }
 
@@ -231,10 +443,10 @@ export class PcBox {
   drawCursor() {
     const g = this.cursorG;
     g.clear();
-    const ring = (slot, color, width = 4) => {
+    const ring = (slot, color, width = 3) => {
       const r = slotRect(slot);
       g.lineStyle(width, color);
-      g.strokeRoundedRect(r.x - 2, r.y - 2, r.w + 4, r.h + 4, 12);
+      g.strokeRoundedRect(r.x - 2, r.y - 2, r.w + 4, r.h + 4, 8);
     };
     const target = this.press?.ghost ? this.press.target : null;
     const shown = target ?? this.cursor;
@@ -248,88 +460,6 @@ export class PcBox {
     });
   }
 
-  // Thông tin Pokémon đang trỏ / đang kéo ở khung bên trái
-  renderInfo() {
-    const { scene } = this;
-    this.info.removeAll(true);
-    const add = (o) => this.info.add(o);
-    const dragged = this.press?.ghost ? this.press.mon : null;
-    const mon = dragged ?? this.heldMon ?? (this.cursor ? this.monOf(this.cursor) : null);
-    const cx = INFO.x + INFO.w / 2;
-    if (!mon) {
-      add(scene.add.text(cx, INFO.y + 200, 'Chọn một\nPokémon', textStyle(18, '#a0a8b8', { align: 'center' })).setOrigin(0.5));
-      return;
-    }
-    const top = INFO.y;
-    const left = INFO.x + 14;
-    const right = INFO.x + INFO.w - 14;
-    const muted = '#8a92a6';
-    const key = pixelMon(scene, mon.speciesId, '', 64, mon.shiny);
-    add(scene.add.image(cx, top + 66, key).setScale(fitScale(scene, key, 100)).setAlpha(mon.hp > 0 ? 1 : 0.55));
-    // Tên ở giữa; Pokémon shiny có chữ "S" vàng trước tên (cả cụm canh giữa); biệt danh dài thì thu nhỏ / cắt bớt cho vừa khung
-    const nameText = scene.add.text(cx, top + 118, mon.name, textStyle(21, '#30343c', { fontStyle: 'bold' })).setOrigin(0.5, 0);
-    if (mon.shiny) {
-      const mark = shinyMark(scene, 0, top + 118, 21);
-      fitText(nameText, right - left - mark.width - shinyGap(21), 0.75);
-      const total = mark.width + shinyGap(21) + nameText.displayWidth;
-      mark.setX(cx - total / 2);
-      nameText.setOrigin(0, 0).setX(mark.x + mark.width + shinyGap(21));
-      add(mark);
-    } else {
-      fitText(nameText, right - left, 0.75);
-    }
-    add(nameText);
-    const line = scene.add.text(cx, top + 146, `Lv${mon.level}`, textStyle(15, '#6a7286')).setOrigin(0.5, 0);
-    add(line);
-    if (mon.gender) {
-      add(scene.add.text(line.x + line.width / 2 + 5, line.y, GENDER[mon.gender].symbol, textStyle(15, GENDER[mon.gender].color, { fontStyle: 'bold' })));
-    }
-    for (const b of typeBadges(scene, cx, top + 184, SPECIES[mon.speciesId].types, { size: 13, align: 'center' })) add(b);
-    const g = scene.add.graphics();
-    add(g);
-    drawHpBar(g, left, top + 202, right - left, mon.hp / mon.maxHp);
-    add(hpLabel(scene, left, top + 202));
-    add(scene.add.text(right, top + 226, `${mon.hp}/${mon.maxHp}`, textStyle(14, '#4a5266')).setOrigin(1, 0));
-    const tag = monTag(scene, left, top + 226, mon, 11);
-    if (tag) add(tag);
-    // Đồ cầm (một dòng)
-    if (mon.heldItem) {
-      const icon = ITEMS[mon.heldItem].icon;
-      add(scene.add.image(left + 9, top + 258, icon).setScale(fitScale(scene, icon, 18)));
-      add(scene.add.text(left + 24, top + 258, ITEMS[mon.heldItem].name, textStyle(14, '#30343c', { fixedWidth: right - left - 24 })).setOrigin(0, 0.5));
-    } else {
-      add(scene.add.text(left, top + 258, 'Không cầm đồ', textStyle(14, '#a8b0c0')).setOrigin(0, 0.5));
-    }
-    g.lineStyle(1, 0xd4dae6);
-    g.lineBetween(left, top + 276, right, top + 276);
-    // Tính cách, đặc tính, chiêu thức
-    const label = (y, text) => add(scene.add.text(left, top + y, text, textStyle(11, muted, { fontStyle: 'bold' })));
-    const nature = NATURES[mon.nature];
-    label(284, 'TÍNH CÁCH');
-    add(scene.add.text(left, top + 298, nature?.name ?? '—', textStyle(16, '#30343c', { fontStyle: 'bold' })));
-    if (nature?.up) {
-      add(scene.add.text(right, top + 300, `+${STAT_NAMES[nature.up]} −${STAT_NAMES[nature.down]}`, textStyle(11, '#6a7286', {
-        align: 'right', wordWrap: { width: 96 },
-      })).setOrigin(1, 0));
-    }
-    label(326, 'ĐẶC TÍNH');
-    add(scene.add.text(left, top + 340, ABILITIES[mon.ability]?.name ?? '—', textStyle(16, '#30343c', { fontStyle: 'bold' })));
-    label(370, 'CHIÊU THỨC');
-    (mon.moves ?? []).forEach((id, i) => {
-      const m = MOVES[id];
-      if (!m) return;
-      const y = top + 386 + i * 32;
-      const color = TYPES[m.type].color;
-      g.fillStyle(color, 0.16);
-      g.fillRoundedRect(left, y, right - left, 28, 7);
-      g.fillStyle(color);
-      g.fillRoundedRect(left, y, 6, 28, { tl: 7, bl: 7, tr: 0, br: 0 });
-      add(scene.add.text(left + 13, y + 14, m.name, textStyle(14, '#30343c', { fontStyle: 'bold' })).setOrigin(0, 0.5));
-      const pp = mon.pp?.[id];
-      if (pp !== undefined) add(scene.add.text(right - 6, y + 14, `${pp}/${m.pp}`, textStyle(12, pp === 0 ? '#d04040' : cssColor(0x6a7286))).setOrigin(1, 0.5));
-    });
-  }
-
   get heldMon() {
     if (!this.held) return null;
     return monAt({ area: this.held.area, i: this.held.area === 'box' ? this.held.page * BOX_SLOTS + this.held.k : this.held.k });
@@ -339,23 +469,26 @@ export class PcBox {
     if (this.cursor && this.cursor.area === slot.area && this.cursor.k === slot.k) return;
     this.cursor = { area: slot.area, k: slot.k };
     this.drawCursor();
-    this.renderInfo();
   }
 
-  turnPage(dir) {
-    const next = Phaser.Math.Clamp(this.page + dir, 0, boxCount() - 1);
+  goPage(page) {
+    const next = Phaser.Math.Clamp(page, 0, boxCount() - 1);
     if (next === this.page) return;
     this.page = next;
     this.render();
   }
 
-  // Báo nhỏ đè lên thùng rác (không mở hộp thoại): lỗi nền đỏ, ok: nền xanh
+  turnPage(dir) {
+    this.goPage(this.page + dir);
+  }
+
+  // Báo nhỏ ở góc dưới trái (không mở hộp thoại): lỗi nền đỏ, ok: nền xanh
   note(text, ok = false) {
     this.noteText?.destroy();
     this.noteTimer?.remove();
-    this.noteText = this.scene.add.text(TRASH.x + TRASH.w / 2, TRASH.y + TRASH.h / 2, text, textStyle(15, '#ffffff', {
-      fontStyle: 'bold', backgroundColor: ok ? 'rgba(40,140,90,0.95)' : 'rgba(200,64,64,0.95)', padding: { x: 12, y: 6 }, align: 'center',
-      fixedWidth: TRASH.w - 24, wordWrap: { width: TRASH.w - 48, useAdvancedWrap: true },
+    this.noteText = this.scene.add.text(NOTE.x + NOTE.w / 2, NOTE.y + NOTE.h / 2, text, textStyle(14, '#ffffff', {
+      fontStyle: 'bold', backgroundColor: ok ? 'rgba(40,140,90,0.97)' : 'rgba(200,64,64,0.97)', padding: { x: 10, y: 6 }, align: 'center',
+      fixedWidth: NOTE.w, wordWrap: { width: NOTE.w - 20, useAdvancedWrap: true },
     })).setOrigin(0.5).setScrollFactor(0).setDepth(this.depth + 0.5);
     this.container.add(this.noteText);
     this.noteTimer = this.scene.time.delayedCall(2200, () => this.noteText?.destroy());
@@ -366,13 +499,21 @@ export class PcBox {
   // Ô dưới con trỏ p (hộp / hàng đội hình ở cột góc trái / thùng rác), hoặc null
   slotAt(p) {
     const { x: px, y: py } = this.pt(p);
-    if (px >= GRID.x && px < GRID.x + GRID.cols * GRID.cell && py >= GRID.y && py < GRID.y + GRID.rows * GRID.cell) {
-      return { area: 'box', k: Math.floor((py - GRID.y) / GRID.cell) * GRID.cols + Math.floor((px - GRID.x) / GRID.cell) };
-    }
+    const col = Math.floor((px - GRID.x + GRID.gap / 2) / (GRID.cw + GRID.gap));
+    const row = Math.floor((py - GRID.y + GRID.gap / 2) / (GRID.ch + GRID.gap));
+    if (inside(BODY, px, py) && col >= 0 && col < GRID.cols && row >= 0 && row < GRID.rows) return { area: 'box', k: row * GRID.cols + col };
     const k = this.party.slotAt(p.x, p.y, true);
     if (k >= 0) return { area: 'party', k };
-    if (px >= TRASH.x && px <= TRASH.x + TRASH.w && py >= TRASH.y && py <= TRASH.y + TRASH.h) return { area: 'trash', k: 0 };
+    if (inside(TRASH, px, py)) return { area: 'trash', k: 0 };
     return null;
+  }
+
+  // Đang kéo: con trỏ trên tab nào (trang) / mũi tên nào (± 1), hoặc null
+  pageAt(p) {
+    const { x, y } = this.pt(p);
+    for (let i = 0; i < Math.min(TABS.shown, boxCount()); i++) if (inside(tabRect(i), x, y)) return this.tabStart + i;
+    const a = ARROWS.find((r) => inside(r, x, y));
+    return a ? this.page + a.dir : null;
   }
 
   dragMove(p) {
@@ -383,21 +524,24 @@ export class PcBox {
       press.mon = this.monOf(press.slot);
       press.slot.page = this.page;
       const key = pixelMon(this.scene, press.mon.speciesId, '', 28, press.mon.shiny);
-      press.ghost = this.scene.add.image(p.x, p.y, key).setScale(fitScale(this.scene, key, 64)).setScrollFactor(0).setDepth(this.opts.ghostDepth ?? this.depth + 1);
+      press.ghost = this.scene.add.image(p.x, p.y, key).setScale(fitScale(this.scene, key, 56)).setScrollFactor(0).setDepth(this.opts.ghostDepth ?? this.depth + 1);
       this.render();
     }
     press.ghost.setPosition(p.x, p.y - 6);
-    // Giữ trên mũi tên ◀ ▶ một lúc thì lật hộp (mang Pokémon sang hộp khác)
-    const { x: lx, y: ly } = this.pt(p);
-    const arrow = Math.abs(ly - (GRID.y - 32)) < 24 && (Math.abs(lx - (GRID.x + 26)) < 26 ? -1 : Math.abs(lx - (GRID.x + GRID.cols * GRID.cell - 26)) < 26 ? 1 : 0);
-    if (arrow && !this.flipTimer) {
-      this.flipTimer = this.scene.time.delayedCall(450, () => {
-        this.flipTimer = null;
-        if (this.press?.ghost) this.turnPage(arrow);
-      });
-    } else if (!arrow && this.flipTimer) {
-      this.flipTimer.remove();
+    // Giữ trên tab / ◀ ▶ một lúc thì sang hộp đó (mang Pokémon sang hộp khác)
+    const page = this.pageAt(p);
+    const flip = page !== null && page !== this.page ? page : null;
+    if (flip !== this.flipTo) {
+      this.flipTimer?.remove();
       this.flipTimer = null;
+      this.flipTo = flip;
+      if (flip !== null) {
+        this.flipTimer = this.scene.time.delayedCall(450, () => {
+          this.flipTimer = null;
+          this.flipTo = null;
+          if (this.press?.ghost) this.goPage(flip);
+        });
+      }
     }
     const target = this.slotAt(p);
     const same = target && press.target && target.area === press.target.area && target.k === press.target.k;
@@ -413,7 +557,13 @@ export class PcBox {
     this.press = null;
     this.flipTimer?.remove();
     this.flipTimer = null;
-    if (!press.ghost) return; // chỉ bấm: con trỏ đã chuyển tới ô đó
+    this.flipTo = null;
+    // Chỉ bấm (không kéo): con trỏ đã chuyển tới ô đó, mở cửa sổ chi tiết Pokémon (như bấm ở cột đội hình)
+    if (!press.ghost) {
+      const pos = this.posOf(press.slot);
+      this.opts.inspect?.(pos.area === 'box' ? { box: pos.i } : pos.i);
+      return;
+    }
     press.ghost.destroy();
     const target = this.slotAt(p);
     const from = { area: press.slot.area, i: press.slot.area === 'box' ? press.slot.page * BOX_SLOTS + press.slot.k : press.slot.k };
@@ -491,10 +641,9 @@ export class PcBox {
     if (!dir) return;
     this.cursor = this.stepCursor(this.cursor, dir);
     this.drawCursor();
-    this.renderInfo();
   }
 
-  // Cột đội hình nằm bên trái hộp (cột góc trái màn hình), thùng rác dưới lưới hộp
+  // Cột đội hình nằm bên trái hộp (cột góc trái màn hình), thùng rác góc dưới phải lưới
   stepCursor(cur, [dx, dy]) {
     const { area, k } = cur;
     // Hàng cuối của cột đội hình con trỏ tới được: con cuối, hoặc ô trống ngay sau nếu đang nhấc Pokémon từ hộp
@@ -512,19 +661,36 @@ export class PcBox {
       if (dx > 0) return { area: 'box', k: Math.min(GRID.rows - 1, k) * GRID.cols };
       return { area, k: Phaser.Math.Clamp(k + dy, 0, lastParty) };
     }
-    if (dy < 0) return { area: 'box', k: (GRID.rows - 1) * GRID.cols };
+    if (dy < 0) return { area: 'box', k: (GRID.rows - 1) * GRID.cols + GRID.cols - 1 };
     if (dx < 0) return { area: 'party', k: lastParty };
     return cur;
   }
 }
 
+// Biểu tượng Hộp Pokémon trên dải tiêu đề: Poké Ball nhỏ (tâm cx, cy)
+function drawPcIcon(g, cx, cy) {
+  g.fillStyle(0x15171b);
+  g.fillCircle(cx, cy, 13);
+  g.fillStyle(0xe04848);
+  g.slice(cx, cy, 11, Math.PI, 0, false);
+  g.fillPath();
+  g.fillStyle(0xf4f4f0);
+  g.slice(cx, cy, 11, 0, Math.PI, false);
+  g.fillPath();
+  g.fillStyle(0x15171b);
+  g.fillRect(cx - 11, cy - 1.5, 22, 3);
+  g.fillCircle(cx, cy, 4.5);
+  g.fillStyle(0xf4f4f0);
+  g.fillCircle(cx, cy, 2.5);
+}
+
 // Thùng rác nhỏ vẽ bằng code (tâm cx, cy)
 function drawTrashCan(g, cx, cy) {
   g.fillStyle(0xd05050);
-  g.fillRoundedRect(cx - 12, cy - 10, 24, 26, 4);
+  g.fillRoundedRect(cx - 10, cy - 8, 20, 21, 3);
   g.fillStyle(0xb03c3c);
-  g.fillRoundedRect(cx - 15, cy - 16, 30, 6, 3);
-  g.fillRect(cx - 5, cy - 20, 10, 5);
+  g.fillRoundedRect(cx - 13, cy - 13, 26, 5, 2);
+  g.fillRect(cx - 4, cy - 16, 8, 4);
   g.fillStyle(0xf0b0b0);
-  for (const dx of [-6, 0, 6]) g.fillRect(cx + dx - 1, cy - 5, 2, 16);
+  for (const dx of [-5, 0, 5]) g.fillRect(cx + dx - 1, cy - 4, 2, 13);
 }

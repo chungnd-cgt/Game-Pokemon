@@ -296,6 +296,48 @@ function drawLamp(ground, objects, over, ox, oy) {
   drawSplit(lampSprite(), objects, over, ox, oy + TILE - 42, oy);
 }
 
+// ---------- Cột đèn có hộp thư (M, trước nhà của bạn): cột sắt, đèn hộp kính mũ nâu trên đỉnh, hộp thư đỏ gắn giữa cột
+// (cao ~2.7 ô; đọc được như biển báo) ----------
+
+const mailboxCache = {};
+function mailboxLampSprite() {
+  if (mailboxCache.p) return mailboxCache.p;
+  const p = new PixelBuffer(TILE, 44);
+  // đế và thân cột
+  p.rect(5, 39, 6, 4, IRON.base);
+  p.rect(5, 39, 2, 4, IRON.light);
+  p.rect(4, 42, 8, 1, IRON.dark);
+  p.rect(7, 12, 2, 28, IRON.base);
+  p.rect(7, 12, 1, 28, IRON.light);
+  // đèn hộp: mũ nâu, kính sáng, đáy sắt
+  p.rect(3, 2, 10, 2, '#7a4a24');
+  p.rect(2, 4, 12, 2, '#a86c38');
+  p.rect(2, 4, 12, 1, '#d09458');
+  p.rect(4, 6, 8, 6, '#fff2b8');
+  p.rect(4, 9, 8, 3, '#f8cc58');
+  p.rect(4, 6, 2, 2, '#ffffff');
+  p.rect(3, 6, 1, 6, IRON.base);
+  p.rect(12, 6, 1, 6, IRON.base);
+  p.rect(7, 6, 1, 6, IRON.base);
+  p.rect(3, 12, 10, 2, IRON.base);
+  p.rect(7, 0, 2, 2, IRON.dark);
+  // hộp thư đỏ: nắp cong, khe thư, cờ hiệu
+  p.rect(2, 24, 12, 12, '#c83a30');
+  p.rect(3, 23, 10, 1, '#c83a30');
+  p.rect(3, 23, 10, 2, '#e86050');
+  p.rect(2, 33, 12, 3, '#982820');
+  p.rect(4, 27, 8, 1, '#4a1410');
+  p.rect(5, 30, 6, 2, '#f4ecd8');
+  p.rect(13, 25, 2, 5, '#f8d048');
+  p.outline(-0.5);
+  mailboxCache.p = p;
+  return p;
+}
+function drawMailboxLamp(ground, objects, over, ox, oy) {
+  shadow(ground, ox + 8, oy + 14, 6, 2);
+  drawSplit(mailboxLampSprite(), objects, over, ox, oy + TILE - 44, oy);
+}
+
 // ---------- Cột đèn lồng (l): cột gỗ sơn son cao ~2.5 ô trên đế đá, xà mái cong vểnh hai đầu, chóp vàng; hai đèn lồng đỏ treo
 // hai bên xà (chóp và đáy vàng, gân sẫm, tua đỏ vàng). Phần trên ô gốc vẽ vào lớp over để người đi phía sau bị che ----------
 
@@ -597,7 +639,7 @@ export function drawDecorTile(ch, ground, objects, ox, oy, x, y, map) {
 export function drawDecorTall(map, ground, objects, over) {
   const items = decorBlocks(map.rows).map((b) => ({ ...b, bottom: b.y + b.h }));
   map.rows.forEach((row, y) => [...row].forEach((ch, x) => {
-    if (ch === 'Y' || ch === 'Q' || ch === 'l') items.push({ ch, x, y, w: 1, h: 1, bottom: y + 1 });
+    if (ch === 'Y' || ch === 'Q' || ch === 'l' || ch === 'M') items.push({ ch, x, y, w: 1, h: 1, bottom: y + 1 });
   }));
   items.sort((a, b) => a.bottom - b.bottom || a.x - b.x);
   for (const it of items) {
@@ -608,6 +650,7 @@ export function drawDecorTall(map, ground, objects, over) {
     else if (it.ch === 'O') drawRoundTree(ground, objects, over, ox, oy, it.x, it.y, map);
     else if (it.ch === 'Y') drawBlossom(ground, objects, over, ox, oy, it.x, it.y, map);
     else if (it.ch === 'Q') drawLamp(ground, objects, over, ox, oy);
+    else if (it.ch === 'M') drawMailboxLamp(ground, objects, over, ox, oy);
     else if (it.ch === 'l') drawLanternPole(ground, objects, over, ox, oy);
   }
   if (map.lanternGarlands) drawGarlands(map, over);

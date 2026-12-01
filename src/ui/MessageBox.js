@@ -4,7 +4,7 @@ import { fillKeyNames } from '../game/keybinds.js';
 
 const CHAR_DELAY = 18;
 
-// Hộp thoại chữ chạy. show() chờ người chơi bấm phím xác nhận / quay lại hoặc bấm chuột mới đi tiếp.
+// Hộp thoại chữ chạy. show() chờ người chơi bấm phím xác nhận / quay lại hoặc bấm chuột mới đi tiếp (hoặc tự đi tiếp: opts.auto).
 export class MessageBox {
   // opts.radius: bo góc khung; opts.shadow: false thì không đổ bóng (vd nằm sát đáy khung trận đấu)
   constructor(scene, router, x, y, w, h, opts = {}) {
@@ -58,11 +58,12 @@ export class MessageBox {
 
   // Hiện câu (chữ chạy), câu dài thì lần lượt từng trang; xong khi người chơi bấm qua trang cuối
   // Lời nhắc phím dạng {key:dex} đổi thành tên phím người chơi đang dùng (game/keybinds.js)
-  async show(text) {
-    for (const page of this.pages(fillKeyNames(text))) await this.showPage(page);
+  // opts.auto (ms): chạy hết chữ thì tự đi tiếp sau chừng này, không cần bấm (bấm thì đi tiếp ngay)
+  async show(text, opts = {}) {
+    for (const page of this.pages(fillKeyNames(text))) await this.showPage(page, opts.auto);
   }
 
-  showPage(text) {
+  showPage(text, auto = 0) {
     this.stopTyping();
     this.text.setWordWrapWidth(this.wideWrap);
     this.text.setText('');
@@ -73,7 +74,8 @@ export class MessageBox {
       const finishTyping = () => {
         this.stopTyping();
         this.text.setText(text);
-        this.arrow.setVisible(true);
+        this.arrow.setVisible(!auto);
+        if (auto) this.autoTimer = this.scene.time.delayedCall(auto, advance);
       };
       this.timer = this.scene.time.addEvent({
         delay: CHAR_DELAY,
@@ -88,6 +90,8 @@ export class MessageBox {
       // Bấm lần đầu khi chữ đang chạy: hiện hết chữ. Bấm lần nữa: đi tiếp.
       const advance = () => {
         if (this.timer) return finishTyping();
+        this.autoTimer?.remove();
+        this.autoTimer = null;
         this.arrow.setVisible(false);
         this.router.clear();
         resolve();

@@ -60,8 +60,8 @@ function walkable(map, start, avoidGrass = true) {
   return seen;
 }
 
-test('Pallet: đúng 4 ngôi nhà (nhà bạn, nhà Gary, nhà hàng xóm, phòng thí nghiệm), vào được cả 4', () => {
-  assert.deepEqual(pallet.buildings.map((b) => b.to).sort(), ['garyHome', 'home', 'lab', 'palletHouse']);
+test('Pallet: đúng 3 toà nhà (nhà bạn, nhà Gary, phòng thí nghiệm), vào được cả 3', () => {
+  assert.deepEqual(pallet.buildings.map((b) => b.to).sort(), ['garyHome', 'home', 'lab']);
   for (const b of pallet.buildings) {
     const inside = MAPS[b.to];
     assert.ok(inside?.indoor, b.to);
@@ -70,7 +70,7 @@ test('Pallet: đúng 4 ngôi nhà (nhà bạn, nhà Gary, nhà hàng xóm, phòn
   }
   assert.ok(!pallet.buildings.some((b) => ['center', 'mart'].includes(b.type)));
   assert.ok(peopleOn('garyHome').some((n) => n.id === 'daisy'), 'nhà Gary có chị Đào');
-  assert.ok(peopleOn('palletHouse').length >= 1, 'nhà hàng xóm có người');
+  assert.ok(peopleOn('route1').some((n) => n.id === 'pallet-granny'), 'bà Tư ở vườn bên hồ');
   assert.ok(pallet.width <= 30 && pallet.height <= 24, 'thị trấn gọn, không rộng thừa');
 });
 

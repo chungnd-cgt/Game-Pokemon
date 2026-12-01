@@ -65,9 +65,9 @@ export const NPCS = [
     id: 'pallet-pidgey', mon: 'pidgey', name: 'Pidgey', map: 'route1', x: 10, y: 15, facing: 'down', wander: 1,
     lines: ['Pi-pi! Pi-pi!', '(Pidgey của bà Tư đang mổ hạt quanh luống hoa.)'],
   },
-  // Nhà bà Tư ở Pallet
+  // Bà Tư và bé Na ở vườn nhỏ bên hồ, dưới nhà của bạn (Pallet)
   {
-    id: 'pallet-granny', sprite: 'npc-woman', name: 'Bà Tư', map: 'palletHouse', x: 2, y: 4, facing: 'right', wander: 0,
+    id: 'pallet-granny', sprite: 'npc-woman', name: 'Bà Tư', map: 'route1', x: 5, y: 12, facing: 'down', wander: 0,
     lines: [
       'Cháu nhà bên được Giáo sư Oak cho Pokémon rồi à? Lớn nhanh quá!',
       'Bà làm mứt từ quả mọng hái dọc đường đấy. Quả mọng cho Pokémon cầm, lúc nguy nó tự ăn mà hồi sức.',
@@ -76,7 +76,7 @@ export const NPCS = [
     ],
   },
   {
-    id: 'pallet-kid', sprite: 'npc-girl', name: 'Bé Na', map: 'palletHouse', x: 8, y: 5, facing: 'down', wander: 1,
+    id: 'pallet-kid', sprite: 'npc-girl', name: 'Bé Na', map: 'route1', x: 2, y: 14, facing: 'right', wander: 0,
     lines: ['Bụi cỏ phía bắc có Pidgey với Rattata đó!', 'Tối đến còn có Oddish nữa. Ban ngày thì không thấy đâu!'],
   },
   // Thị trấn Lục Bình

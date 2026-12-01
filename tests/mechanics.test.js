@@ -13,7 +13,7 @@ import { MOVES } from '../src/data/moves.js';
 import { SPECIES } from '../src/data/monsters.js';
 import { NATURES, NATURE_IDS } from '../src/data/natures.js';
 import { NPCS, TRAINERS } from '../src/data/npcs.js';
-import { EV_MAX_STAT, EV_MAX_TOTAL, IV_MAX, STAT_KEYS, parseEvYield, parseFemaleRatio } from '../src/data/stats.js';
+import { EV_MAX_STAT, EV_MAX_TOTAL, IV_MAX, IV_MIN, STAT_KEYS, parseEvYield, parseFemaleRatio } from '../src/data/stats.js';
 import { REGROW_MAX_MS, REGROW_MIN_MS, isRipe, pickBerries } from '../src/game/berries.js';
 import { applyItem, itemProblem } from '../src/game/itemUse.js';
 import {
@@ -54,10 +54,10 @@ test('25 tính cách, 5 tính cách trung tính, HP không bị ảnh hưởng',
   for (const n of Object.values(NATURES)) assert.notEqual(n.up, 'hp');
 });
 
-test('Pokémon mới có IV 0-31, EV 0, tính cách, đặc tính đúng loài, giới tính theo tỉ lệ', () => {
+test('Pokémon mới có IV 1-31 (không có 0), EV 0, tính cách, đặc tính đúng loài, giới tính theo tỉ lệ', () => {
   for (let i = 0; i < 50; i++) {
     const m = createMonster('pikachu', 5);
-    for (const k of STAT_KEYS) assert.ok(m.ivs[k] >= 0 && m.ivs[k] <= IV_MAX);
+    for (const k of STAT_KEYS) assert.ok(m.ivs[k] >= IV_MIN && m.ivs[k] <= IV_MAX);
     assert.equal(evTotal(m), 0);
     assert.ok(NATURES[m.nature]);
     const { normal, hidden } = SPECIES.pikachu.abilities;
@@ -1401,4 +1401,18 @@ test('túi đồ chia 6 ngăn: mỗi vật phẩm thuộc đúng một ngăn, ng
   assert.equal(pocketOf('hmSurf'), 'tm', 'HM vào ngăn Kỹ năng');
   assert.equal(pocketOf('tmThunderbolt'), 'tm', 'đĩa kỹ năng vào ngăn Kỹ năng');
   for (const p of BAG_POCKETS) assert.ok(ITEMS[p.item], `${p.id}: icon ngăn không có`);
+});
+
+test('bản lưu cũ có IV 0: nâng lên IV_MIN và tính lại chỉ số', async () => {
+  const { upgradeMonster: upgrade } = await import('../src/game/monster.js');
+  const m = createMonster('pikachu', 50);
+  m.ivs = { ...m.ivs, hp: 0, spAtk: 0 };
+  Object.assign(m, calcStats(SPECIES.pikachu, 50, m.ivs, m.evs, m.nature));
+  m.hp = m.maxHp;
+  const before = m.maxHp;
+  upgrade(m);
+  assert.equal(m.ivs.hp, IV_MIN);
+  assert.equal(m.ivs.spAtk, IV_MIN);
+  assert.deepEqual({ maxHp: m.maxHp, spAtk: m.spAtk }, (({ maxHp, spAtk }) => ({ maxHp, spAtk }))(calcStats(SPECIES.pikachu, 50, m.ivs, m.evs, m.nature)));
+  assert.ok(m.maxHp >= before && m.hp <= m.maxHp);
 });

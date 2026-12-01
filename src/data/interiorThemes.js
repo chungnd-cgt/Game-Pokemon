@@ -1,5 +1,9 @@
 // Bảng màu nội thất theo từng loại nhà / gym (gfx/interior.js).
 
+// Thảm cửa ra màu đỏ [viền, mặt, sọc] và dải gạch xám ô lớn ở hàng cửa ra (map.foyer) của nhà bạn / nhà Gary
+const RED_MAT = ['#6a1010', '#d03030', '#e85858'];
+const FOYER = { floor: '#b4b8c4', floorAlt: '#a8acb8', grout: '#8a8e9c' };
+
 export const THEMES = {
   // Pokémon Center: sàn gạch vàng đất có ô sáng giữa viên, tường trên ốp gỗ cam, quầy chữ U đỏ (gfx/props.js)
   center: {
@@ -26,6 +30,32 @@ export const THEMES = {
     wood: true, floor: '#d8a868', floorAlt: '#cc9c5c', grout: '#a87840',
     wall: '#f4e8d0', stripe: '#ead8b8', trim: '#c8a070', trimDark: '#a88050', base: '#8a6040',
     counterTop: '#c08850', counterLight: '#d8a868', counterFront: '#8a5a30', counterDark: '#6a4020', ink: '#4a3020',
+  },
+  // Nhà của bạn, tầng 1: sàn gạch xám ô lớn, tường kem sọc ngang có diềm chấm xanh, chân tường cam đất (wallStyle 'cottage')
+  playerHome: {
+    wallStyle: 'cottage', floor: '#c9ccd6', floorAlt: '#c0c3ce', grout: '#aeb2be',
+    wall: '#dcd8b0', stripe: '#d0cca2', trim: '#ece6c4', trimDark: '#d8d0a6', base: '#c8642c', ink: '#4a2414',
+    dash: '#6a9a8a', counterTop: '#b8bcc8', counterLight: '#dce0e8', counterFront: '#b04838', counterDark: '#86302a',
+    mat: RED_MAT, foyer: FOYER,
+  },
+  // Nhà Gary, tầng 1: như nhà bạn nhưng sàn gỗ ván vàng nhạt
+  garyHome: {
+    wallStyle: 'cottage', wood: true, floor: '#dcc08c', floorAlt: '#d2b47e', grout: '#b49668',
+    wall: '#d4d0a4', stripe: '#c8c496', trim: '#e8e4c4', trimDark: '#d4cea4', base: '#c8642c', ink: '#4a2414',
+    dash: '#5a9aa0', counterTop: '#b8bcc8', counterLight: '#dce0e8', counterFront: '#b04838', counterDark: '#86302a',
+    mat: RED_MAT, foyer: FOYER,
+  },
+  // Nhà Gary, tầng 2 (phòng của Gary): sàn gỗ ván, tường sọc dọc xanh dương, diềm kem phía trên
+  garyRoom: {
+    wallStyle: 'stripes', wood: true, floor: '#dcc08c', floorAlt: '#d2b47e', grout: '#b49668',
+    wall: '#2a94cc', stripe: '#2284be', trim: '#e8ecd8', trimDark: '#c8d0bc', base: '#1a5a88', ink: '#0e2a44',
+    counterTop: '#b8bcc8', counterLight: '#dce0e8', counterFront: '#b04838', counterDark: '#86302a',
+  },
+  // Nhà của bạn, tầng 2 (phòng ngủ): cùng sàn gạch xám, giấy dán tường sọc dọc vàng rêu, diềm kem phía trên (wallStyle 'stripes')
+  playerRoom: {
+    wallStyle: 'stripes', floor: '#c9ccd6', floorAlt: '#c0c3ce', grout: '#aeb2be',
+    wall: '#b2aa74', stripe: '#a29a64', trim: '#ece4b8', trimDark: '#d4ca98', base: '#6a6448', ink: '#2e2a1c',
+    counterTop: '#b8bcc8', counterLight: '#dce0e8', counterFront: '#b04838', counterDark: '#86302a',
   },
   gym: {
     floor: '#d8f0fa', floorAlt: '#c8e6f4', grout: '#a8d0e4',
