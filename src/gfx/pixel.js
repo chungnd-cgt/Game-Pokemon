@@ -14,7 +14,10 @@ export function makeCanvas(w, h) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
-  const ctx = c.getContext('2d');
+  // willReadFrequently: canvas nằm ở bộ nhớ thường (không lên GPU). Hình vẽ ở đây hay bị đọc lại điểm ảnh (scale2x,
+  // pixelate...); canvas trên GPU thì mỗi lần getImageData phải chờ GPU vẽ xong rồi chép ngược về, rất chậm (bản đồ to
+  // mất vài trăm ms mỗi lần chuyển bản đồ). Vẽ ô / điểm nhỏ bằng CPU vẫn nhanh, texture vẫn được đẩy lên GPU như thường
+  const ctx = c.getContext('2d', { willReadFrequently: true });
   ctx.imageSmoothingEnabled = false;
   return { canvas: c, ctx };
 }
@@ -123,9 +126,18 @@ export function hash(x, y, seed = 0) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
+// Texture thường (textures.create) chứ không phải CanvasTexture (textures.addCanvas): CanvasTexture lúc tạo gọi
+// getImageData cả canvas để phục vụ getPixel / vẽ lại, game không dùng tới. Canvas to (bản đồ, sprite đã phóng) nằm trên
+// GPU nên lượt đọc ngược đó rất chậm: chiếm ~80% thời gian chuyển bản đồ và ~2 giây lúc khởi động.
+// Muốn vẽ lại lên texture: vẽ vào getSourceImage() rồi gọi tex.source[0].update() (xem player.js: setSheetTexture)
 export function addCanvasTexture(scene, key, canvas) {
-  if (scene.textures.exists(key)) scene.textures.remove(key);
-  const tex = scene.textures.addCanvas(key, canvas);
+  const textures = scene.textures;
+  if (textures.exists(key)) textures.remove(key);
+  const tex = textures.create(key, canvas, canvas.width, canvas.height);
+  tex.add('__BASE', 0, 0, 0, canvas.width, canvas.height); // frame cả ảnh (addCanvas / addImage tự thêm)
+  // Phát sự kiện giống addCanvas (Phaser.Textures.Events.ADD / ADD_KEY)
+  textures.emit('addtexture', key, tex);
+  textures.emit(`addtexture-${key}`, tex);
   tex.setFilter(SMOOTH.has(canvas) ? FILTER_LINEAR : FILTER_NEAREST);
   return tex;
 }
@@ -361,19 +373,33 @@ export function scale2x(canvas) {
   const { canvas: out, ctx } = makeCanvas(w * 2, h * 2);
   const img = ctx.createImageData(w * 2, h * 2);
   const dst = new Uint32Array(img.data.buffer);
-  const at = (x, y) => src[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))];
+  const w2 = 2 * w;
+  // Điểm ngoài mép lấy điểm ở mép (kẹp toạ độ); tính sẵn theo hàng / cột, không kẹp lại cho từng điểm (hàm nóng)
   for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const p = at(x, y);
-      const a = at(x, y - 1);
-      const b = at(x + 1, y);
-      const c = at(x - 1, y);
-      const d = at(x, y + 1);
-      const i = 2 * y * 2 * w + 2 * x;
-      dst[i] = c === a && c !== d && a !== b ? a : p;
-      dst[i + 1] = a === b && a !== c && b !== d ? b : p;
-      dst[i + 2 * w] = d === c && d !== b && c !== a ? c : p;
-      dst[i + 2 * w + 1] = b === d && b !== a && d !== c ? d : p;
+    const row = y * w;
+    const up = (y > 0 ? y - 1 : 0) * w;
+    const down = (y < h - 1 ? y + 1 : h - 1) * w;
+    let i = 2 * y * w2;
+    for (let x = 0; x < w; x++, i += 2) {
+      const left = x > 0 ? x - 1 : 0;
+      const right = x < w - 1 ? x + 1 : w - 1;
+      const p = src[row + x];
+      const a = src[up + x];
+      const b = src[row + right];
+      const c = src[row + left];
+      const d = src[down + x];
+      // Phần lớn điểm nằm giữa vùng một màu: 4 điểm con đều là p
+      if (a === d || b === c) {
+        dst[i] = p;
+        dst[i + 1] = p;
+        dst[i + w2] = p;
+        dst[i + w2 + 1] = p;
+        continue;
+      }
+      dst[i] = c === a ? a : p;
+      dst[i + 1] = a === b ? b : p;
+      dst[i + w2] = d === c ? c : p;
+      dst[i + w2 + 1] = b === d ? d : p;
     }
   }
   ctx.putImageData(img, 0, 0);

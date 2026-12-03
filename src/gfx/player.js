@@ -44,11 +44,13 @@ function toScaledCanvas(p) {
 function setSheetTexture(scene, key, canvases, names) {
   const old = scene.textures.exists(key) ? scene.textures.get(key) : null;
   const { width: w, height: h } = canvases[0];
-  const ctx = old?.context;
-  if (ctx && old.width === w * canvases.length && old.height === h && names.every((n) => old.has(n))) {
-    ctx.clearRect(0, 0, old.width, old.height);
+  // Texture tạo từ canvas (pixel.js: addCanvasTexture) là Texture thường: vẽ thẳng lên canvas gốc rồi đẩy lại lên GPU
+  const src = old?.getSourceImage();
+  const ctx = src instanceof HTMLCanvasElement ? src.getContext('2d') : null;
+  if (ctx && src.width === w * canvases.length && src.height === h && names.every((n) => old.has(n))) {
+    ctx.clearRect(0, 0, src.width, src.height);
     canvases.forEach((c, i) => ctx.drawImage(c, i * w, 0));
-    old.refresh();
+    old.source[0].update();
     return old;
   }
   return addSheetTexture(scene, key, canvases, names);
