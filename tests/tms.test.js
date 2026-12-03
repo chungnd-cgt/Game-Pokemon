@@ -1,14 +1,14 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { GYM_TMS, ITEMS, STORE_STOCK, canHold } from '../src/data/items.js';
-import { SPECIES } from '../src/data/monsters.js';
-import { BADGES } from '../src/data/badges.js';
-import { createMonster, gainExp, expToReach } from '../src/game/monster.js';
-import { evolutionTarget } from '../src/game/evolution.js';
-import { canLearnDisc, relearnableMoves } from '../src/game/tms.js';
-import { addCaught, resetState, state } from '../src/game/state.js';
-import { GYM_RELEARNERS } from '../src/data/gymPeople.js';
-import { MAPS } from '../src/data/map.js';
+import { GYM_TMS, ITEMS, STORE_STOCK, canHold } from '../src/data/items.ts';
+import { SPECIES } from '../src/data/monsters.ts';
+import { BADGES } from '../src/data/badges.ts';
+import { createMonster, gainExp, expToReach } from '../src/game/monster.ts';
+import { evolutionTarget } from '../src/game/evolution.ts';
+import { canLearnDisc, relearnableMoves } from '../src/game/tms.ts';
+import { addCaught, resetState, state } from '../src/game/state.ts';
+import { GYM_RELEARNERS } from '../src/data/gymPeople.ts';
+import { MAPS } from '../src/data/map.ts';
 
 // Đĩa kỹ năng (TM), người dạy lại chiêu, độ thân thiết, OT
 

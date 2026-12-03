@@ -1,0 +1,1026 @@
+{
+ "compressionlevel": -1,
+ "height": 11,
+ "infinite": false,
+ "layers": [
+  {
+   "data": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    37,
+    37,
+    37,
+    37,
+    8,
+    8,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    32,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    37,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    10,
+    10,
+    10,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    12,
+    12,
+    37,
+    2,
+    10,
+    10,
+    10,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    37,
+    12,
+    12,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    37,
+    37
+   ],
+   "height": 11,
+   "id": 1,
+   "name": "tiles",
+   "opacity": 1,
+   "type": "tilelayer",
+   "visible": true,
+   "width": 15,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 2,
+   "name": "props",
+   "objects": [
+    {
+     "height": 16,
+     "id": 1,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "drawers"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 2,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "pcDesk"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 3,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "trashBin"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 4,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 64,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "wideBookshelf"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 5,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "stairMat"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 6,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "stairsDown"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 7,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 112,
+     "y": 48,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "cushion"
+      },
+      {
+       "name": "color",
+       "type": "string",
+       "value": "#a868b8"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 8,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 48,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "cushion"
+      },
+      {
+       "name": "color",
+       "type": "string",
+       "value": "#7a98c0"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 9,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 112,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "bigBed"
+      },
+      {
+       "name": "color",
+       "type": "string",
+       "value": "#2a7ab0"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 10,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 176,
+     "y": 112,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "woodTable"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 11,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 112,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "boxStool"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 12,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 160,
+     "y": 128,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "boxStool"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 13,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 160,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "topiary"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 14,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 224,
+     "y": 160,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "topiary"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 3,
+   "name": "warps",
+   "objects": [
+    {
+     "height": 16,
+     "id": 15,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 32,
+     "properties": [
+      {
+       "name": "to",
+       "type": "string",
+       "value": "garyHome"
+      },
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 12
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "left"
+      },
+      {
+       "name": "enter",
+       "type": "string",
+       "value": "right"
+      },
+      {
+       "name": "stairs",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 4,
+   "name": "signs",
+   "objects": [
+    {
+     "height": 16,
+     "id": 16,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Tủ quần áo của Gary. Cửa tủ không đóng nổi vì nhét quá nhiều đồ."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 17,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn học của Gary. Trên bàn có tờ giấy ghi: \"Mục tiêu: Nhà vô địch vùng Sơn Thủy!\""
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 18,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn học của Gary. Trên bàn có tờ giấy ghi: \"Mục tiêu: Nhà vô địch vùng Sơn Thủy!\""
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 19,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Thùng rác đầy giấy nháp vẽ sơ đồ chiến thuật."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 20,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 64,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Kệ đầy sách chiến thuật đấu Pokémon. Cuốn nào cũng gạch chân chi chít."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 21,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Kệ đầy sách chiến thuật đấu Pokémon. Cuốn nào cũng gạch chân chi chít."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 22,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 16,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "TV đang chiếu lại trận chung kết Liên minh Pokémon.\nGary xem đi xem lại cả chục lần rồi."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 23,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 112,
+     "y": 16,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "TV đang chiếu lại trận chung kết Liên minh Pokémon.\nGary xem đi xem lại cả chục lần rồi."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 24,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 16,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "TV đang chiếu lại trận chung kết Liên minh Pokémon.\nGary xem đi xem lại cả chục lần rồi."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 25,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 144,
+     "y": 16,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "TV đang chiếu lại trận chung kết Liên minh Pokémon.\nGary xem đi xem lại cả chục lần rồi."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 26,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 112,
+     "y": 48,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Gối ngồi bệt. Gary hay ngồi đây xem đấu Pokémon."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 27,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 48,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Gối ngồi bệt. Gary hay ngồi đây xem đấu Pokémon."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 28,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 112,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Giường của Gary. Chăn gối vứt bừa bộn, chắc sáng nay dậy vội."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 29,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 128,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Giường của Gary. Chăn gối vứt bừa bộn, chắc sáng nay dậy vội."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 30,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 112,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Giường của Gary. Chăn gối vứt bừa bộn, chắc sáng nay dậy vội."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 31,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 128,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Giường của Gary. Chăn gối vứt bừa bộn, chắc sáng nay dậy vội."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 32,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 112,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Giường của Gary. Chăn gối vứt bừa bộn, chắc sáng nay dậy vội."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 33,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 128,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Giường của Gary. Chăn gối vứt bừa bộn, chắc sáng nay dậy vội."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 34,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 176,
+     "y": 112,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn gỗ bày đầy thẻ bài Pokémon xếp theo hệ."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 35,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 176,
+     "y": 128,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn gỗ bày đầy thẻ bài Pokémon xếp theo hệ."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 36,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 112,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn gỗ bày đầy thẻ bài Pokémon xếp theo hệ."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 37,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 128,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn gỗ bày đầy thẻ bài Pokémon xếp theo hệ."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 38,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 160,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Chậu cây cảnh chị Đào chăm, lá cắt tỉa tròn xoe."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 39,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 224,
+     "y": 160,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Chậu cây cảnh chị Đào chăm, lá cắt tỉa tròn xoe."
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "nextlayerid": 5,
+ "nextobjectid": 40,
+ "orientation": "orthogonal",
+ "properties": [
+  {
+   "name": "note",
+   "type": "string",
+   "value": "Tầng 2 nhà Gary (15x11): phòng riêng của Gary (Gary ở đây cho tới khi bạn nhận Pokémon), tường xanh dương, sàn gỗ.\nSát tường sau: tủ ngăn kéo, bàn máy tính, thùng rác, kệ sách rộng xanh ngọc; TV lớn treo tường, hai gối ngồi bệt bên dưới.\nGiường chăn xanh nằm ngang góc dưới bên trái, bàn gỗ hai ghế đẩu góc dưới bên phải (mỗi bên một tấm thảm lượn sóng),\nhai chậu cây cảnh ở góc. Cầu thang xuống 2 ô ở góc trên bên phải (thẳng chỗ cầu thang lên ở tầng 1)"
+  },
+  {
+   "name": "order",
+   "type": "int",
+   "value": 50
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "value": "Nhà Gary – Phòng của Gary"
+  },
+  {
+   "name": "place",
+   "type": "string",
+   "value": "pallet"
+  },
+  {
+   "name": "indoor",
+   "type": "bool",
+   "value": true
+  },
+  {
+   "name": "theme",
+   "type": "string",
+   "value": "garyRoom"
+  },
+  {
+   "name": "fallback",
+   "type": "string",
+   "value": "#"
+  },
+  {
+   "name": "rugs[]",
+   "type": "string",
+   "value": "[[0,6,4,9,\"#9a58a8\",\"#e8d070\",\"wavy\"],[10,6,14,9,\"#9a58a8\",\"#e8d070\",\"wavy\"]]"
+  },
+  {
+   "name": "wallDecor.7.5",
+   "type": "string",
+   "value": "wallTv"
+  }
+ ],
+ "renderorder": "right-down",
+ "tiledversion": "1.11.2",
+ "tileheight": 16,
+ "tilesets": [
+  {
+   "firstgid": 1,
+   "source": "../tilesets/indoor.tsj"
+  }
+ ],
+ "tilewidth": 16,
+ "type": "map",
+ "version": "1.10",
+ "width": 15
+}

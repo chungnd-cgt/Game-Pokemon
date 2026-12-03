@@ -1,13 +1,13 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { MAPS } from '../src/data/map.js';
-import { SPECIES } from '../src/data/monsters.js';
-import { NPCS, TRAINERS } from '../src/data/npcs.js';
-import { PLACES } from '../src/data/region.js';
-import { resetState, setFlag, state } from '../src/game/state.js';
-import { STORY_NPCS, objectVisible } from '../src/story/chapter1.js';
-import { GYMS, badgeGate } from '../src/story/chapter2.js';
-import { VILLAGES, VILLAGE_NPCS, rival3, rival4, villageDone, villageGate, villageObjective } from '../src/story/villages.js';
+import { MAPS } from '../src/data/map.ts';
+import { SPECIES } from '../src/data/monsters.ts';
+import { NPCS, TRAINERS } from '../src/data/npcs.ts';
+import { PLACES } from '../src/data/region.ts';
+import { resetState, setFlag, state } from '../src/game/state.ts';
+import { STORY_NPCS, objectVisible } from '../src/story/chapter1.ts';
+import { GYMS, badgeGate } from '../src/story/chapter2.ts';
+import { VILLAGES, VILLAGE_NPCS, rival3, rival4, villageDone, villageGate, villageObjective } from '../src/story/villages.ts';
 
 // Các bản đồ đi tới được từ Pallet qua lối chuyển bản đồ (không vào nhà), bỏ qua bản đồ skip
 function reachable(skip = null) {

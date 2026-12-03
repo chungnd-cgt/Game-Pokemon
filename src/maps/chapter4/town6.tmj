@@ -1,0 +1,2221 @@
+{
+ "compressionlevel": -1,
+ "height": 28,
+ "infinite": false,
+ "layers": [
+  {
+   "data": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    8,
+    2,
+    29,
+    29,
+    7,
+    29,
+    29,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    25,
+    25,
+    25,
+    7,
+    25,
+    25,
+    28,
+    25,
+    25,
+    7,
+    25,
+    25,
+    25,
+    28,
+    25,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    2,
+    2,
+    8,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    25,
+    25,
+    25,
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    8,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    2,
+    15,
+    25,
+    15,
+    15,
+    25,
+    15,
+    15,
+    25,
+    15,
+    15,
+    2,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    2,
+    25,
+    14,
+    25,
+    25,
+    14,
+    25,
+    25,
+    14,
+    25,
+    25,
+    2,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    2,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    2,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    2,
+    25,
+    14,
+    25,
+    25,
+    14,
+    25,
+    25,
+    14,
+    25,
+    25,
+    2,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    2,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    2,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    1,
+    1,
+    1,
+    1,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    2,
+    8,
+    7,
+    7,
+    2,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    1,
+    1,
+    1,
+    1,
+    20,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    20,
+    1,
+    1,
+    1,
+    1,
+    20,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    20,
+    1,
+    1,
+    1,
+    1,
+    20,
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    20,
+    1,
+    1,
+    1,
+    1,
+    20,
+    2,
+    2,
+    2,
+    2,
+    2,
+    34,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    34,
+    2,
+    2,
+    2,
+    2,
+    2,
+    20,
+    1,
+    1,
+    1,
+    1,
+    20,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    20,
+    1,
+    1,
+    1,
+    1,
+    20,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    20,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "height": 28,
+   "id": 1,
+   "name": "tiles",
+   "opacity": 1,
+   "type": "tilelayer",
+   "visible": true,
+   "width": 32,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 2,
+   "name": "gates",
+   "objects": [
+    {
+     "height": 32,
+     "id": 1,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 32,
+     "x": 0,
+     "y": 160,
+     "properties": [
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "fire"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 3,
+   "name": "warps",
+   "objects": [
+    {
+     "height": 16,
+     "id": 2,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 496,
+     "y": 160,
+     "properties": [
+      {
+       "name": "to",
+       "type": "string",
+       "value": "village5"
+      },
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 10
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "right"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 3,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 496,
+     "y": 176,
+     "properties": [
+      {
+       "name": "to",
+       "type": "string",
+       "value": "village5"
+      },
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 11
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "right"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 4,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 160,
+     "properties": [
+      {
+       "name": "to",
+       "type": "string",
+       "value": "route8"
+      },
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 38
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 10
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "left"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 5,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 176,
+     "properties": [
+      {
+       "name": "to",
+       "type": "string",
+       "value": "route8"
+      },
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 38
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 11
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "left"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 4,
+   "name": "buildings",
+   "objects": [
+    {
+     "height": 64,
+     "id": 6,
+     "name": "",
+     "rotation": 0,
+     "type": "center",
+     "visible": true,
+     "width": 80,
+     "x": 48,
+     "y": 64,
+     "properties": [
+      {
+       "name": "door.x",
+       "type": "int",
+       "value": 5
+      },
+      {
+       "name": "door.y",
+       "type": "int",
+       "value": 7
+      },
+      {
+       "name": "to",
+       "type": "string",
+       "value": "center6"
+      }
+     ]
+    },
+    {
+     "height": 64,
+     "id": 7,
+     "name": "",
+     "rotation": 0,
+     "type": "mart",
+     "visible": true,
+     "width": 64,
+     "x": 160,
+     "y": 64,
+     "properties": [
+      {
+       "name": "door.x",
+       "type": "int",
+       "value": 11
+      },
+      {
+       "name": "door.y",
+       "type": "int",
+       "value": 7
+      },
+      {
+       "name": "to",
+       "type": "string",
+       "value": "mart6"
+      }
+     ]
+    },
+    {
+     "height": 64,
+     "id": 8,
+     "name": "",
+     "rotation": 0,
+     "type": "house",
+     "visible": true,
+     "width": 64,
+     "x": 256,
+     "y": 64,
+     "properties": [
+      {
+       "name": "door.x",
+       "type": "int",
+       "value": 17
+      },
+      {
+       "name": "door.y",
+       "type": "int",
+       "value": 7
+      },
+      {
+       "name": "to",
+       "type": "string",
+       "value": "safariGate"
+      },
+      {
+       "name": "roof",
+       "type": "string",
+       "value": "houseYellow"
+      }
+     ]
+    },
+    {
+     "height": 64,
+     "id": 9,
+     "name": "",
+     "rotation": 0,
+     "type": "gym",
+     "visible": true,
+     "width": 80,
+     "x": 352,
+     "y": 48,
+     "properties": [
+      {
+       "name": "door.x",
+       "type": "int",
+       "value": 24
+      },
+      {
+       "name": "door.y",
+       "type": "int",
+       "value": 6
+      },
+      {
+       "name": "to",
+       "type": "string",
+       "value": "gym5"
+      },
+      {
+       "name": "roof",
+       "type": "string",
+       "value": "gymFire"
+      }
+     ]
+    },
+    {
+     "height": 64,
+     "id": 10,
+     "name": "",
+     "rotation": 0,
+     "type": "house",
+     "visible": true,
+     "width": 64,
+     "x": 48,
+     "y": 224,
+     "properties": [
+      {
+       "name": "door.x",
+       "type": "int",
+       "value": 4
+      },
+      {
+       "name": "door.y",
+       "type": "int",
+       "value": 17
+      },
+      {
+       "name": "roof",
+       "type": "string",
+       "value": "houseYellow"
+      }
+     ]
+    },
+    {
+     "height": 64,
+     "id": 11,
+     "name": "",
+     "rotation": 0,
+     "type": "house",
+     "visible": true,
+     "width": 64,
+     "x": 384,
+     "y": 224,
+     "properties": [
+      {
+       "name": "door.x",
+       "type": "int",
+       "value": 25
+      },
+      {
+       "name": "door.y",
+       "type": "int",
+       "value": 17
+      },
+      {
+       "name": "roof",
+       "type": "string",
+       "value": "houseRed"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 5,
+   "name": "signs",
+   "objects": [
+    {
+     "height": 16,
+     "id": 12,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 224,
+     "y": 304,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "VƯỜN QUẢ MỌNG LÒ GỐM\nĐủ các loại quả hồi phục và quả giảm EV.\nĐứng trước cây bấm Enter để hái, 2-3 ngày sau cây lại ra quả."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 13,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 176,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "THÀNH PHỐ LÒ GỐM\nLò gốm đỏ lửa ngày đêm, đất sét nặn nên trăm thứ đồ."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 14,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 432,
+     "y": 128,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "GYM LÒ GỐM\nThủ lĩnh: Nung, nghệ nhân giữ lửa lò gốm.\nChuyên dùng Pokémon hệ Lửa."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 15,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 320,
+     "y": 112,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "NHÀ SAFARI\nBắt Pokémon hiếm, có loài không gặp ở nơi nào khác!\nCó cả Khu Safari Effort để luyện EV."
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 6,
+   "name": "objects",
+   "objects": [
+    {
+     "height": 16,
+     "id": 16,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 64,
+     "y": 336,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-4-21-pomeg"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "pomegBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 17,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 336,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-5-21-kelpsy"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "kelpsyBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 18,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 336,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-6-21-qualot"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "qualotBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 19,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 160,
+     "y": 336,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-10-21-hondew"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "hondewBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 20,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 176,
+     "y": 336,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-11-21-grepa"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "grepaBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 21,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 336,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-12-21-tamato"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "tamatoBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 22,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 304,
+     "y": 336,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-19-21-sitrus"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "sitrusBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 23,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 320,
+     "y": 336,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-20-21-lum"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "lumBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 24,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 336,
+     "y": 336,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-21-21-leppa"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "leppaBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 25,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 400,
+     "y": 336,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-25-21-oran"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "oranBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 26,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 416,
+     "y": 336,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-26-21-figy"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "figyBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 27,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 432,
+     "y": 336,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-27-21-sitrus"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "sitrusBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 28,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 64,
+     "y": 384,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-4-24-pomeg"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "pomegBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 29,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 384,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-5-24-kelpsy"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "kelpsyBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 30,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 384,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-6-24-qualot"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "qualotBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 31,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 160,
+     "y": 384,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-10-24-hondew"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "hondewBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 32,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 176,
+     "y": 384,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-11-24-grepa"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "grepaBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 33,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 384,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-12-24-tamato"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "tamatoBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 34,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 304,
+     "y": 384,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-19-24-cheri"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "cheriBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 35,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 320,
+     "y": 384,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-20-24-chesto"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "chestoBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 36,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 336,
+     "y": 384,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-21-24-pecha"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "pechaBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 37,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 400,
+     "y": 384,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-25-24-rawst"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "rawstBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 38,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 416,
+     "y": 384,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-26-24-aspear"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "aspearBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 39,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 432,
+     "y": 384,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "t6-tree-27-24-lum"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "lumBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 2
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "nextlayerid": 7,
+ "nextobjectid": 40,
+ "orientation": "orthogonal",
+ "properties": [
+  {
+   "name": "note",
+   "type": "string",
+   "value": "Lò Gốm: sân lò gốm ở giữa thành phố, chum gốm xếp hàng; lối tây sang Tuyến đường 8 mở khi có huy hiệu Lò Gốm"
+  },
+  {
+   "name": "notes",
+   "type": "string",
+   "value": "Nhà Safari (data/mapsSafari.js): cổng vào Khu Safari và Khu Safari Effort"
+  },
+  {
+   "name": "order",
+   "type": "int",
+   "value": 250
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "value": "Thành phố Lò Gốm"
+  },
+  {
+   "name": "place",
+   "type": "string",
+   "value": "town6"
+  },
+  {
+   "name": "fallback",
+   "type": "string",
+   "value": "T"
+  },
+  {
+   "name": "martTier",
+   "type": "int",
+   "value": 2
+  }
+ ],
+ "renderorder": "right-down",
+ "tiledversion": "1.11.2",
+ "tileheight": 16,
+ "tilesets": [
+  {
+   "firstgid": 1,
+   "source": "../tilesets/outdoor.tsj"
+  }
+ ],
+ "tilewidth": 16,
+ "type": "map",
+ "version": "1.10",
+ "width": 32
+}

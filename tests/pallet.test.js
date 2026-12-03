@@ -1,16 +1,16 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { ENCOUNTERS, encountersAt } from '../src/data/encounters.js';
-import { BERRY_IDS, ITEMS } from '../src/data/items.js';
-import { HEAL_RESPAWN, HOME_RESPAWN, MAPS, resumePosition } from '../src/data/map.js';
-import { SPECIES } from '../src/data/monsters.js';
-import { NPCS, TRAINERS } from '../src/data/npcs.js';
-import { PLACES } from '../src/data/region.js';
-import { PHASES } from '../src/game/clock.js';
-import { hasFlag, markCaught, resetState, setFlag, state } from '../src/game/state.js';
-import { F, STORY_NPCS, clerkTalk, objective, stepBlocker, stepTrigger } from '../src/story/chapter1.js';
-import { GYMS } from '../src/story/chapter2.js';
-import { RIVAL_EVENTS, RIVAL_ORDER, RIVAL_TEAMS, rivalTrigger } from '../src/story/rival.js';
+import { ENCOUNTERS, encountersAt } from '../src/data/encounters.ts';
+import { BERRY_IDS, ITEMS } from '../src/data/items.ts';
+import { HEAL_RESPAWN, HOME_RESPAWN, MAPS, resumePosition } from '../src/data/map.ts';
+import { SPECIES } from '../src/data/monsters.ts';
+import { NPCS, TRAINERS } from '../src/data/npcs.ts';
+import { PLACES } from '../src/data/region.ts';
+import { PHASES } from '../src/game/clock.ts';
+import { hasFlag, markCaught, resetState, setFlag, state } from '../src/game/state.ts';
+import { F, STORY_NPCS, clerkTalk, objective, stepBlocker, stepTrigger } from '../src/story/chapter1.ts';
+import { GYMS } from '../src/story/chapter2.ts';
+import { RIVAL_EVENTS, RIVAL_ORDER, RIVAL_TEAMS, rivalTrigger } from '../src/story/rival.ts';
 
 const pallet = MAPS.route1;
 const town1 = MAPS.town1;

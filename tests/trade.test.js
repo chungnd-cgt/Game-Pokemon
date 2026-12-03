@@ -1,12 +1,12 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { createMonster } from '../src/game/monster.js';
-import { evolutionTarget, tradeEvolutionTarget } from '../src/game/evolution.js';
-import { ITEM_MAX, resetState, state } from '../src/game/state.js';
+import { createMonster } from '../src/game/monster.ts';
+import { evolutionTarget, tradeEvolutionTarget } from '../src/game/evolution.ts';
+import { ITEM_MAX, resetState, state } from '../src/game/state.ts';
 import {
   MONEY_MAX, TRADE_MAX_MONS, TRADE_MAX_ROWS, TRADE_ROWS_FULL, offerRows, TRADE_MIN_BADGES, applyTrade, itemTradeProblem, canTrade, emptyOffer, maxOfferMons, monTradeProblem, offerProblem, receiveProblem,
-} from '../src/game/trade.js';
-import { rematchDef } from '../src/game/trainers.js';
+} from '../src/game/trade.ts';
+import { rematchDef } from '../src/game/trainers.ts';
 
 function setup(partySpecies = ['pikachu', 'abra', 'geodude']) {
   resetState();
@@ -122,7 +122,7 @@ test('nhà huấn luyện đấu lại vẫn có dạng tiến hoá khi trao đ�
 });
 
 test('độ thân thiết: Pokémon mới 70, +1 khi hạ gục, -5 khi bị gục, giữ trong 0..255', async () => {
-  const { HAPPINESS_START, changeHappiness, upgradeMonster } = await import('../src/game/monster.js');
+  const { HAPPINESS_START, changeHappiness, upgradeMonster } = await import('../src/game/monster.ts');
   const mon = createMonster('pikachu', 10);
   assert.equal(mon.happiness, HAPPINESS_START);
   changeHappiness(mon, 1);

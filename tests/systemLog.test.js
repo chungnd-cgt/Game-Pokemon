@@ -1,6 +1,6 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { clearSystemLog, logSystem, onSystemLog, systemLog, timeLabel } from '../src/game/systemLog.js';
+import { clearSystemLog, logSystem, onSystemLog, systemLog, timeLabel } from '../src/game/systemLog.ts';
 
 test('nhật ký hệ thống: thêm dòng, báo người nghe, giữ tối đa 50 dòng mới nhất', () => {
   clearSystemLog();

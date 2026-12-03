@@ -1,8 +1,8 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { alphaBounds } from '../src/gfx/pixel.js';
+import { alphaBounds } from '../src/gfx/pixel.ts';
 
-// Ảnh PNG Pokémon có viền trong suốt rộng: tìm đúng khung có hình để cắt sát (gfx/pixel.js: trimTransparent)
+// Ảnh PNG Pokémon có viền trong suốt rộng: tìm đúng khung có hình để cắt sát (gfx/pixel.ts: trimTransparent)
 test('ảnh PNG: khung chứa phần có hình (bỏ viền trong suốt)', () => {
   const w = 12;
   const h = 10;

@@ -1,12 +1,12 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { MAPS } from '../src/data/map.js';
-import { TRAINERS } from '../src/data/npcs.js';
-import { ENCOUNTERS, encountersAt, rollEncounter } from '../src/data/encounters.js';
-import { GAME_DAY_MS, PHASES, gameClock } from '../src/game/clock.js';
-import { hasFlag, resetState, setFlag, state } from '../src/game/state.js';
-import { forfeitable, rematchable, trainerBeaten, trainerForfeit, trainerReady } from '../src/game/trainers.js';
-import { F, STORY_NPCS, objectVisible, objective } from '../src/story/chapter1.js';
+import { MAPS } from '../src/data/map.ts';
+import { TRAINERS } from '../src/data/npcs.ts';
+import { ENCOUNTERS, encountersAt, rollEncounter } from '../src/data/encounters.ts';
+import { GAME_DAY_MS, PHASES, gameClock } from '../src/game/clock.ts';
+import { hasFlag, resetState, setFlag, state } from '../src/game/state.ts';
+import { forfeitable, rematchable, trainerBeaten, trainerForfeit, trainerReady } from '../src/game/trainers.ts';
+import { F, STORY_NPCS, objectVisible, objective } from '../src/story/chapter1.ts';
 
 const DAY = 24 * 3600 * 1000;
 const def = (id) => [...TRAINERS, ...STORY_NPCS].find((t) => t.id === id);
@@ -143,9 +143,9 @@ test('Pokémon theo buổi: buổi nào mỗi khu cũng có ít nhất 2 loài, 
 });
 
 test('Rare Candy: 1 viên = 1 cấp, chỉ bán ở trung tâm thương mại, nhặt lại được sau 3 ngày', async () => {
-  const { ITEMS, MART_TIERS, STORE_STOCK } = await import('../src/data/items.js');
-  const { applyItem, itemProblem } = await import('../src/game/itemUse.js');
-  const { createMonster, MAX_LEVEL } = await import('../src/game/monster.js');
+  const { ITEMS, MART_TIERS, STORE_STOCK } = await import('../src/data/items.ts');
+  const { applyItem, itemProblem } = await import('../src/game/itemUse.ts');
+  const { createMonster, MAX_LEVEL } = await import('../src/game/monster.ts');
   resetState();
   assert.equal(ITEMS.rareCandy.price, 15000);
   assert.ok(STORE_STOCK.general.includes('rareCandy'));
@@ -218,8 +218,8 @@ test('vật phẩm rơi: có món giữa bụi cỏ, có món phải lướt nư
 });
 
 test('Pokémon đi theo: kiểu di chuyển ghi đúng tên loài, mặc định là đi bộ', async () => {
-  const { FOLLOW_STYLE_SPECIES, followStyle } = await import('../src/data/followStyle.js');
-  const { SPECIES } = await import('../src/data/monsters.js');
+  const { FOLLOW_STYLE_SPECIES, followStyle } = await import('../src/data/followStyle.ts');
+  const { SPECIES } = await import('../src/data/monsters.ts');
   for (const id of Object.keys(FOLLOW_STYLE_SPECIES)) assert.ok(SPECIES[id], `${id} không có trong game`);
   assert.equal(followStyle('pidgey'), 'fly');
   assert.equal(followStyle('gastly'), 'float');
@@ -228,8 +228,8 @@ test('Pokémon đi theo: kiểu di chuyển ghi đúng tên loài, mặc định
 });
 
 test('Pokémon đi theo chỉ kêu tiếng của loài mình', async () => {
-  const { CRIES, followerCry } = await import('../src/data/followStyle.js');
-  const { SPECIES } = await import('../src/data/monsters.js');
+  const { CRIES, followerCry } = await import('../src/data/followStyle.ts');
+  const { SPECIES } = await import('../src/data/monsters.ts');
   for (const id of Object.keys(CRIES)) assert.ok(SPECIES[id], `${id} không có trong game`);
   assert.equal(followerCry('pikachu', 'Pikachu', () => 0), 'Pika pika!');
   assert.equal(followerCry('rattata', 'Rattata', () => 0), 'Rat rat!');
@@ -239,8 +239,8 @@ test('Pokémon đi theo chỉ kêu tiếng của loài mình', async () => {
 test('lưu rồi tải lại: giữ lịch đấu lại, trận dở, Rare Candy, ô phím tắt; Tứ Thiên Vương không bị khoá sau khi tải', async () => {
   const store = new Map();
   globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
-  const { saveGame, loadGame } = await import('../src/game/save.js');
-  const { resetLeague } = await import('../src/story/league.js');
+  const { saveGame, loadGame } = await import('../src/game/save.ts');
+  const { resetLeague } = await import('../src/story/league.ts');
   const pos = { map: 'elite1', x: 6, y: 9, facing: 'up' };
   resetState();
   const lan = def('elite-lan');
@@ -272,8 +272,8 @@ test('lưu rồi tải lại: giữ lịch đấu lại, trận dở, Rare Candy
 });
 
 test('đấu lại nhà huấn luyện: đội hình lên cấp theo người chơi và tiến hoá đúng cấp', async () => {
-  const { rematchDef } = await import('../src/game/trainers.js');
-  const { createMonster } = await import('../src/game/monster.js');
+  const { rematchDef } = await import('../src/game/trainers.ts');
+  const { createMonster } = await import('../src/game/monster.ts');
   const youngster = { id: 'x', team: [['rattata', 3], ['pidgey', 4]] };
   assert.deepEqual(rematchDef(youngster, [createMonster('charmander', 5)]).team, [['rattata', 3], ['pidgey', 4]], 'không thấp hơn đội cũ');
   assert.deepEqual(rematchDef(youngster, [createMonster('charmander', 43)]).team, [['raticate', 40], ['pidgeot', 40]]);
@@ -309,8 +309,8 @@ test('Team Rocket: đội hình theo từng nơi, bản lưu cũ được bổ s
   assert.ok(team('town9', 'mai'));
   const store = new Map();
   globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
-  const { saveGame, loadGame } = await import('../src/game/save.js');
-  const { itemCount } = await import('../src/game/state.js');
+  const { saveGame, loadGame } = await import('../src/game/save.ts');
+  const { itemCount } = await import('../src/game/state.ts');
   resetState();
   setFlag(F.DEX);
   saveGame({ map: 'lab', x: 6, y: 9, facing: 'down' });
@@ -331,8 +331,8 @@ test('Team Rocket: đội hình theo từng nơi, bản lưu cũ được bổ s
 test('nhân vật chọn khi chơi mới (tên, giới tính) được lưu; bản lưu cũ mặc định nam, chưa đặt tên', async () => {
   const store = new Map();
   globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
-  const { saveGame, loadGame, saveSummary } = await import('../src/game/save.js');
-  const { playerName } = await import('../src/game/state.js');
+  const { saveGame, loadGame, saveSummary } = await import('../src/game/save.ts');
+  const { playerName } = await import('../src/game/state.ts');
   resetState();
   assert.equal(playerName(), 'Bạn');
   state.player = { name: 'Thắng', gender: 'female' };
@@ -351,14 +351,14 @@ test('nhân vật chọn khi chơi mới (tên, giới tính) được lưu; b�
 });
 
 test('HM03 Surf: thủ lĩnh Gym Nước tặng; bản lưu cũ đã có huy hiệu Nước được bổ sung', async () => {
-  const { ITEMS } = await import('../src/data/items.js');
+  const { ITEMS } = await import('../src/data/items.ts');
   assert.equal(ITEMS.hmSurf.teaches, 'surf');
   assert.equal(def('leader-water').gift?.item, 'hmSurf');
   assert.equal(def('leader-wind').gift, undefined);
   const store = new Map();
   globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
-  const { saveGame, loadGame } = await import('../src/game/save.js');
-  const { itemCount } = await import('../src/game/state.js');
+  const { saveGame, loadGame } = await import('../src/game/save.ts');
+  const { itemCount } = await import('../src/game/state.ts');
   resetState();
   state.badges.add('water');
   saveGame({ map: 'town5', x: 5, y: 9, facing: 'down' });
@@ -374,7 +374,7 @@ test('HM03 Surf: thủ lĩnh Gym Nước tặng; bản lưu cũ đã có huy hi�
 test('hai tab cùng chơi: tab cũ không ghi đè bản lưu mới hơn của tab khác', async () => {
   const store = new Map();
   globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
-  const { saveGame, loadGame, saveBlocked } = await import('../src/game/save.js');
+  const { saveGame, loadGame, saveBlocked } = await import('../src/game/save.ts');
   resetState();
   assert.ok(saveGame({ map: 'home', x: 3, y: 5, facing: 'down' }));
   loadGame();
@@ -395,8 +395,8 @@ test('hai tab cùng chơi: tab cũ không ghi đè bản lưu mới hơn của t
 test('bản lưu có vật phẩm / chiêu không còn trong game: tải lên được, bỏ id lạ', async () => {
   const store = new Map();
   globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
-  const { saveGame, loadGame } = await import('../src/game/save.js');
-  const { createMonster } = await import('../src/game/monster.js');
+  const { saveGame, loadGame } = await import('../src/game/save.ts');
+  const { createMonster } = await import('../src/game/monster.ts');
   resetState();
   const mon = createMonster('rattata', 10);
   mon.moves.push('khongCo');
@@ -415,7 +415,7 @@ test('bản lưu có vật phẩm / chiêu không còn trong game: tải lên đ
 });
 
 test('nhà 2 tầng: chơi mới thức dậy ở phòng ngủ tầng 2, cầu thang nối hai tầng, mẹ ngồi sofa ở tầng 1', async () => {
-  const { SPAWN, HOME_RESPAWN } = await import('../src/data/map.js');
+  const { SPAWN, HOME_RESPAWN } = await import('../src/data/map.ts');
   const up = MAPS.home;
   const down = MAPS.home2f;
   assert.equal(SPAWN.map, 'home2f');
@@ -456,7 +456,7 @@ test('lời mô tả đồ đạc trong nhà nằm đúng trên đồ đạc (ô
 });
 
 test('tải bản lưu: đang lướt nước thì giữ nguyên chỗ, đứng trên đồ đạc trong nhà thì về cửa vào', async () => {
-  const { resumePosition, SPAWN } = await import('../src/data/map.js');
+  const { resumePosition, SPAWN } = await import('../src/data/map.ts');
   const water = MAPS.route1.rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === 'w' ? [{ x, y }] : [])))[0];
   const surfing = { map: 'route1', ...water, facing: 'down', vehicle: 'surf' };
   assert.deepEqual(resumePosition(surfing), surfing, 'không bị đưa về phòng ngủ');
@@ -470,7 +470,7 @@ test('tải bản lưu: đang lướt nước thì giữ nguyên chỗ, đứng 
 });
 
 test('thời tiết theo vùng: thường 15% mưa, vùng tuyết 80% tuyết + 20% mưa đá, vùng núi đá 80% bão cát', async () => {
-  const { rollWeather, CLIMATES } = await import('../src/game/weather.js');
+  const { rollWeather, CLIMATES } = await import('../src/game/weather.ts');
   const share = (climate) => {
     const count = {};
     for (let i = 0; i < 1000; i++) {

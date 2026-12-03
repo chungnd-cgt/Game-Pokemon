@@ -41,7 +41,7 @@ trình duyệt vẫn chơi tiếp được.
 4. Chép `.env.example` thành `.env.local`, điền **Project URL** và khoá **anon / publishable** (Project Settings → API Keys).
    Không bao giờ dùng khoá secret / service_role trong game. `.env.local` không được đưa lên git.
 
-**Luồng chơi:** mở game → **màn đăng nhập riêng** (`src/ui/AuthPanel.js`, HTML che kín game): logo + ảnh minh hoạ +
+**Luồng chơi:** mở game → **màn đăng nhập riêng** (`src/ui/AuthPanel.ts`, HTML che kín game): logo + ảnh minh hoạ +
 nền lấy từ [`src/assets/login/`](src/assets/login/README.md) (thiếu ảnh thì dùng mặc định), khung nhập, nút Đăng nhập /
 Đăng ký ngay dưới, nút Cài đặt ở góc (mở đúng bảng Cài đặt trong game, bỏ nút Đổi diện mạo vì chưa có nhân vật). Đăng ký
 nhập **tên đăng nhập + email + mật khẩu** (2 lần); đăng nhập bằng **tên đăng nhập + mật khẩu** (gõ email thay cho tên cũng được); quên mật khẩu thì nhập email.
@@ -53,10 +53,10 @@ nhập mà email chưa xác nhận thì có nút gửi mã xác nhận. (Email k
 link thì game mở ở tab mới.) Bản lưu cũ trên máy từ
 trước khi có tài khoản (khoá chung `pokemon-demo-save-v1`) không dùng nữa: đăng nhập xong là tự xoá. **Đăng xuất**: Cài đặt → Chung.
 Mỗi lần mở game (đóng tab / trình duyệt rồi mở lại) đều phải **đăng nhập lại**; tên đăng nhập lần trước được điền sẵn. Phiên
-đăng nhập chỉ cất trong sessionStorage (`src/online/supabase.js`) nên tải lại trang trong cùng tab (vd văng game bấm F5) thì
+đăng nhập chỉ cất trong sessionStorage (`src/online/supabase.ts`) nên tải lại trang trong cùng tab (vd văng game bấm F5) thì
 vẫn còn.
 
-**Tên đăng nhập** (`src/online/username.js`, [`supabase/usernames.sql`](supabase/usernames.sql)): bỏ khoảng trắng 2 đầu; 1-18
+**Tên đăng nhập** (`src/online/username.ts`, [`supabase/usernames.sql`](supabase/usernames.sql)): bỏ khoảng trắng 2 đầu; 1-18
 ký tự; chỉ chữ cái không dấu và số (khoảng trắng, chữ có dấu, biểu tượng... tính là ký tự đặc biệt; sai thì báo chung "Tên đăng
 nhập chứa 1-18 ký tự (không ký tự đặc biệt)"; biểu tượng / emoji gõ hay dán vào ô thì bị bỏ, không hiện); chữ cái đầu tự viết
 hoa (gõ `chung` thành `Chung`). Chuyển giữa Đăng nhập / Đăng ký / Quên mật khẩu thì form được làm mới. Không trùng tên, không phân biệt hoa thường (`Chung` và `chung` là một; đăng nhập gõ hoa thường thế nào cũng được);
@@ -72,13 +72,13 @@ bằng **email + mật khẩu** (đi thẳng qua Supabase Auth, giới hạn the
 Tài khoản tạo trước khi có tên đăng nhập (hoặc tạo trong Dashboard) không có tên nên không đăng nhập được: xoá đi rồi đăng ký lại.
 
 **Lưu game** vẫn như cũ (tự lưu vào máy mỗi 30 giây, sau mỗi sự kiện, mỗi lượt đánh, khi rời tab...), rồi
-`src/online/cloudSave.js` gửi bản mới nhất lên Supabase 30 giây sau lần lưu (các lần lưu trong lúc chờ gộp làm một; lỗi mạng
+`src/online/cloudSave.ts` gửi bản mới nhất lên Supabase 30 giây sau lần lưu (các lần lưu trong lúc chờ gộp làm một; lỗi mạng
 thì 60 giây sau thử lại), và gửi ngay khi ẩn / đóng tab hoặc khi game lưu lúc tab đang ẩn. **Thoát game** (ẩn / đóng tab, đăng
 xuất) mà gửi lên xong thì **bản trên máy bị xoá** (trên mạng đã đủ); gửi chưa được (mất mạng, trình duyệt tắt trước khi gửi
 xong) thì giữ lại, lần mở game sau thấy còn thay đổi chưa gửi thì dùng bản trên máy và gửi lên. Bảng `saves` có cột `version`
 tự tăng, ghi lên kèm điều kiện đúng version: không bao giờ ghi đè bản mới hơn.
 
-**Một nơi chơi** (`src/online/session.js`, [`supabase/sessions.sql`](supabase/sessions.sql)): mỗi tài khoản chỉ chơi ở một
+**Một nơi chơi** (`src/online/session.ts`, [`supabase/sessions.sql`](supabase/sessions.sql)): mỗi tài khoản chỉ chơi ở một
 thiết bị, một tab cùng lúc; nơi **vào sau** được chơi. Đăng nhập ở thiết bị khác thì thiết bị cũ (trong vòng 20 giây, hoặc ngay
 khi quay lại tab) dừng game, hiện bảng "Đã dừng game" với nút Đăng nhập lại; phiên đăng nhập ở thiết bị cũ bị thu hồi. Nhân bản
 tab (tab mới mang theo phiên đăng nhập) thì tab cũ dừng ngay. Tải lại trang chỉ vào lại được khi tab đó vẫn đang giữ quyền, không
@@ -164,8 +164,8 @@ trên mọi thiết bị (vd sau khi đổi mật khẩu vì bị lộ). Xoá d�
   mỗi người đang đi gửi tối đa ~2 tin / giây, mỗi tin kèm các ô vừa đi qua để bên nhận đi lại đúng đường (người khác thấy mình
   đi chậm hơn thực tế khoảng nửa giây). Gói miễn phí giới hạn số tin mỗi tháng / mỗi giây, và mỗi người nhận tính một tin.
   Supabase Realtime không cho máy chủ kiểm tra từng tin, nên những gì người khác gửi đều coi là giả được: **tên** người khác
-  lấy từ máy chủ (`player_names`, `src/online/playerNames.js`), **lời mời giao dịch** chỉ hiện khi đối chiếu đúng dòng giao
-  dịch trên máy chủ (`verifyInvite`), tin bước đi / Pokémon đi theo được làm sạch trước khi dùng (`src/game/remotePlayer.js`).
+  lấy từ máy chủ (`player_names`, `src/online/playerNames.ts`), **lời mời giao dịch** chỉ hiện khi đối chiếu đúng dòng giao
+  dịch trên máy chủ (`verifyInvite`), tin bước đi / Pokémon đi theo được làm sạch trước khi dùng (`src/game/remotePlayer.ts`).
   Còn lại: người gian lận vẫn làm nhân vật của người khác "nhảy chỗ" trên màn hình người thứ ba (chỉ là hình, không ảnh hưởng
   dữ liệu); chặn hẳn phải chuyển tin bước đi sang gửi qua máy chủ.
 - **Giữ project không bị tạm dừng** (gói miễn phí tạm dừng sau 7 ngày không hoạt động): GitHub Action
@@ -174,7 +174,7 @@ trên mọi thiết bị (vd sau khi đổi mật khẩu vì bị lộ). Xoá d�
 
 ### Nhật ký lỗi
 
-Bản build (không phải lúc chạy dev) gửi lỗi JavaScript của người chơi lên bảng `client_errors` (`src/online/errorLog.js`,
+Bản build (không phải lúc chạy dev) gửi lỗi JavaScript của người chơi lên bảng `client_errors` (`src/online/errorLog.ts`,
 [`supabase/errors.sql`](supabase/errors.sql)): lỗi không ai bắt, promise bị từ chối và các lỗi game tự bắt rồi ghi
 `console.error` (lỗi sự kiện, lỗi trận đấu...), kèm cảnh / bản đồ đang chơi, trình duyệt, cỡ màn hình. Email, token và tham số
 trên đường dẫn bị xoá khỏi nội dung trước khi gửi.
@@ -190,6 +190,8 @@ trên đường dẫn bị xoá khỏi nội dung trước khi gửi.
 
 - `npm test`: luật game, bản lưu, giao dịch... và cả các file SQL chạy trên Postgres thật (PGlite chạy trong Node,
   `tests/sql.test.js`: giao dịch, giới hạn lời mời, chống gian lận, Realtime riêng tư, nhật ký lỗi, một nơi chơi).
+  Chạy bằng Vitest (dùng chung cấu hình Vite nên đọc được file `.ts`, bản đồ Tiled); một file: `npm test -- tests/pallet.test.js`.
+- `npm run typecheck`: kiểm tra kiểu TypeScript (`npm run build` chạy bước này trước, có lỗi kiểu thì không build).
 - `npm run e2e`: mở game trong trình duyệt thật (Playwright, Chromium; lần đầu: `npx playwright install chromium`) ở 3 cỡ màn hình
   (máy tính, điện thoại ngang / dọc), vào bản đồ bằng chế độ test (`?e2e=<bản đồ>`, chỉ có khi chạy dev: không đăng nhập, không
   mạng, đội hình mẫu), mở các bảng (túi đồ, chọn Pokémon, Cài đặt, Thẻ HLV, tiến hoá, nhà dân, trận đấu, cần gạt, cỡ giao diện
@@ -197,8 +199,8 @@ trên đường dẫn bị xoá khỏi nội dung trước khi gửi.
 
 ## Người chơi khác trên bản đồ
 
-Người chơi cùng đứng ở một bản đồ thấy nhau (`src/scenes/worldPlayers.js`, kênh Supabase Realtime `map-<id>` trong
-`src/online/presence.js`): đúng diện mạo, tên hiện trên đầu, thấy nhau đi lại (mỗi bước gửi một tin, đứng yên thì cập nhật
+Người chơi cùng đứng ở một bản đồ thấy nhau (`src/scenes/worldPlayers.ts`, kênh Supabase Realtime `map-<id>` trong
+`src/online/presence.ts`): đúng diện mạo, tên hiện trên đầu, thấy nhau đi lại (mỗi bước gửi một tin, đứng yên thì cập nhật
 chỗ đứng cho người vào sau), thấy cả **Pokémon đi theo** (con đầu đội) của người đó bước sau lưng. Trên đầu có tag
 **⚔ Đang đấu** khi người đó đang trong trận, **z z Z** khi AFK (không bấm phím / chạm gì 1 phút, hoặc đang ở tab khác).
 Người chơi khác không chặn đường. Chọn một người: **chuột phải** (máy tính) hoặc **chạm đúp**
@@ -220,7 +222,7 @@ Trao đổi **Pokémon, vật phẩm (kể cả quả mọng) và tiền** với
   đang chờ người khác mà bấm Đồng ý lời mời khác: báo "Không thể thực hiện khi đang giao dịch với người chơi khác". Người mời
   thấy "Đang chờ … đồng ý" kèm nút Huỷ lời mời. **Mỗi người chỉ gửi được 1 lời mời / 30 giây** (máy chủ chặn trong
   `trade_open`, game báo còn chờ bao nhiêu giây).
-- **Bảng giao dịch** (`src/ui/TradePanel.js`, HTML nổi lên trên game, không phủ tối màn hình: cột đội hình, cột nút, đồng hồ,
+- **Bảng giao dịch** (`src/ui/TradePanel.ts`, HTML nổi lên trên game, không phủ tối màn hình: cột đội hình, cột nút, đồng hồ,
   bảng Pokémon trong khu, thanh phím tắt vẫn hiện): cột trái là đồ mình đưa, cột phải là đồ bên kia đưa.
   **Mỗi bên tối đa 6 dòng mỗi lượt**: mỗi Pokémon một dòng, mỗi loại vật phẩm một dòng, tiền không tính dòng (vd 5 Pokémon + 1 loại
   vật phẩm, hoặc 6 loại vật phẩm); mỗi loại vật phẩm đưa tối đa 999. Chỉ đưa tiền (mua đồ / Pokémon của người khác), một bên không
@@ -244,15 +246,15 @@ Trao đổi **Pokémon, vật phẩm (kể cả quả mọng) và tiền** với
   vào game nhận nốt; mỗi giao dịch chỉ nhận một lần (`tradesDone` trong bản lưu).
 - **Tiến hoá khi trao đổi:** Kadabra → Alakazam, Machoke → Machamp, Graveler → Golem, Haunter → Gengar: nhận được qua giao
   dịch thì hỏi có cho tiến hoá không (cầm Everstone thì không tiến hoá); không tiến hoá theo cấp. Nhà huấn luyện đấu lại vẫn
-  có sẵn dạng tiến hoá ở cấp cao (`npcLevel` trong `src/data/monsters.js`).
-- Code: luật `src/game/trade.js` (test: `tests/trade.test.js`), mạng `src/online/trade.js`, trên bản đồ `src/scenes/worldTrade.js`.
+  có sẵn dạng tiến hoá ở cấp cao (`npcLevel` trong `src/data/monsters.ts`).
+- Code: luật `src/game/trade.ts` (test: `tests/trade.test.js`), mạng `src/online/trade.ts`, trên bản đồ `src/scenes/worldTrade.ts`.
 
 ## Nhà dân
 
-Nhà trên bản đồ phần lớn **vào được** (`src/data/npcHouses.js` dựng sẵn phòng một tầng cho mọi nhà chưa có nội thất, 3 kiểu phòng,
+Nhà trên bản đồ phần lớn **vào được** (`src/data/npcHouses.ts` dựng sẵn phòng một tầng cho mọi nhà chưa có nội thất, 3 kiểu phòng,
 màu thảm / chăn / TV chọn cố định theo vị trí nhà); lác đác vài nhà vẫn khoá cửa, nhà gắn với nhiệm vụ làng giữ nguyên. Mỗi nhà
 có một chủ nhà; có nhà thêm 1–2 người nhà (nói chuyện), hoặc có một Pokémon nuôi đi lại trong nhà (Meowth, Eevee, Clefairy...;
-không đi tới cửa ra). Chủ nhà (`src/story/residents.js`):
+không đi tới cửa ra). Chủ nhà (`src/story/residents.ts`):
 
 - **Nói chuyện** (nhiều nhất): mẹo chơi, chuyện vặt.
 - **Tặng quà** (vừa): thuốc, bóng, quả mọng, Repel, Revive... mỗi nhà một lần.
@@ -277,7 +279,7 @@ không đi tới cửa ra). Chủ nhà (`src/story/residents.js`):
   Lv 100 vẫn tiến hoá được; dùng đá thì không hỏi lại.
 - **Độ thân thiết** (`happiness`, 0–255, Pokémon mới có 70 như game gốc): hạ gục một Pokémon (hoang dã hoặc của nhà huấn
   luyện) +1 cho Pokémon đang trên sân, bị gục −5. Hiện chỉ lưu lại cho tính năng sau này, chưa ảnh hưởng gì tới Pokémon và
-  game (`changeHappiness` trong `src/game/monster.js`).
+  game (`changeHappiness` trong `src/game/monster.ts`).
 
 ## Build ra web
 
@@ -286,6 +288,25 @@ npm run build
 ```
 
 Toàn bộ game nằm trong thư mục `dist/`, upload lên hosting tĩnh nào cũng chạy được.
+
+Lúc build, hình vẽ bằng code (icon, nhân vật, NPC, hiệu ứng... ~260 hình) được **vẽ sẵn thành ảnh atlas** (xem mục Tải game
+nhanh). Bước này mở Chromium headless của Playwright (lần đầu: `npx playwright install chromium`); thiếu trình duyệt thì
+build vẫn xong, game vẽ hình bằng code lúc mở như cũ. Bỏ qua bước này: `NO_BAKE=1 npm run build`.
+
+## Code TypeScript
+
+Toàn bộ mã nguồn game (`src/`) là TypeScript, kiểm tra kiểu chặt (`strict`, không dùng `any` / `@ts-ignore`). Kiểu dùng
+chung (Pokémon, chiêu, vật phẩm...) ở `src/types/domain.ts`; kiểu riêng của từng phần khai báo ngay trong module đó (vd
+`GameState` ở `src/game/state.ts`, `GameMap` ở `src/data/map.ts`, `BattleMon` ở `src/battle/status.ts`). Import ghi rõ đuôi
+file (`import { MAPS } from '../data/map.ts'`), import chỉ lấy kiểu dùng `import type`. Field của class khai báo bằng `declare`
+(xem chú thích trong `tsconfig.json`). Script Node cần dữ liệu game thì nạp qua Vite (`scripts/lib/loadSource.mjs`, vd
+`npm run gen:anticheat`). Test vẫn viết bằng JS (file test mới có thể viết `.ts`, kiểm tra theo `tests/tsconfig.json`).
+
+## Bản đồ (Tiled)
+
+Bản đồ vẽ bằng [Tiled](https://www.mapeditor.org/): mở `src/maps/monquest.tiled-project`, mỗi bản đồ một file
+`src/maps/<nhóm>/<mã bản đồ>.tmj`. Lúc build file Tiled được chuyển sẵn thành dữ liệu bản đồ, nên game không tải chậm hơn.
+Cách vẽ, các lớp, thuộc tính, thêm bản đồ mới: [`src/maps/README.md`](src/maps/README.md).
 
 ## Cốt truyện – Chương 1: Khởi hành
 
@@ -330,7 +351,7 @@ Không có cây quả mọng.
    thắng thì Gary vào hang trước, hết chương 1, cửa hang mở.
 
 Mục tiêu hiện tại luôn hiện ở góc phải dưới màn hình (bấm vào khung để thu gọn / mở ra).
-Cốt truyện viết trong `src/story/chapter1.js` (nhân vật, hội thoại, cảnh cắt, mục tiêu).
+Cốt truyện viết trong `src/story/chapter1.ts` (nhân vật, hội thoại, cảnh cắt, mục tiêu).
 Bản lưu cũ đang dở chương 1 vẫn chơi tiếp được: Team Rocket và gói hàng giờ ở Lục Bình (giữ nguyên cờ tiến độ);
 đã đấu Gary ở cổng Pallet (bản trước) thì trả gói hàng là hết chương, đã trả gói hàng mà chưa đấu Gary thì thắng Gary ở Lục Bình
 là hết chương; chỗ đứng cũ ngoài Pallet mới được dời về ô đi được gần nhất.
@@ -343,7 +364,7 @@ Làm xong nhiệm vụ thì đường từ làng vào thành phố mới mở. L
 
 **Team Rocket** (Hùng, Mai và Meowth, biểu tượng của cả bọn) còn quay lại gây chuyện, mỗi lần một mạnh hơn,
 Pokémon trong đội tiến hoá theo khu vực. Cách đấu như ở Lục Bình: Hùng và Mai mỗi người một trận, thắng cả hai thì cả bọn chuồn
-và đánh rơi đồ. Viết trong `src/story/rocket.js`.
+và đánh rơi đồ. Viết trong `src/story/rocket.ts`.
 
 | Nơi | Khi nào | Chuyện | Đội Hùng / Đội Mai | Đánh rơi |
 | --- | --- | --- | --- | --- |
@@ -368,7 +389,7 @@ xem ở **Thẻ Huấn luyện viên** (phím **T**).
 | 8 | Làng Đèo Tuyết | Sương Mù | Tuyết | Băng | Hai sân băng: trượt tới khi đụng tảng băng, tìm điểm dừng ngay dưới khe để lên bục giữa rồi qua sân trên |
 
 Mỗi gym rộng 17 ô, cao 17-20 ô (cuộn theo người chơi), thủ lĩnh đứng giữa phía trên, hướng dẫn viên ở cạnh lối vào giải thích
-câu đố, 2-3 học trò đứng ở chỗ không chắn lối duy nhất. Bố cục gym ở `src/data/mapsGyms.js`, người trong gym ở `src/data/gymPeople.js`;
+câu đố, 2-3 học trò đứng ở chỗ không chắn lối duy nhất. Bố cục gym ở `src/data/mapsGyms.js`, người trong gym ở `src/data/gymPeople.ts`;
 test (`tests/region.test.js`) giải từng gym bằng tìm đường và kiểm tra bỏ cơ chế của gym đi thì không tới được thủ lĩnh,
 và từ chỗ thủ lĩnh luôn có đường về lối vào (chưa đấu mà muốn ra hồi máu cũng không bị kẹt).
 
@@ -376,10 +397,10 @@ và từ chỗ thủ lĩnh luôn có đường về lối vào (chưa đấu mà
 cống biến mất, Gym Đèn Lồng sáng đèn, Gym Đồi Gió tắt gió, miệng lò tắt lửa, hố ở Gym Núi Đá đã lấp, sân băng hết trơn,
 than hồng / xoáy nước chỉ còn là ô cản, ô dịch chuyển ở phòng đầu Gym Chùa Cổ đưa thẳng lên phòng thủ lĩnh. Gym Sông Nước giữ
 dòng nước (đường duy nhất giữa các đảo). Sàn cũng vẽ lại theo (mũi tên gió, sàn băng, miệng lò thành sàn thường: bản vẽ
-`<gym>-ground-cleared` dựng sẵn trong `src/gfx/world.js`). Hướng dẫn viên thôi giảng giải câu đố, chuyển sang chúc mừng.
+`<gym>-ground-cleared` dựng sẵn trong `src/gfx/world.ts`). Hướng dẫn viên thôi giảng giải câu đố, chuyển sang chúc mừng.
 Cài đặt ở cuối `src/data/mapsGyms.js` (AFTER_BADGE), xử lý ô ở `GameMap.calmTiles`.
 
-8 huy hiệu mỗi cái một hình riêng (`src/gfx/badges.js`): Cánh Gió là đôi cánh quanh vòng xoáy gió, Lá Mạ là chồi lúa trên giọt
+8 huy hiệu mỗi cái một hình riêng (`src/gfx/badges.ts`): Cánh Gió là đôi cánh quanh vòng xoáy gió, Lá Mạ là chồi lúa trên giọt
 sương, Đèn Lồng là đèn lồng đỏ có tia sét, Sóng Bạc là ngọn sóng cuộn trong vòng bạc, Lò Gốm là chum gốm có ngọn lửa,
 Thạch Sơn là núi đá khảm trong viên đá bát giác, Liên Hoa là hoa sen, Băng Tuyết là bông tuyết sáu cánh.
 
@@ -427,8 +448,8 @@ Pallet ─ Tuyến 2 ─ Lục Bình ─ Hang Thạch Nhũ ─ Tuyến 3 ─ Là
   thành phố có gym là `town2`-`town9`, làng là `village1`-`village8`. Pokémon Center / Poké Mart của Lục Bình là `center` / `mart`.
   Dòng sông nối hai bản đồ bằng `warps` trên ô nước: đang lướt nước đi qua thì sang bên kia vẫn ở dưới nước.
   Các bản đồ nối nhau bằng `warps` (lối đi ở mép bản đồ), lối bị chặn bằng `gates`:
-  `{ badge }` cần huy hiệu, `{ badges }` cần đủ số huy hiệu, `{ village }` cần xong nhiệm vụ làng (kiểm tra ở `badgeGate` trong `src/story/chapter2.js`).
-  Bản đồ vùng (phím N) vẽ theo `src/data/region.js`.
+  `{ badge }` cần huy hiệu, `{ badges }` cần đủ số huy hiệu, `{ village }` cần xong nhiệm vụ làng (kiểm tra ở `badgeGate` trong `src/story/chapter2.ts`).
+  Bản đồ vùng (phím N) vẽ theo `src/data/region.ts`.
 
 ### Nhiệm vụ cốt truyện ở các làng
 
@@ -453,7 +474,7 @@ về chỗ làm việc); Pokémon phá hoại bay đi hoặc bỏ chạy, không
 ### Gary: đối thủ suốt hành trình
 
 Gary dùng Pokémon khởi đầu khắc hệ với bạn và gặp lại **7 lần**. Đội hình mạnh dần, Pokémon khởi đầu tiến hoá theo hành trình
-(như Team Rocket), cấp ngang gym sắp tới. Viết trong `src/story/rival.js` (`RIVAL_TEAMS`, `RIVAL_EVENTS`).
+(như Team Rocket), cấp ngang gym sắp tới. Viết trong `src/story/rival.ts` (`RIVAL_TEAMS`, `RIVAL_EVENTS`).
 
 | # | Nơi | Khi nào | Đội hình |
 |---|-----|---------|----------|
@@ -476,7 +497,7 @@ Bản lưu cũ đã từng tới một thành phố từ trước khi có làng 
 Bản đồ ở `src/data/mapsChapter2.js`-`mapsChapter5.js` (tuyến đường, thành phố, hang), `src/data/mapsGyms.js` (8 gym),
 `src/data/mapsVillages.js` (8 làng, Rừng Thông) và `mapsVillageAreasA.js` / `mapsVillageAreasB.js` (khu phụ của các làng);
 nhà huấn luyện / NPC / bảng Pokémon của các khu mở rộng ở `src/data/extra/`;
-thủ lĩnh và mục tiêu ở `src/story/chapter2.js`, nhiệm vụ các làng ở `src/story/villages.js`, Gary ở `src/story/rival.js`.
+thủ lĩnh và mục tiêu ở `src/story/chapter2.ts`, nhiệm vụ các làng ở `src/story/villages.ts`, Gary ở `src/story/rival.ts`.
 
 ## Cửa hàng, nhiệm vụ phụ, máy tính PC
 
@@ -501,7 +522,7 @@ thủ lĩnh và mục tiêu ở `src/story/chapter2.js`, nhiệm vụ các làng
 | Lò Gốm | Người nuôi Arcanine | Có huy hiệu Lò Gốm, cho xem Pokémon hệ Lửa cấp 35+ | Thú cưỡi Arcanine (phím R) |
 | Sương Mù | Cô gái chăm Lapras | Mang 3 quả Aspear | Thú cưỡi Lapras (Enter ở bờ nước) |
 
-- **Thú cưỡi** là vật phẩm quan trọng, không cần Pokémon đó trong đội. Trên bản đồ có hình cưỡi riêng (`src/gfx/mounts.js`):
+- **Thú cưỡi** là vật phẩm quan trọng, không cần Pokémon đó trong đội. Trên bản đồ có hình cưỡi riêng (`src/gfx/mounts.ts`):
   dài khoảng 2 ô (to hơn nhân vật một chút, vẽ trên lưới 56×44 rồi thu nhỏ còn ~34×27 điểm ảnh giữ nét pixel), 3 hướng, Arcanine phi nước đại / Lapras quạt vây khi di chuyển; nhân vật **ngồi trên lưng**
   (giấu chân, đầu và bờm Arcanine / cổ Lapras che phía trước khi quay xuống, mông và đuôi / mai che khi quay lưng; nhìn ngang thì
   thấy cả nửa người trên). Khi cưỡi nhân vật ngồi yên (không vung tay như lúc đi bộ). Pokémon biết chiêu Surf vẫn đưa bạn xuống nước
@@ -525,15 +546,15 @@ thủ lĩnh và mục tiêu ở `src/story/chapter2.js`, nhiệm vụ các làng
   - Pokémon đang cầm đồ có icon nhỏ ở góc trên phải ô. Khung thông tin bên trái có hình, cấp, hệ, máu, đồ cầm,
     **tính cách, đặc tính và 4 chiêu thức** (kèm PP).
   Bắt Pokémon khi đội đã đủ 6 con thì Pokémon tự vào ô trống đầu tiên của hộp.
-  Nhiệm vụ phụ viết trong `src/story/quests.js` (nhiệm vụ cốt truyện ở các làng: xem mục Chương 2).
+  Nhiệm vụ phụ viết trong `src/story/quests.ts` (nhiệm vụ cốt truyện ở các làng: xem mục Chương 2).
 
 ## Khu Safari (Thành phố Lò Gốm)
 
 Nhà Safari (mái vàng, giữa Poké Mart và Gym Lò Gốm) dẫn vào hai khu. Bản đồ và bảng Pokémon: `src/data/mapsSafari.js`; vé /
-gói: `src/game/safari.js`; nhân viên, chặn cửa, hết giờ: `src/story/safari.js`. Cài đặt: chạy
+gói: `src/game/safari.ts`; nhân viên, chặn cửa, hết giờ: `src/story/safari.ts`. Cài đặt: chạy
 [`supabase/safari.sql`](supabase/safari.sql) (giờ máy chủ).
 
-- **Giờ máy chủ:** vé / gói tính theo giờ Supabase (`src/online/serverClock.js`, hỏi lúc mua vé và mỗi phút khi đang ở nhà /
+- **Giờ máy chủ:** vé / gói tính theo giờ Supabase (`src/online/serverClock.ts`, hỏi lúc mua vé và mỗi phút khi đang ở nhà /
   khu Safari), chỉnh đồng hồ máy không kéo dài được. Thời gian vẫn trôi khi thoát game. Không kết nối được máy chủ thì không
   bán vé.
 - **Nhà Safari:** quầy trái bán vé, quầy phải bán gói 24 giờ, bảo vệ đứng giữa hai cửa lớn phía bắc (trái: khu Safari, phải:
@@ -551,7 +572,7 @@ gói: `src/game/safari.js`; nhân viên, chặn cửa, hết giờ: `src/story/s
 - **Gói Safari 24 giờ** ₽55.000: ra vào khu Safari tự do 24 giờ, vé Safari Effort còn ₽2.000. Mỗi ngày (giờ Việt Nam) chỉ
   mua được một lần, còn hạn thì không mua thêm.
 - Hết giờ khi đang trong khu: loa thông báo rồi đưa ra nhà Safari. Tab **Hệ thống** (khung góc phải dưới) báo lúc vào khu
-  (còn bao lâu) rồi nhắc theo mốc (`TICKET_MARKS` / `PASS_MARKS` trong `src/game/safari.js`): vé mỗi 5 phút, còn 5 phút thì
+  (còn bao lâu) rồi nhắc theo mốc (`TICKET_MARKS` / `PASS_MARKS` trong `src/game/safari.ts`): vé mỗi 5 phút, còn 5 phút thì
   mỗi 2 phút (5, 3, 1), còn 1 phút thì mỗi 30 giây; gói 24 giờ mỗi 15 phút, 15 phút cuối như vé. Chỉ báo khi đang ở trong khu.
   Thoát game / tab ẩn / mất mạng thì không báo gì; quay lại (mở game, mở lại tab, máy ngủ dậy) thì hỏi giờ máy chủ trước rồi
   mới báo "Quay lại Khu Safari: còn …" đúng giờ. Thoát / văng game khi đang trong khu thì vào lại vẫn đứng ở chỗ cũ trong
@@ -560,7 +581,7 @@ gói: `src/game/safari.js`; nhân viên, chặn cửa, hết giờ: `src/story/s
 - Giờ máy chủ chỉ hỏi lúc mua vé, khi vừa mở lại tab / máy vừa ngủ dậy và mỗi 10 phút khi đang ở nhà / khu Safari; giữa các lần
   hỏi thì tự đếm bằng đồng hồ đơn điệu của trình duyệt (không đổi theo giờ hệ thống), nên không tốn lượt gọi máy chủ.
 
-**Macho Brace / Exp. Share** (đồ cầm, `battle/formulas.js`: `evYieldFor`, `expShares`, `effectiveSpeed`):
+**Macho Brace / Exp. Share** (đồ cầm, `battle/formulas.ts`: `evYieldFor`, `expShares`, `effectiveSpeed`):
 - **Macho Brace:** EV nhận được gấp đôi, Tốc độ trong trận giảm một nửa. Quà Võ sư Thể lực (khu Safari Effort).
 - **Exp. Share:** con cầm không ra trận (còn chiến đấu được) vẫn nhận 50% EXP và đủ EV khi đồng đội hạ Pokémon; con ra trận
   vẫn nhận đủ phần của mình. Quà trợ lý Giáo sư Oak ở Pokémon Center Lò Gốm khi Pokédex đã bắt đủ 30 loài.
@@ -581,7 +602,7 @@ Trong sảnh Liên minh có Y tá Joy và cửa hàng. Qua cánh cửa lớn là
 
 Thắng mỗi trận thì cửa phong ấn phía sau mở ra. Thua là tỉnh dậy ở sảnh và phải đấu lại từ phòng đầu.
 Thắng Nhà vô địch thì đội hình được ghi vào **Điện vinh danh**. **Đã vô địch thì không thách đấu lại được nữa**: bước vào cửa ở sảnh thì người gác cửa chặn lại (`leagueBlocker`).
-Bản đồ ở `src/data/mapsChapter5.js`, nhân vật và mục tiêu ở `src/story/league.js`.
+Bản đồ ở `src/data/mapsChapter5.js`, nhân vật và mục tiêu ở `src/story/league.ts`.
 
 ## Hậu truyện: sau khi thành Nhà vô địch
 
@@ -610,7 +631,7 @@ Pokémon hoá thạch chỉ có được bằng cách hồi sinh (không cần v
 - **Viện Hoá thạch Núi Đá** (nhà phía đông nam Thành phố Núi Đá, có biển tên): Tiến sĩ Thạch hồi sinh Helix Fossil → Omanyte,
   Dome Fossil → Kabuto, Old Amber → Aerodactyl, Lv 30, vào đội hoặc hộp PC.
 
-Viết trong `src/story/postgame.js`; Viện Hoá thạch ở `src/data/mapsChapter4.js` (`fossilLab`).
+Viết trong `src/story/postgame.ts`; Viện Hoá thạch ở `src/data/mapsChapter4.js` (`fossilLab`).
 
 ### Đủ 151 loài
 
@@ -619,17 +640,17 @@ nhiệm vụ huyền thoại hoặc tiến hoá (`tests/species-151.test.js` ki�
 Caterpie / Metapod / Weedle / Kakuna ở Tuyến đường 2 và Rừng Thông, Nidoran ở Tuyến đường 3, Clefairy / Paras / Diglett trong Hang Thạch Nhũ,
 Sandshrew / Jigglypuff ở Tuyến 3, Doduo / Exeggcute ở Tuyến 4, Farfetch'd ở Đồng Cối Xay, Electabuzz / Porygon ở Đồi Cột Điện,
 Krabby / Horsea dưới Hồ Gương, Tauros / Kangaskhan / Chansey / Cubone / Magmar ở Tuyến 7, Scyther / Pinsir / Mr. Mime ở Tuyến 9,
-Ditto ở Đường Chiến Thắng và Hang Vân Sơn (bảng đầy đủ: `src/data/encounters.js`, `src/data/extra/`).
+Ditto ở Đường Chiến Thắng và Hang Vân Sơn (bảng đầy đủ: `src/data/encounters.ts`, `src/data/extra/`).
 - **Moon Stone** (Đá Mặt Trăng): tiến hoá Nidorina → Nidoqueen, Nidorino → Nidoking, Clefairy → Clefable, Jigglypuff → Wigglytuff;
   có một viên trong tầng hầm Hang Thạch Nhũ và bán ở quầy đá tiến hoá. Exeggcute tiến hoá bằng Leaf Stone.
 - **Transform / Ditto:** Ditto dùng chiêu gốc **Transform**: biến thành bản sao của đối thủ tới khi rời sân hoặc hết trận, mang loài
   và hình của đối thủ (kể cả màu shiny), chép hệ, các chỉ số trừ HP, bậc chỉ số, đặc tính và bộ chiêu (mỗi chiêu 5 PP); HP, cấp,
   trạng thái, đồ cầm giữ nguyên. Ditto có đặc tính ẩn **Imposter** thì vừa ra sân đã tự biến hình. Hết biến hình là trở lại nguyên
-  trạng, lưu game giữa trận luôn ghi dạng gốc (`src/battle/transform.js`). Mew học Transform ở Lv 10.
+  trạng, lưu game giữa trận luôn ghi dạng gốc (`src/battle/transform.ts`). Mew học Transform ở Lv 10.
 - **Đủ mọi đặc tính của 151 loài** theo Gen 5, không loài nào dùng đặc tính tạm thay, ví dụ: Defiant, Competitive, Sniper,
   Tinted Lens, Filter, Sheer Force, Adaptability, Mold Breaker, Unaware, Trace, Download, Frisk, Anticipation, Arena Trap,
   Sand Rush, Sand Force, Snow Cloak, Cute Charm, Poison Point, Early Bird, Harvest, Pickup (hết trận 10% nhặt được đồ theo cấp)
-  (`src/battle/abilityEffects.js`). Friend Guard và Healer chỉ có tác dụng trong trận đấu đôi (game chỉ có trận đơn); các tác dụng
+  (`src/battle/abilityEffects.ts`). Friend Guard và Healer chỉ có tác dụng trong trận đấu đôi (game chỉ có trận đơn); các tác dụng
   ngoài trận của Arena Trap / Compound Eyes / Cute Charm (đổi tỉ lệ gặp Pokémon hoang dã) chưa làm. Bản lưu cũ có Pokémon mang
   đặc tính tạm thay được tự đổi sang đặc tính thật của loài khi tải.
 
@@ -647,7 +668,7 @@ Mở game ở hai tab cùng lúc: tab nào lưu sau thì tab còn lại thôi l�
 - Nếu lúc tắt cả đội đã gục thì như thua trận bình thường.
 
 Mở **Cài đặt** bằng phím **Esc** / **X**, nút tròn bánh răng ở cột nút bên trái, hoặc nút **B** cảm ứng trên bản đồ
-(`src/ui/SettingsPanel.js`). Bảng kiểu game PC: cột thẻ bên trái, nội dung bên phải, đáy là **Huỷ / Áp dụng / OK**. Đổi gì cũng
+(`src/ui/SettingsPanel.ts`). Bảng kiểu game PC: cột thẻ bên trái, nội dung bên phải, đáy là **Huỷ / Áp dụng / OK**. Đổi gì cũng
 chỉ là nháp, bấm Áp dụng / OK mới có tác dụng; Huỷ, phím quay lại hoặc bấm ra ngoài khung là bỏ nháp. Chuột / cảm ứng: bấm thẻ,
 bấm nút, kéo thanh trượt; bàn phím: ↑ / ↓ chọn dòng, ← / → đổi giá trị, xác nhận để bật / tắt, Tab đổi thẻ.
 
@@ -656,8 +677,8 @@ bấm nút, kéo thanh trượt; bàn phím: ↑ / ↓ chọn dòng, ← / → �
   một cỡ cố định 16:9 / 16:10 / 21:9 / 4:3 (1280×720 … 3840×2160, cửa sổ nhỏ hơn thì thu nhỏ cho vừa). Game luôn cao 720 (chữ,
   nút giữ nguyên cỡ), rộng theo tỉ lệ màn hình từ 960 (4:3) tới 1680 (21:9): bản đồ thấy rộng hơn, nút trên bản đồ bám mép màn
   hình, còn trận đấu / menu / Pokédex vẽ theo khung 960×720 đặt giữa với nền tràn ra hai bên (`uiX`, `centerStage` trong
-  `src/ui/helpers.js`). Đổi cỡ cửa sổ, xoay máy, bật / tắt toàn màn hình thì game tự bố trí lại,
-  **Giới hạn FPS** 30 / 60 / Theo màn hình (30 đỡ tốn pin, `src/game/display.js`),
+  `src/ui/helpers.ts`). Đổi cỡ cửa sổ, xoay máy, bật / tắt toàn màn hình thì game tự bố trí lại,
+  **Giới hạn FPS** 30 / 60 / Theo màn hình (30 đỡ tốn pin, `src/game/display.ts`),
   **Ánh sáng ngày đêm** và **Hiệu ứng thời tiết** (mưa, tuyết, mưa đá, bão cát) bật / tắt riêng.
 - **Chung**: **Cỡ giao diện** (Tự động / 100% / 115% / 130% / 150%): phóng to cột đội hình, cột nút, thanh phím tắt, ô tiền,
   đồng hồ, bảng Pokémon trong khu và khung nhiệm vụ trên bản đồ (cột nút Túi đồ / Pokédex / Thẻ HLV / Cài đặt giữ cỡ 100% để
@@ -665,17 +686,17 @@ bấm nút, kéo thanh trượt; bàn phím: ↑ / ↓ chọn dòng, ← / → �
   nằm ngang (cao ~390 px) mọi thứ nhỏ đi một nửa; **Tự động** (mặc định) phóng to theo chiều cao màn hình (máy tính 100%, điện
   thoại ngang ~130%, tối đa 150%). Màn hình hẹp (khung 4:3, điện thoại dọc) thì tự giảm cho thanh phím tắt và khung nhiệm vụ không
   chồng nhau (`hudScaleFor` trong
-  `src/game/display.js`, `hudScale` / `hudSize` trong `src/ui/helpers.js`).
+  `src/game/display.ts`, `hudScale` / `hudSize` trong `src/ui/helpers.ts`).
   Các ô tích xếp 2 cột:
   - **Tự dùng lại Repel** (mặc định bật): Repel hết hiệu lực thì tự dùng thêm một cái cùng loại nếu túi còn (không dừng lại,
     chỉ hiện dòng báo nhỏ); túi hết thì chỉ báo hết như thường.
   - **Hỏi khi Repel hết** (mặc định tắt): Repel hết hiệu lực thì dừng lại hỏi có dùng thêm không (Có / Không). Bật thì hỏi thay
     cho tự dùng.
   - **Xem nhanh khi gửi PC** (mặc định bật): đội đã đủ 6 mà bắt thêm thì Pokémon tự vào hộp PC; khi bật, về bản đồ hiện khung
-    nhỏ bên phải ngay trên khung nhiệm vụ (`src/ui/CatchPreview.js`, cùng tông túi đồ): cấp, giới tính, hệ, tính cách, đặc
+    nhỏ bên phải ngay trên khung nhiệm vụ (`src/ui/CatchPreview.ts`, cùng tông túi đồ): cấp, giới tính, hệ, tính cách, đặc
     tính (đặc tính ẩn tô tím) và IV từng chỉ số; đóng bằng ✕, phím xác nhận / quay lại hoặc bấm ra ngoài.
   - **Tên NPC** / **Tên người chơi** (mặc định bật): tên trên đầu NPC (trừ NPC là Pokémon) / người chơi khác.
-  - **Hiện D-Pad** (mặc định tắt): nút điều hướng tròn cố định bên trái, cạnh cột nút menu (`src/ui/DPad.js`).
+  - **Hiện D-Pad** (mặc định tắt): nút điều hướng tròn cố định bên trái, cạnh cột nút menu (`src/ui/DPad.ts`).
   - **Cần gạt tương đối** (mặc định tắt): kéo quá vòng cần gạt thì tâm cần gạt dời theo ngón tay (xem Chơi trên điện thoại).
 
   Các nút: **Bản đồ vùng** (khi đã có bản đồ), **Đổi diện mạo** (mở lại bảng tạo nhân vật, đổi xong nhân vật trên bản đồ đổi
@@ -688,7 +709,7 @@ bấm nút, kéo thanh trượt; bàn phím: ↑ / ↓ chọn dòng, ← / → �
 Mở game bằng trình duyệt điện thoại (chạy dev cho máy khác trong mạng LAN: `npm run dev -- --host`), nên xoay ngang.
 Không có phím chữ thập hay nút A / B: mọi thứ chạm trực tiếp trên màn hình (chuột trên máy tính cũng vậy).
 
-- **Di chuyển — cần gạt tròn** (`src/ui/Joystick.js`): chạm vào chỗ trống trên bản đồ rồi kéo, cần gạt hiện ngay dưới ngón
+- **Di chuyển — cần gạt tròn** (`src/ui/Joystick.ts`): chạm vào chỗ trống trên bản đồ rồi kéo, cần gạt hiện ngay dưới ngón
   tay; kéo về hướng nào thì đi hướng đó (4 hướng, theo trục kéo nhiều hơn), giữ là đi liên tục, thả tay là dừng. Chạm bắt đầu
   trên nút / ô giao diện (cột nút, ô phím tắt, khung nhiệm vụ...) thì không thành cần gạt. **Cần gạt tương đối** (Cài đặt →
   Chung): kéo ngón tay ra quá vòng thì tâm cần gạt dời theo, đổi hướng chỉ cần kéo ngược một đoạn ngắn.
@@ -707,11 +728,19 @@ Bản lưu gắn với tài khoản (xem mục Tài khoản & bản lưu trên m
 Mở link là có ngay màn hình **Đang tải** (Poké Ball quay + thanh tiến độ, `#loading` trong `index.html`) thay vì màn đen.
 453 hình SVG Pokémon được **gộp thành một file** lúc build (`vite.config.js`: monSvgPack, ~237 KB khi nén): tải một lần thay vì
 453 lượt (đã thử atlas ảnh điểm nhưng nặng gấp ~20 lần vì hình là vector). Màn hình chính hiện sau khi nạp đúng vài hình nó cần (3 Pokémon trên màn hình chính, loài làm icon thú cưỡi); 453 hình SVG
-Pokémon còn lại nạp ngầm trong lúc người chơi ở màn hình chính (`src/gfx/monImages.js`, mặt trước trước, rồi lưng, rồi
+Pokémon còn lại nạp ngầm trong lúc người chơi ở màn hình chính (`src/gfx/monImages.ts`, mặt trước trước, rồi lưng, rồi
 nghiêng). Hình chỉ giữ dạng ảnh trong bộ nhớ, không đẩy lên GPU, tới lúc cần mới thu thành sprite GBA. Vào game khi chưa
 nạp xong thì hiện "Đang tải hình Pokémon… %" chờ nốt. Bản đồ chỉ được vẽ khi bước vào (`ensureMapTextures` trong
-`src/gfx/world.js`), giữ 6 bản đồ gần nhất, bản đồ cũ hơn được giải phóng (trước kia vẽ sẵn cả 101 bản đồ lúc khởi động,
+`src/gfx/world.ts`), giữ 6 bản đồ gần nhất, bản đồ cũ hơn được giải phóng (trước kia vẽ sẵn cả 101 bản đồ lúc khởi động,
 ~300MB bộ nhớ).
+
+Hình vẽ bằng code dùng chung (icon vật phẩm, nhân vật, NPC, cây quả, hiệu ứng chiêu...) được **vẽ sẵn lúc build** thành một
+ảnh atlas (~580 KB) + bảng vị trí (`scripts/bake-textures.mjs`, plugin `bakedTextures` trong `vite.config.js`, tự vẽ lại khi
+code trong `src/` đổi). Bản build tải ảnh đó rồi cắt lại thành từng texture (`src/gfx/bakedTextures.ts`), không chạy code vẽ
+lúc mở game: màn hình chính hiện nhanh hơn ~30% (máy tính) / ~25% (điện thoại). Chạy dev vẫn vẽ bằng code để sửa hình thấy
+ngay; thử đường tải atlas khi chạy dev: thêm `?baked` vào địa chỉ (cần chạy `npm run bake` trước).
+Canvas vẽ hình dùng `willReadFrequently` (nằm ở bộ nhớ thường) và texture tạo bằng `textures.create` thay vì `addCanvas`
+(`src/gfx/pixel.ts`): tránh đọc ngược điểm ảnh từ GPU, trước kia chiếm phần lớn thời gian khởi động và chuyển bản đồ.
 
 ## Cách chơi
 
@@ -735,7 +764,7 @@ Phím mặc định (mỗi hành động có **phím chính** và **phím phụ*
 
 ### Phím tắt (Cài đặt → Điều khiển)
 
-Thẻ Điều khiển trong Cài đặt (`src/ui/SettingsPanel.js`) là bảng phím **Hành động | Phím chính | Phím phụ**, liệt kê mọi hành động: Đi lên / xuống / sang trái / sang phải, Xác nhận / nói chuyện,
+Thẻ Điều khiển trong Cài đặt (`src/ui/SettingsPanel.ts`) là bảng phím **Hành động | Phím chính | Phím phụ**, liệt kê mọi hành động: Đi lên / xuống / sang trái / sang phải, Xác nhận / nói chuyện,
 Quay lại / huỷ, Đội hình, Túi đồ, Pokédex, Thẻ HLV, Bản đồ vùng, Cài đặt, Xe đạp, Cưỡi thú, Ô phím tắt 1-6. Mỗi dòng có hai ô
 **Phím chính** / **Phím phụ** ghi tên phím ("M", "Enter", "Space", "↑", "Esc", "1", "Numpad 1"...).
 - Bấm vào ô (hoặc chọn ô bằng phím hướng rồi bấm phím xác nhận): ô nhấp nháy vàng "…", phím bấm tiếp theo được gán cho ô đó
@@ -746,8 +775,8 @@ Quay lại / huỷ, Đội hình, Túi đồ, Pokédex, Thẻ HLV, Bản đồ v
   **Cài đặt** được dùng chung phím (mặc định cùng Esc / X).
 - Danh sách dài thì cuộn bằng con lăn chuột / phím hướng. Đổi phím có tác dụng ngay, không cần bấm Áp dụng.
 - Phím nhận theo vị trí trên bàn phím (`KeyboardEvent.code`) nên vẫn dùng được khi đang bật bộ gõ tiếng Việt. Bảng phím lưu trong
-  cài đặt của trình duyệt (`src/game/settings.js`, mục `keybinds`), thiếu / hỏng thì dùng phím mặc định. Code: `src/game/keybinds.js`
-  (bảng hành động, đổi phím, tên phím), `src/ui/input.js` (xác nhận / quay lại / hướng theo bảng phím).
+  cài đặt của trình duyệt (`src/game/settings.ts`, mục `keybinds`), thiếu / hỏng thì dùng phím mặc định. Code: `src/game/keybinds.ts`
+  (bảng hành động, đổi phím, tên phím), `src/ui/input.ts` (xác nhận / quay lại / hướng theo bảng phím).
 - Lời thoại nhắc phím (vd cậu bé "Bấm P để mở Pokédex") luôn ghi đúng phím đang dùng. Số ở góc ô phím tắt dưới đáy màn hình là
   phím của ô đó.
 - Giao diện không có dòng chữ hướng dẫn phím: mọi màn hình (tạo nhân vật, màn hình chính, túi đồ, Pokédex, thông tin Pokémon,
@@ -756,11 +785,11 @@ Quay lại / huỷ, Đội hình, Túi đồ, Pokédex, Thẻ HLV, Bản đồ v
 Bố cục màn hình trên bản đồ:
 - **Góc trái trên:** **cột đội hình** kiểu game MMO: mỗi Pokémon một hàng dạng viên thuốc tối, chân dung tròn bên trái có **vòng HP
   bọc quanh** (xanh / vàng / đỏ, tụt dần theo máu), ký hiệu giới tính + cấp dưới chân dung; bên phải là tên (chữ **S** vàng nếu
-  shiny), thanh HP và thanh EXP mảnh, **dấu đồ cầm** (ô vàng có vạch đỏ ở giữa, `src/ui/heldMark.js`) ở góc trên phải nếu
+  shiny), thanh HP và thanh EXP mảnh, **dấu đồ cầm** (ô vàng có vạch đỏ ở giữa, `src/ui/heldMark.ts`) ở góc trên phải nếu
   Pokémon đang cầm đồ, viên trạng thái xấu cạnh tên; kiệt sức thì cả hàng xám. Rê chuột hiện
   % HP và đồ đang cầm; **bấm vào là mở thẳng màn chi tiết** Pokémon đó; **kéo thả** một hàng lên hàng khác để đổi chỗ trong đội
-  (`src/ui/PartyPanel.js`).
-- **Góc phải trên:** giờ, buổi trong ngày, tên bản đồ; ngay dưới là bảng **"Pokémon ở <bản đồ>"** (`src/ui/AreaNav.js`): mọi
+  (`src/ui/PartyPanel.ts`).
+- **Góc phải trên:** giờ, buổi trong ngày, tên bản đồ; ngay dưới là bảng **"Pokémon ở <bản đồ>"** (`src/ui/AreaNav.ts`): mọi
   Pokémon hoang dã của bản đồ, 5 con một hàng, mỗi con đứng trên một bục bầu dục (xanh lá: bãi cỏ, nâu: hang, xanh dương: lướt
   nước / câu cá). Chưa gặp thì biển "?" xám, đã gặp thì hiện hình, đã bắt thì thêm Poké Ball nhỏ ở góc dưới trái bục; loài có
   thể **cầm đồ khi gặp ngoài tự nhiên** thì có dấu đồ cầm ở góc dưới phải. Rê chuột vào một Pokémon thì hiện tên, khoảng cấp
@@ -773,12 +802,12 @@ Bố cục màn hình trên bản đồ:
   **Chỗ đi qua được** có ngôi sao vàng nhỏ lóe lên định kỳ (`WorldScene.findPassSpots` / `twinklePassSpots`): cửa các toà
   nhà, mọi ô chuyển bản đồ (lối ra ở mép bản đồ, khúc sông nối hai bản đồ, cửa hang, cầu thang, cửa lớn trong nhà), ô dịch
   chuyển trong gym, thảm cửa ra trong nhà. Lối ra rộng nhiều ô gộp thành một vùng.
-  **Góc phải dưới:** khung 2 tab **Hệ thống** / **Nhiệm vụ** (`src/ui/InfoPanel.js`). Nhiệm vụ: mục tiêu hiện tại. Hệ thống:
-  nhật ký thông báo có giờ [HH:MM:SS] (`src/game/systemLog.js`, giữ 50 dòng gần nhất trong phiên chơi): thời gian còn ở Khu
+  **Góc phải dưới:** khung 2 tab **Hệ thống** / **Nhiệm vụ** (`src/ui/InfoPanel.ts`). Nhiệm vụ: mục tiêu hiện tại. Hệ thống:
+  nhật ký thông báo có giờ [HH:MM:SS] (`src/game/systemLog.ts`, giữ 50 dòng gần nhất trong phiên chơi): thời gian còn ở Khu
   Safari, mua vé, giao dịch thành công / không thành, tự dùng Repel, không lưu được (chữ xanh lá); con lăn chuột để
   xem dòng cũ, có dòng mới khi đang xem tab khác thì tab Hệ thống hiện số chưa đọc. Bấm tab đang chọn để thu gọn chỉ còn hàng
   tab.
-- **Thẻ Huấn luyện viên** (phím **T** hoặc nút Thẻ HLV, `src/ui/TrainerCard.js`): tên, thời gian chơi, ngày bắt đầu (bản lưu cũ không
+- **Thẻ Huấn luyện viên** (phím **T** hoặc nút Thẻ HLV, `src/ui/TrainerCard.ts`): tên, thời gian chơi, ngày bắt đầu (bản lưu cũ không
   có thì "—"), tổng số Pokémon (đội + PC), Pokédex đã bắt / đã gặp, số lần vô địch Liên minh, hình nhân vật trên bục, tiền,
   **khung 8 huy hiệu** (chưa có thì bóng đen; rê chuột xem tên huy hiệu và thành phố). Đóng: phím quay lại / phím Thẻ HLV / ✕
   hoặc bấm ra ngoài.
@@ -819,21 +848,21 @@ vượt đội:
 | Cần câu tốt | Ông Câu Suối, bờ suối Tuyến đường 9 | Tặng người đi được tới rừng tre |
 | Cần câu siêu | Lão Ngư Hồ Lạnh, bờ tây Hồ Lạnh (Tuyến đường 10) | Có cần câu tốt thì lão kể chuyện Gyarados chúa giật đứt dây, kéo lão ngã xuống hồ băng; nhờ hạ nó (Gyarados Lv 46, bắt được). Thắng hoặc bắt được thì lão tặng cần câu siêu; thua / bỏ chạy thì thử lại sau |
 
-- **Túi đồ** (B, `src/ui/BagPanel.js`): khung màu than chì, đầu khung có icon ba lô + tên ngăn đang mở, ô tìm kiếm nhỏ (nút ✕
+- **Túi đồ** (B, `src/ui/BagPanel.ts`): khung màu than chì, đầu khung có icon ba lô + tên ngăn đang mở, ô tìm kiếm nhỏ (nút ✕
   xoá chữ) và nút ✕ đóng túi. Dải tab dọc **bên trái chỉ có icon** (rê chuột hiện tên ngăn, Tab / PageUp / PageDown để đổi ngăn),
   vật phẩm xếp thành lưới ô nhỏ (icon, tên, "x5"), danh sách dài thì **cuộn bằng con lăn chuột**. Mô tả vật phẩm chỉ hiện khi rê
   chuột (hoặc di phím) tới vật phẩm.
-- **Pokémon hoang dã cầm đồ** (`src/data/wildHeld.js`): một số loài khi gặp ngoài tự nhiên (bãi cỏ, lướt nước, câu cá) có tỉ lệ
+- **Pokémon hoang dã cầm đồ** (`src/data/wildHeld.ts`): một số loài khi gặp ngoài tự nhiên (bãi cỏ, lướt nước, câu cá) có tỉ lệ
   đang cầm sẵn một món đồ (vd Snorlax 50% Leftovers, Farfetch'd 20% Sharp Beak, nhiều loài 5% đồ tăng sức hệ). Bắt được thì
   Pokémon giữ nguyên món đồ đó.
 
 - **Pokémon đầu đội đi theo bạn** trên bản đồ, quay mặt trước / lưng / nghiêng theo hướng đi. Nhân vật hiện ở cỡ 0.85 (cao ~1.3 ô) và Pokémon đi theo nhỏ
-  bằng 3/4 cỡ cũ (`src/gfx/player.js`: `CHAR_SCALE`, `FOLLOWER_SCALE`).
-- **Phòng thí nghiệm Pallet** to hơn nhà dân (7x5 ô, mái ngói vàng đất khung kim loại, tường đá, cửa gỗ ô kính; `gfx/world.js`:
+  bằng 3/4 cỡ cũ (`src/gfx/player.ts`: `CHAR_SCALE`, `FOLLOWER_SCALE`).
+- **Phòng thí nghiệm Pallet** to hơn nhà dân (7x5 ô, mái ngói vàng đất khung kim loại, tường đá, cửa gỗ ô kính; `gfx/world.ts`:
   `drawLab`). Bên trong (14x12): máy hồi phục lục giác lớn, kệ máy móc sát tường, bàn mặt vàng đặt 3 Poké Ball trên thảm xanh,
   bục nhỏ đặt bóng Pikachu sau lưng Giáo sư Oak, 4 buồng chăm sóc ở cuối phòng.
 - **Pokémon Center** (16x12): quầy chữ U đỏ, máy hồi phục đứng sau quầy, TV, thang cuốn hai bên (trang trí), máy PC, logo tròn
-  trên sàn, hai góc dưới vát chéo. Đồ đạc lớn nhiều ô vẽ theo `props` của bản đồ (`src/gfx/props.js`, ô chân đồ đạc là `g`).
+  trên sàn, hai góc dưới vát chéo. Đồ đạc lớn nhiều ô vẽ theo `props` của bản đồ (`src/gfx/props.ts`, ô chân đồ đạc là `g`).
 - **Đội hình** (M): bấm (hoặc Enter) vào một Pokémon là mở thẳng **màn chi tiết**. **Kéo thả** một Pokémon lên Pokémon khác
   (chuột / cảm ứng; con được kéo nổi theo con trỏ, con sắp bị đổi sáng viền xanh) là đổi chỗ. Con đứng đầu là con đi theo bạn
   và ra trận trước (nếu đã gục thì con còn đứng đầu tiên ra trận). Đóng màn chi tiết / đổi chỗ xong thì bảng mở lại ở đúng con đó.
@@ -842,7 +871,7 @@ vượt đội:
   tự cất vào túi); kéo món đang cầm thả vào túi là cất đi. Túi vẫn mở khi bấm ← → sang Pokémon khác, tiện cho cả đội cầm đồ.
   Trong túi đồ ngoài bản đồ: kéo vật phẩm thả vào Pokémon ở cột đội hình là cho cầm.
   Loài đi bộ thì bước mượt, hơi lắc lư; loài không có chân (cá, Poliwag, Geodude, Voltorb...) thì nhảy;
-  loài có cánh (Pidgey, Zubat, Charizard...) bay lơ lửng và vỗ cánh; Gastly, Koffing, Magnemite... thì bồng bềnh (`src/data/followStyle.js`).
+  loài có cánh (Pidgey, Zubat, Charizard...) bay lơ lửng và vỗ cánh; Gastly, Koffing, Magnemite... thì bồng bềnh (`src/data/followStyle.ts`).
   Quay mặt vào nó và bấm Enter thì nó nhảy lên và kêu tiếng của loài mình (vd: "Pika pika!"). Đã gục vẫn đi theo như bình thường.
 - **Ngày đêm**: 1 ngày thật = 3 ngày trong game (1 giờ game = 20 phút thật). Mỗi ngày game chia đều 3 buổi
   **ban ngày 06:00-14:00 → chạng vạng 14:00-22:00 → ban đêm 22:00-06:00**, mỗi buổi 2 giờ 40 phút thật (0 giờ thật là 06:00 giờ game),
@@ -850,7 +879,7 @@ vượt đội:
   Không chỉnh buổi được trong Cài đặt, vì **có Pokémon chỉ xuất hiện vào một buổi** (vd: Oddish, Meowth, Drowzee ban đêm;
   Pikachu, Ponyta, Slowpoke ban ngày; Growlithe chạng vạng). Cùng một loài có thể khu này cả ngày, khu khác chỉ một buổi. Bảng khu vực góc phải đánh dấu ☀ / ◐ / ☾ cho các loài này,
   ngoài buổi đó thì hình mờ đi. Loài không có dấu xuất hiện cả ngày. Bụi cỏ và lướt nước chia theo buổi; trong hang và khi câu cá thì loài nào cũng có cả ngày.
-  **Thời tiết theo vùng** (`src/game/weather.js`, 3-7 phút đổi một lần): vùng thường 15% **mưa**; vùng tuyết (Làng Đèo Tuyết, Thành phố Sương Mù)
+  **Thời tiết theo vùng** (`src/game/weather.ts`, 3-7 phút đổi một lần): vùng thường 15% **mưa**; vùng tuyết (Làng Đèo Tuyết, Thành phố Sương Mù)
   80% **tuyết rơi**, 20% **mưa đá**; vùng núi đá (Tuyến đường 8, Bản Vách Đá, Thành phố Núi Đá) 80% **bão cát**.
   Gặp trận đấu ngoài trời thì thời tiết theo vào trận và kéo dài suốt trận: mưa (tăng chiêu hệ Nước, giảm hệ Lửa),
   mưa đá và bão cát (cuối mỗi lượt gây sát thương Pokémon không chịu được). Tuyết rơi chỉ là cảnh, không ảnh hưởng trận đấu.
@@ -883,9 +912,9 @@ vượt đội:
 - **Nói chuyện với NPC**: đứng phía nào bắt chuyện thì NPC quay về phía đó (kể cả người đứng yên, nói qua quầy, nhà huấn luyện),
   người đang ngồi (mẹ trên sofa) cũng quay người nhưng vẫn ngồi, nói xong quay lại nhìn vào bàn; NPC đang đi thì bước nốt rồi mới quay lại nói.
 - **Hoa lá**: ngoài hoa và bụi lá vẽ tay, mỗi bản đồ ngoài trời được rải thêm lác đác hoa (`f`) và bụi lá (`h`, đi qua được) trên ô cỏ
-  thường, cố định theo toạ độ, chừa đường đi, cửa, lối ra và đồ vật (`decorate` trong `src/data/map.js`; bản đồ nào không muốn thì
+  thường, cố định theo toạ độ, chừa đường đi, cửa, lối ra và đồ vật (`decorate` trong `src/data/map.ts`; bản đồ nào không muốn thì
   `noDecor: true`).
-- **Đồ trang trí ngoài trời** (vẽ trong `src/gfx/decor.js`, ký tự ô trong `src/data/tiles.js`): sân đất nện `a` (đi được, mép lượn
+- **Đồ trang trí ngoài trời** (vẽ trong `src/gfx/decor.ts`, ký tự ô trong `src/data/tiles.ts`): sân đất nện `a` (đi được, mép lượn
   mềm vào cỏ, liền mạch với đường; đồ đặt giữa sân tự có nền đất) trước Pokémon Center / Poké Mart / gym và quanh nhà,
   ghế công viên `EE` (2 ô), thùng rác `u`, đèn đường đôi `Q` (thắp sáng ban đêm như cột đèn lồng), bồn hoa `P` (các ô liền nhau
   nối thành một bồn dài, đặt hai bên cửa gym), bờ cây xén thấp `e`, gốc cây `k`, khúc gỗ đổ `XX`, cây tán tròn `OO/OO`
@@ -895,8 +924,8 @@ vượt đội:
   trước biển báo, chỗ hái quả, chỗ đứng / tầm nhìn NPC; `tests/decor.test.js` kiểm tra đủ khối và bản đồ vẫn liền mạch như cũ.
 - **Cột đèn lồng** `l`: cột gỗ sơn son cao ~2.5 ô trên đế đá, xà mái cong vểnh hai đầu, hai đèn lồng đỏ treo hai bên (chóp và tua
   vàng); ban đêm hai chiếc đèn sáng đỏ cam. **Thành phố Đèn Lồng** (`lanternGarlands: true`) có dây đèn lồng nhỏ đỏ / vàng giăng
-  võng giữa các cột cùng hàng (cách nhau 2-8 ô) như phố đèn lồng ngày hội, ban đêm đèn trên dây cũng sáng (`src/gfx/decor.js`,
-  `lanternGarlands` trong `src/data/tiles.js`).
+  võng giữa các cột cùng hàng (cách nhau 2-8 ô) như phố đèn lồng ngày hội, ban đêm đèn trên dây cũng sáng (`src/gfx/decor.ts`,
+  `lanternGarlands` trong `src/data/tiles.ts`).
 - **Cây quả mọng** trồng thành **dãy 2-3 cây liền nhau trên một luống đất cày**, rải đều dọc hành trình (tuyến đường, làng,
   thành phố; vài nơi có 2 dãy), từ Tuyến đường 2 trở đi. Đứng trước cây bấm Enter để hái 1-3 quả, 2-3 ngày sau cây ra quả lại.
   Đang đạp xe hay cưỡi Arcanine vẫn hái thẳng được, không phải xuống.
@@ -963,19 +992,19 @@ Phần "khắc chế hệ" lấy theo pokemondb nên đã tính cả đặc tín
 
 Phong cách pixel art kiểu Gen 5 (giống PRO), toàn bộ vẽ bằng code:
 
-- **Bản đồ** (`src/gfx/world.js`): ô 16×16, bụi cỏ cao dạng khóm lá, cây thông cao 3 ô (ngọn cây che nhân vật đi phía sau),
+- **Bản đồ** (`src/gfx/world.ts`): ô 16×16, bụi cỏ cao dạng khóm lá, cây thông cao 3 ô (ngọn cây che nhân vật đi phía sau),
   nhà mái ngói, cửa sổ có rèm, biển báo gỗ, hồ nước có sóng. Sông chảy ra tận mép bản đồ và luồn dưới cầu; cầu ngang (đông - tây)
   có ván dọc và lan can hai bên mặt nước; góc ao bo tròn; cồn cát tự vẽ mép bờ, cồn 2×2 trông như đảo tròn; cụm đá nhỏ là tảng đá
   tròn (bản đồ tuyết có tuyết phủ, nghĩa trang giữ bia mộ vuông); trong hang vách đá có mép sáng và bóng đổ. Cửa hàng xe đạp bày
   xe trên giá; sảnh Liên minh và các phòng Tứ Thiên Vương có thảm theo màu từng phòng. Mặt nước nông không có cá (câu thì báo nước
   nông). Test `tests/map-polish.test.js` giữ các quy tắc: nhà đứng trên nền trống, ngọn thông không che đồ / biển báo, ghế quay ra
   chỗ trống, gờ đất không đáp lên đồ trang trí, cầu nối đất hai đầu.
-- **Nhân vật** (`src/gfx/player.js`): dáng chibi đầu to, viền tối theo màu kề bên.
+- **Nhân vật** (`src/gfx/player.ts`): dáng chibi đầu to, viền tối theo màu kề bên.
 - **Pokémon:** vẽ từ hình SVG trong `src/assets/pokemon-svg/` (mặt trước, lưng `-back`, nghiêng `-side`; **cả 151 loài của Pokédex
   đều có đủ 3 hướng**, kể cả các loài chỉ xuất hiện trong Pokédex như dòng Caterpie / Weedle / Nidoran, Clefairy, Scyther, ba chim
   huyền thoại, Mewtwo, Mew; mỗi dòng tiến hoá chung bảng màu, bóng đen "chưa gặp" của mỗi loài đều nhận ra được; hình tạm vẽ bằng
   code chỉ còn là dự phòng khi thiếu file) rồi tự chuyển thành sprite kiểu GBA (`spriteFromImage` trong
-  `src/gfx/pixel.js`): tối đa 15 màu như bảng màu 16 ô của GBA, màu 15-bit, viền tối theo màu kề bên.
+  `src/gfx/pixel.ts`): tối đa 15 màu như bảng màu 16 ô của GBA, màu 15-bit, viền tối theo màu kề bên.
   Trận đấu / Pokédex / thông tin Pokémon dùng sprite 64×64, Pokémon đi theo 20×20 (Pokémon đứng cạnh NPC như Meowth của
   Team Rocket 16×16), thu nhỏ kiểu lấy màu đa số cho mảng màu sạch, không đục; tất cả phóng to ×3
   để mỗi pixel to bằng pixel của bản đồ và nhân vật. Sửa SVG bằng Inkscape hoặc Figma.
@@ -986,25 +1015,25 @@ Phong cách pixel art kiểu Gen 5 (giống PRO), toàn bộ vẽ bằng code:
   **Aerodactyl** dùng sprite pixel vẽ tay 64×64 (`src/assets/pokemon/aerodactyl.png`, `aerodactyl-back.png`): tư thế như sprite
   Gen 5 (đầu cúi há miệng, cánh giơ cao, đuôi cong qua lưng), viền 1px, dải 3–5 sắc độ mỗi phần, không bị nhoè như hình vector
   thu nhỏ; mặt nghiêng (Pokémon đi theo) vẫn dùng SVG cùng bảng màu. Shiny đổi thân hồng, cánh xanh.
-- **Pokémon shiny** (`src/data/shiny.js`): mỗi loài có bảng màu shiny riêng theo game gốc (Charizard đen cánh đỏ,
+- **Pokémon shiny** (`src/data/shiny.ts`): mỗi loài có bảng màu shiny riêng theo game gốc (Charizard đen cánh đỏ,
   Gyarados đỏ, Pikachu vàng cam, Magikarp vàng kim, Ponyta lửa xanh...), chỉ đổi phần thân / bụng / cánh / mai / hoa,
   mắt và lửa đuôi giữ nguyên. Hình vẽ bằng code thì vẽ lại bằng màu shiny; hình SVG / PNG thì đổi màu theo vùng sắc độ
-  (`recolorHues` trong `src/gfx/pixel.js`; thân xám như Onix, Geodude, Rhyhorn thì đổi theo độ sáng). Áp dụng cho trận đấu, Pokémon đi theo, menu đội hình, thông tin Pokémon.
+  (`recolorHues` trong `src/gfx/pixel.ts`; thân xám như Onix, Geodude, Rhyhorn thì đổi theo độ sáng). Áp dụng cho trận đấu, Pokémon đi theo, menu đội hình, thông tin Pokémon.
   Tên Pokémon shiny có chữ **S** vàng đứng trước ở mọi nơi (trận đấu, cột đội hình, menu đội hình, thông tin, PC;
-  `src/ui/shinyMark.js`). Vào trận thì bùng một vòng
-  sao lấp lánh rồi thỉnh thoảng lấp lánh lại; Pokémon đi theo / thú cưỡi là shiny thì lấp lánh trên bản đồ (`src/gfx/shinyFx.js`).
+  `src/ui/shinyMark.ts`). Vào trận thì bùng một vòng
+  sao lấp lánh rồi thỉnh thoảng lấp lánh lại; Pokémon đi theo / thú cưỡi là shiny thì lấp lánh trên bản đồ (`src/gfx/shinyFx.ts`).
 - **Màn trận đấu:** 4 nút lớn có biểu tượng (Chiến đấu, Pokémon, Túi, Chạy) ở góc phải dưới; chiêu là nút màu theo hệ kèm PP.
   Thanh HP không hiện số: rê chuột vào thanh HP (của mình hay đối thủ) thì hiện % HP còn lại, bấm vào thì ghim % một lúc.
-  Code: `src/ui/BattleMenus.js`, `src/ui/MonsterInfo.js`.
+  Code: `src/ui/BattleMenus.ts`, `src/ui/MonsterInfo.ts`.
 - **Tạo nhân vật** (Chơi mới): giới tính (Nam / Nữ), kiểu tóc (8), màu tóc (8), màu da (5), trang phục (8), màu mắt (5),
   nút Ngẫu nhiên, xem trước nhân vật đi vòng quanh cạnh Giáo sư Oak. Mặc định là **áo ba lỗ trắng, quần short**, không mũ,
-  không ba lô. Lưu trong bản lưu (bản lưu cũ giữ diện mạo cũ); `src/ui/CharacterCreator.js`, lựa chọn ở `src/data/playerCustom.js`.
+  không ba lô. Lưu trong bản lưu (bản lưu cũ giữ diện mạo cũ); `src/ui/CharacterCreator.ts`, lựa chọn ở `src/data/playerCustom.ts`.
 - **Trong nhà:** giường đơn có đầu giường gỗ, gối, chăn kẻ ô; chậu cây cảnh lá (2 loại: cây lá rộng chậu đất nung, cây lưỡi hổ
   chậu sứ); tủ sách, bàn học, tủ lạnh, tủ bếp dựng sát tường; TV, bàn, thảm xếp thẳng hàng; tranh, đồng hồ, lịch treo tường.
 - **Cây quả mọng** mọc trên luống đất cày (nâu sẫm, bo tròn, các cây cạnh nhau chung một luống); bụi cây có quả / hoa rõ màu.
 - **Thú cưỡi** (Arcanine trên cạn, Lapras dưới nước) dài khoảng 2 ô, đủ hướng xuống / lên / ngang với 2 nhịp bước;
-  người ngồi kẹp giữa thân và đầu / mông thú (`src/gfx/mounts.js`).
-- **Hiệu ứng chiêu** (`src/gfx/moveFx.js`): pixel art kiểu GBA, mỗi chiêu một kiểu: cào (Scratch, Slash), cắn (Bite, Crunch),
+  người ngồi kẹp giữa thân và đầu / mông thú (`src/gfx/mounts.ts`).
+- **Hiệu ứng chiêu** (`src/gfx/moveFx.ts`): pixel art kiểu GBA, mỗi chiêu một kiểu: cào (Scratch, Slash), cắn (Bite, Crunch),
   đấm / đá / tát (Mega Punch, Fire Punch, Mega Kick, Pound), roi mây (Vine Whip), lá dao, tia nước (Water Gun, Hydro Pump),
   bong bóng, lướt sóng, thác nước, lửa phun, Fire Blast hình sao, sét (Thunderbolt, Thunder từ trời), tia băng / tia siêu linh,
   sóng siêu linh, đá ném / đá lở / mũi đá, động đất, lốc xoáy, kim độc, khói độc, hút máu, tự nổ...
@@ -1012,7 +1041,7 @@ Phong cách pixel art kiểu Gen 5 (giống PRO), toàn bộ vẽ bằng code:
   chiêu chưa gán tự chọn kiểu theo hệ và loại chiêu.
 - **Chọn chiêu trong trận**: khung thông tin hiện hệ, loại chiêu (vật lý / đặc biệt / trạng thái), sức mạnh, độ chính xác,
   hiệu ứng phụ (vd "10% gây bỏng", "Luôn ra đòn trước"), thanh PP đổi màu khi sắp hết và gợi ý khắc chế đối thủ
-  (`src/battle/moveInfo.js`).
+  (`src/battle/moveInfo.ts`).
 
 ### Dùng sprite thật
 
@@ -1059,17 +1088,17 @@ src/
     ui/                Poké Ball
   game/                Pokémon (tạo, lên cấp, tiến hoá), trạng thái người chơi, lưu game, cài đặt, đồng hồ trong game,
                        dùng vật phẩm, đồ cầm, quả mọng, Repel, lịch đấu lại của nhà huấn luyện
-  battle/formulas.js   Công thức sát thương, bắt Pokémon, EXP, bỏ chạy
-  battle/status.js     Trạng thái (độc, bỏng...), hiệu ứng tạm thời trong trận
+  battle/formulas.ts   Công thức sát thương, bắt Pokémon, EXP, bỏ chạy
+  battle/status.ts     Trạng thái (độc, bỏng...), hiệu ứng tạm thời trong trận
   gfx/                 Pixel art bản đồ (đồ trang trí ngoài trời: decor.js), nhân vật, hiệu ứng
   ui/                  Hộp thoại, menu, thanh máu, Cài đặt (SettingsPanel.js, cả bảng phím), input.js (phím theo bảng phím)
-  story/chapter1.js    Cốt truyện chương 1
-  story/chapter2.js    Thủ lĩnh gym, mục tiêu hành trình, cổng huy hiệu
-  story/league.js      Tứ Thiên Vương, Nhà vô địch, Điện vinh danh
-  story/quests.js      Nhiệm vụ phụ (đồ cầm, xe đạp, thú cưỡi)
-  story/villages.js    Nhiệm vụ cốt truyện ở 8 làng
-  story/rival.js       Gary: đội hình 7 lần gặp, Gary đợi ở lối ra 3 thành phố
-  story/rocket.js      Team Rocket xuất hiện theo hành trình
+  story/chapter1.ts    Cốt truyện chương 1
+  story/chapter2.ts    Thủ lĩnh gym, mục tiêu hành trình, cổng huy hiệu
+  story/league.ts      Tứ Thiên Vương, Nhà vô địch, Điện vinh danh
+  story/quests.ts      Nhiệm vụ phụ (đồ cầm, xe đạp, thú cưỡi)
+  story/villages.ts    Nhiệm vụ cốt truyện ở 8 làng
+  story/rival.ts       Gary: đội hình 7 lần gặp, Gary đợi ở lối ra 3 thành phố
+  story/rocket.ts      Team Rocket xuất hiện theo hành trình
   scenes/              Các màn: Boot → màn hình chính → bản đồ ⇄ trận đấu / Pokédex / Poké Mart / thông tin Pokémon / bản đồ vùng
 tests/                 Test cho phần logic (npm test)
 scripts/               Script tải dữ liệu từ pokemondb.net: Pokédex (import-pokedex.mjs), chiêu học (import-learnsets.mjs)
@@ -1077,7 +1106,7 @@ scripts/               Script tải dữ liệu từ pokemondb.net: Pokédex (im
 
 ### Thêm Pokémon mới
 
-1. Thêm vào `PLAYABLE` trong `src/data/monsters.js` với id trùng tên trong Pokédex (vd: `caterpie`).
+1. Thêm vào `PLAYABLE` trong `src/data/monsters.ts` với id trùng tên trong Pokédex (vd: `caterpie`).
    Tên, hệ, chỉ số, tỉ lệ bắt được tự lấy từ Pokédex.
 2. Chiêu học được lấy tự động từ bộ chiêu gốc trong `src/data/learnsets.json` (đủ 151 loài, không khai báo tay).
    File này tạo bằng `node scripts/import-learnsets.mjs` từ trang pokemondb.net lưu ở `.cache/pokemondb/`
@@ -1089,13 +1118,13 @@ scripts/               Script tải dữ liệu từ pokemondb.net: Pokédex (im
      Chiêu cùng cấp xếp chiêu trạng thái trước; 4 chiêu đó toàn chiêu trạng thái thì thay chiêu cũ nhất bằng chiêu
      gây sát thương gần nhất (Oddish / Gloom cấp 18-23).
    - Tiến hoá (lên cấp hoặc đá): học chiêu tiến hoá của loài mới và chiêu loài mới học đúng ở cấp đó (như từ Gen 7).
-   - Chiêu chưa có trong `src/data/moves.js` (cơ chế game chưa có: Protect, Leech Seed, chiêu nạp lượt...)
+   - Chiêu chưa có trong `src/data/moves.ts` (cơ chế game chưa có: Protect, Leech Seed, chiêu nạp lượt...)
      được bỏ qua; thêm chiêu đó vào `moves.js` là các loài tự học được. Riêng Abra (gốc chỉ biết Teleport) tạm học
      Confusion, xem `EXTRA_LEARNSET` trong `monsters.js`.
-3. Nếu cần chiêu mới thì thêm vào `src/data/moves.js` với số liệu gốc (Gen 9; chiêu đã bị bỏ thì theo Gen 7),
+3. Nếu cần chiêu mới thì thêm vào `src/data/moves.ts` với số liệu gốc (Gen 9; chiêu đã bị bỏ thì theo Gen 7),
    chỉ khi các trường hiệu ứng có sẵn diễn tả đúng chiêu đó.
-4. Thêm vào bảng gặp Pokémon trong `src/data/encounters.js`.
+4. Thêm vào bảng gặp Pokémon trong `src/data/encounters.ts`.
 5. Thêm hình `src/assets/pokemon-svg/<id>.svg` hoặc `src/assets/pokemon/<id>.png`.
    Nếu chưa có hình, game vẽ tạm theo `color` và `features`.
-6. Thêm màu shiny vào `src/data/shiny.js` (test báo thiếu nếu quên): loài vẽ bằng code khai báo `color` / `belly`...,
+6. Thêm màu shiny vào `src/data/shiny.ts` (test báo thiếu nếu quên): loài vẽ bằng code khai báo `color` / `belly`...,
    loài có hình SVG / PNG khai báo `rules` (màu trong hình → màu shiny).

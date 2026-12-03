@@ -1,0 +1,1208 @@
+{
+ "compressionlevel": -1,
+ "height": 20,
+ "infinite": false,
+ "layers": [
+  {
+   "data": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    33,
+    33,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    33,
+    33,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    27,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    34,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    3,
+    2,
+    2,
+    2,
+    2,
+    31,
+    31,
+    26,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    8,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    28,
+    7,
+    28,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "height": 20,
+   "id": 1,
+   "name": "tiles",
+   "opacity": 1,
+   "type": "tilelayer",
+   "visible": true,
+   "width": 26,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 2,
+   "name": "houses",
+   "objects": [
+    {
+     "height": 16,
+     "id": 3,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 240,
+     "y": 32,
+     "properties": [
+      {
+       "name": "roof",
+       "type": "string",
+       "value": "houseGreen"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 4,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 288,
+     "y": 192,
+     "properties": [
+      {
+       "name": "roof",
+       "type": "string",
+       "value": "houseRed"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 3,
+   "name": "warps",
+   "objects": [
+    {
+     "height": 16,
+     "id": 5,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 160,
+     "properties": [
+      {
+       "name": "to",
+       "type": "string",
+       "value": "route3"
+      },
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 42
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 26
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "left"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 6,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 176,
+     "properties": [
+      {
+       "name": "to",
+       "type": "string",
+       "value": "route3"
+      },
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 42
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 27
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "left"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 7,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 0,
+     "properties": [
+      {
+       "name": "to",
+       "type": "string",
+       "value": "forest1"
+      },
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 16
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 30
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "up"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 8,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 144,
+     "y": 0,
+     "properties": [
+      {
+       "name": "to",
+       "type": "string",
+       "value": "forest1"
+      },
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 17
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 30
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "up"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 9,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 400,
+     "y": 160,
+     "properties": [
+      {
+       "name": "to",
+       "type": "string",
+       "value": "town2"
+      },
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 10
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "right"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 10,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 400,
+     "y": 176,
+     "properties": [
+      {
+       "name": "to",
+       "type": "string",
+       "value": "town2"
+      },
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 11
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "right"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 4,
+   "name": "gates",
+   "objects": [
+    {
+     "height": 32,
+     "id": 11,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 32,
+     "x": 384,
+     "y": 160,
+     "properties": [
+      {
+       "name": "village",
+       "type": "string",
+       "value": "v1"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 5,
+   "name": "signs",
+   "objects": [
+    {
+     "height": 16,
+     "id": 12,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 144,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "LÀNG CHÂN ĐỒI\nNghỉ chân trước khi lên dốc gió.\n→ Thành phố Đồi Gió   ↑ Rừng Thông sau làng"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 6,
+   "name": "objects",
+   "objects": [
+    {
+     "height": 16,
+     "id": 13,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 336,
+     "y": 112,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "v1-tree-21-7-oran"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "oranBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 14,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 352,
+     "y": 112,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "v1-tree-22-7-rawst"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "rawstBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 15,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 368,
+     "y": 112,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "berry"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "v1-tree-23-7-aspear"
+      },
+      {
+       "name": "berry",
+       "type": "string",
+       "value": "aspearBerry"
+      },
+      {
+       "name": "tier",
+       "type": "int",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 16,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "item"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "v1-potion"
+      },
+      {
+       "name": "item",
+       "type": "string",
+       "value": "superPotion"
+      },
+      {
+       "name": "qty",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 7,
+   "name": "buildings",
+   "objects": [
+    {
+     "height": 64,
+     "id": 17,
+     "name": "",
+     "rotation": 0,
+     "type": "center",
+     "visible": true,
+     "width": 80,
+     "x": 48,
+     "y": 192,
+     "properties": [
+      {
+       "name": "door.x",
+       "type": "int",
+       "value": 5
+      },
+      {
+       "name": "door.y",
+       "type": "int",
+       "value": 15
+      },
+      {
+       "name": "to",
+       "type": "string",
+       "value": "vcenter1"
+      }
+     ]
+    },
+    {
+     "height": 64,
+     "id": 18,
+     "name": "",
+     "rotation": 0,
+     "type": "mart",
+     "visible": true,
+     "width": 64,
+     "x": 192,
+     "y": 192,
+     "properties": [
+      {
+       "name": "door.x",
+       "type": "int",
+       "value": 13
+      },
+      {
+       "name": "door.y",
+       "type": "int",
+       "value": 15
+      },
+      {
+       "name": "to",
+       "type": "string",
+       "value": "vmart1"
+      }
+     ]
+    },
+    {
+     "height": 64,
+     "id": 19,
+     "name": "",
+     "rotation": 0,
+     "type": "house",
+     "visible": true,
+     "width": 64,
+     "x": 240,
+     "y": 32,
+     "properties": [
+      {
+       "name": "door.x",
+       "type": "int",
+       "value": 16
+      },
+      {
+       "name": "door.y",
+       "type": "int",
+       "value": 5
+      },
+      {
+       "name": "roof",
+       "type": "string",
+       "value": "houseGreen"
+      }
+     ]
+    },
+    {
+     "height": 64,
+     "id": 20,
+     "name": "",
+     "rotation": 0,
+     "type": "house",
+     "visible": true,
+     "width": 64,
+     "x": 288,
+     "y": 192,
+     "properties": [
+      {
+       "name": "door.x",
+       "type": "int",
+       "value": 19
+      },
+      {
+       "name": "door.y",
+       "type": "int",
+       "value": 15
+      },
+      {
+       "name": "roof",
+       "type": "string",
+       "value": "houseRed"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 8,
+   "name": "points",
+   "objects": [
+    {
+     "height": 16,
+     "id": 1,
+     "name": "center",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 192
+    },
+    {
+     "height": 16,
+     "id": 2,
+     "name": "mart",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 192
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "nextlayerid": 9,
+ "nextobjectid": 21,
+ "orientation": "orthogonal",
+ "properties": [
+  {
+   "name": "note",
+   "type": "string",
+   "value": "Làng Chân Đồi: dưới chân dốc gió. Lối mòn phía bắc làng dẫn vào Rừng Thông (bé Tí đi lạc trong đó).\nLàng / thị trấn / thành phố không có bụi cỏ có Pokémon hoang dã (trừ Pallet)"
+  },
+  {
+   "name": "order",
+   "type": "int",
+   "value": 460
+  },
+  {
+   "name": "place",
+   "type": "string",
+   "value": "village1"
+  },
+  {
+   "name": "fallback",
+   "type": "string",
+   "value": "T"
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "value": "Làng Chân Đồi"
+  },
+  {
+   "name": "martTier",
+   "type": "int",
+   "value": 1
+  }
+ ],
+ "renderorder": "right-down",
+ "tiledversion": "1.11.2",
+ "tileheight": 16,
+ "tilesets": [
+  {
+   "firstgid": 1,
+   "source": "../tilesets/outdoor.tsj"
+  }
+ ],
+ "tilewidth": 16,
+ "type": "map",
+ "version": "1.10",
+ "width": 26
+}

@@ -151,7 +151,7 @@ test.describe('phone-land: cỡ giao diện', () => {
     for (const scale of [1, 1.5]) {
       // Như chọn trong Cài đặt (chạy dev: Vite cho import thẳng module của game)
       await page.evaluate(async (v) => {
-        const { setSetting } = await import('/src/game/settings.js');
+        const { setSetting } = await import('/src/game/settings.ts');
         setSetting('uiScale', v);
         window.__game.scene.getScene('World').refreshHudScale();
       }, scale);
@@ -162,7 +162,7 @@ test.describe('phone-land: cỡ giao diện', () => {
         const s = w.hudScale;
         const c = w.partyPanel.center(4);
         const party = w.partyPanel.slotAt(c.x * s, c.y * s);
-        // Cụm góc trái dưới nhỏ hơn: hệ số giao diện x CORNER (ui/Hotbar.js)
+        // Cụm góc trái dưới nhỏ hơn: hệ số giao diện x CORNER (ui/Hotbar.ts)
         const k = s * 0.8;
         const top = (w.scale.height / k - 16 - 46) * k;
         const left = (16 + 46 + 8 + 118 + 8 + 2 * 52 + 23) * k;

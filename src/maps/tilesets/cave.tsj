@@ -1,0 +1,129 @@
+{
+ "columns": 8,
+ "image": "cave.png",
+ "imageheight": 16,
+ "imagewidth": 128,
+ "margin": 0,
+ "name": "cave",
+ "properties": [
+  {
+   "name": "set",
+   "type": "string",
+   "value": "cave"
+  }
+ ],
+ "spacing": 0,
+ "tilecount": 7,
+ "tiledversion": "1.11.2",
+ "tileheight": 16,
+ "tiles": [
+  {
+   "id": 0,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "#"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Vách hang"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "."
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Nền hang (gặp Pokémon)"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "o"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Tảng đá"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "C"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cửa hang"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "L"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Hố có thang xuống"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "U"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Thang lên"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "w"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Nước ngầm"
+    }
+   ]
+  }
+ ],
+ "tilewidth": 16,
+ "type": "tileset",
+ "version": "1.10"
+}

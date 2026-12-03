@@ -1,7 +1,7 @@
-import { test, beforeEach } from 'node:test';
+import { test, beforeEach } from 'vitest';
 import assert from 'node:assert/strict';
 
-// localStorage giả (Node không có): cài trước khi nạp game/settings.js
+// localStorage giả (Node không có): cài trước khi nạp game/settings.ts
 const store = new Map();
 globalThis.localStorage = {
   getItem: (k) => (store.has(k) ? store.get(k) : null),
@@ -12,9 +12,9 @@ globalThis.localStorage = {
 const {
   KEY_ACTIONS, actionsForCode, clearBinding, defaultBindings, getBindings, hotbarSlotOf, keyLabel, keyName, loadBindings,
   fillKeyNames, resetBindings, setBinding,
-} = await import('../src/game/keybinds.js');
-const { directionOf, isCancel, isConfirm } = await import('../src/ui/input.js');
-const { settings } = await import('../src/game/settings.js');
+} = await import('../src/game/keybinds.ts');
+const { directionOf, isCancel, isConfirm } = await import('../src/ui/input.ts');
+const { settings } = await import('../src/game/settings.ts');
 
 const key = (code, extra = {}) => ({ code, repeat: false, ...extra });
 const SETTINGS_KEY = 'pokemon-demo-settings-v1';

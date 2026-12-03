@@ -1,6 +1,6 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { TRACK_ALONE, batchSteps, crowdPace, planSteps, stepFacing, trimQueue } from '../src/game/movePath.js';
+import { TRACK_ALONE, batchSteps, crowdPace, planSteps, stepFacing, trimQueue } from '../src/game/movePath.ts';
 
 test('đi theo path từng ô, rẽ góc không đi chéo', () => {
   const steps = planSteps({ x: 0, y: 0 }, { x: 1, y: 1, path: [[1, 0]] });
@@ -48,7 +48,7 @@ test('đông người thì gửi thưa hơn, presence luôn cập nhật sau tin
   assert.equal(crowdPace(6).gap, 1000);
   assert.equal(crowdPace(30).gap, 1000);
   for (let n = 0; n <= 10; n++) assert.ok(crowdPace(n).track > crowdPace(n).gap);
-  // Gửi thưa nhất, đi nhanh nhất (thú cưỡi ~90ms/ô): một tin vẫn vừa MAX_TRAIL (24 ô) trong online/presence.js
+  // Gửi thưa nhất, đi nhanh nhất (thú cưỡi ~90ms/ô): một tin vẫn vừa MAX_TRAIL (24 ô) trong online/presence.ts
   assert.ok(batchSteps(crowdPace(99).gap, 90) <= 24);
 });
 

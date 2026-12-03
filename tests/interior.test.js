@@ -1,8 +1,8 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { MAPS, SPAWN } from '../src/data/map.js';
-import { NPCS, TRAINERS } from '../src/data/npcs.js';
-import { STORY_NPCS } from '../src/story/chapter1.js';
+import { MAPS, SPAWN } from '../src/data/map.ts';
+import { NPCS, TRAINERS } from '../src/data/npcs.ts';
+import { STORY_NPCS } from '../src/story/chapter1.ts';
 
 // Nội thất nhà ở (giường, cây cảnh, TV, thảm...): bố trí hợp lý, không chắn lối đi
 

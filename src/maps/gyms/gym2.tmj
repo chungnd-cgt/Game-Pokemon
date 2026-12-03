@@ -1,0 +1,765 @@
+{
+ "compressionlevel": -1,
+ "height": 19,
+ "infinite": false,
+ "layers": [
+  {
+   "data": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    16,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    16,
+    2,
+    2,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    2,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    2,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    16,
+    16,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    16,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    16,
+    16,
+    2,
+    2,
+    2,
+    16,
+    16,
+    2,
+    2,
+    16,
+    2,
+    2,
+    16,
+    16,
+    2,
+    2,
+    2,
+    16,
+    16,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    16,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    2,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    2,
+    16,
+    16,
+    16,
+    16,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    16,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    16,
+    2,
+    16,
+    16,
+    16,
+    16,
+    2,
+    2,
+    2,
+    16,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    16,
+    2,
+    2,
+    2,
+    2,
+    2,
+    16,
+    2,
+    2,
+    16,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    16,
+    16,
+    16,
+    16,
+    2,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    2,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    16,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    16,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    9,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "height": 19,
+   "id": 1,
+   "name": "tiles",
+   "opacity": 1,
+   "type": "tilelayer",
+   "visible": true,
+   "width": 17,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 2,
+   "name": "objects",
+   "objects": [
+    {
+     "height": 16,
+     "id": 2,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 64,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "barrier"
+      },
+      {
+       "name": "group",
+       "type": "string",
+       "value": "A"
+      },
+      {
+       "name": "flag",
+       "type": "string",
+       "value": "gym2:q"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym2-barrier1"
+      },
+      {
+       "name": "look",
+       "type": "string",
+       "value": "gate"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "grass"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 3,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 80,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "barrier"
+      },
+      {
+       "name": "group",
+       "type": "string",
+       "value": "B"
+      },
+      {
+       "name": "flag",
+       "type": "string",
+       "value": "gym2:p"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym2-barrier2"
+      },
+      {
+       "name": "look",
+       "type": "string",
+       "value": "gate"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "grass"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 4,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 160,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "barrier"
+      },
+      {
+       "name": "group",
+       "type": "string",
+       "value": "A"
+      },
+      {
+       "name": "flag",
+       "type": "string",
+       "value": "gym2:p"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym2-barrier3"
+      },
+      {
+       "name": "look",
+       "type": "string",
+       "value": "gate"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "grass"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 5,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 160,
+     "y": 224,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "barrier"
+      },
+      {
+       "name": "group",
+       "type": "string",
+       "value": "B"
+      },
+      {
+       "name": "flag",
+       "type": "string",
+       "value": "gym2:p"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym2-barrier4"
+      },
+      {
+       "name": "look",
+       "type": "string",
+       "value": "gate"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "grass"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 6,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 224,
+     "y": 192,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "toggle"
+      },
+      {
+       "name": "flag",
+       "type": "string",
+       "value": "gym2:p"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym2-toggle5"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "grass"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 7,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 112,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "toggle"
+      },
+      {
+       "name": "flag",
+       "type": "string",
+       "value": "gym2:q"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym2-toggle6"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "grass"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 8,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 224,
+     "y": 112,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "toggle"
+      },
+      {
+       "name": "flag",
+       "type": "string",
+       "value": "gym2:p"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym2-toggle7"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "grass"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 9,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 160,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "barrier"
+      },
+      {
+       "name": "group",
+       "type": "string",
+       "value": "A"
+      },
+      {
+       "name": "flag",
+       "type": "string",
+       "value": "gym2:q"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym2-barrier8"
+      },
+      {
+       "name": "look",
+       "type": "string",
+       "value": "gate"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "grass"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 3,
+   "name": "points",
+   "objects": [
+    {
+     "height": 16,
+     "id": 1,
+     "name": "entry",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 272
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "nextlayerid": 4,
+ "nextobjectid": 10,
+ "orientation": "orthogonal",
+ "properties": [
+  {
+   "name": "note",
+   "type": "string",
+   "value": "Gym Lúa Vàng: mê cung hàng rào tre 3 phòng. Cổng tre liên kết: mỗi công tắc mở một số cổng nhưng đóng cổng khác\n(cổng nhóm A / B theo cờ). Phải dẫm công tắc đúng thứ tự: phòng 1 -> phòng 2 bên phải -> phòng 2 bên trái."
+  },
+  {
+   "name": "order",
+   "type": "int",
+   "value": 630
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "value": "Gym Lúa Vàng"
+  },
+  {
+   "name": "indoor",
+   "type": "bool",
+   "value": true
+  },
+  {
+   "name": "theme",
+   "type": "string",
+   "value": "gymGrass"
+  },
+  {
+   "name": "fallback",
+   "type": "string",
+   "value": "#"
+  },
+  {
+   "name": "resetFlags[]",
+   "type": "string",
+   "value": "[\"gym2:p\",\"gym2:q\"]"
+  },
+  {
+   "name": "toggleLine",
+   "type": "string",
+   "value": "Cạch! Các cổng tre đóng mở đổi chỗ."
+  },
+  {
+   "name": "barrierLine",
+   "type": "string",
+   "value": "Cổng tre đóng chặt. Phải tìm công tắc."
+  },
+  {
+   "name": "badge",
+   "type": "string",
+   "value": "grass"
+  },
+  {
+   "name": "clearLine",
+   "type": "string",
+   "value": "Các cổng tre đều đã mở."
+  }
+ ],
+ "renderorder": "right-down",
+ "tiledversion": "1.11.2",
+ "tileheight": 16,
+ "tilesets": [
+  {
+   "firstgid": 1,
+   "source": "../tilesets/indoor.tsj"
+  }
+ ],
+ "tilewidth": 16,
+ "type": "map",
+ "version": "1.10",
+ "width": 17
+}

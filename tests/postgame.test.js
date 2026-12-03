@@ -1,18 +1,18 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { catchChance, rollCatch } from '../src/battle/formulas.js';
-import { ITEMS, MART_TIERS, STORE_STOCK, pocketOf } from '../src/data/items.js';
-import { MAPS } from '../src/data/map.js';
-import { SPECIES } from '../src/data/monsters.js';
-import { DEX_BY_SLUG } from '../src/data/pokedex.js';
-import { createMonster } from '../src/game/monster.js';
-import { addItem, hasFlag, itemCount, resetState, setFlag, state } from '../src/game/state.js';
-import { weatherOf } from '../src/game/weather.js';
-import { F, STORY_NPCS, objectVisible, objective, useObject } from '../src/story/chapter1.js';
-import { F_CHAMPION, F_STARTER_GIFT } from '../src/story/league.js';
-import { LEGENDS, PG, POSTGAME_NPCS, legendAvailable, postgameStep } from '../src/story/postgame.js';
+import { catchChance, rollCatch } from '../src/battle/formulas.ts';
+import { ITEMS, MART_TIERS, STORE_STOCK, pocketOf } from '../src/data/items.ts';
+import { MAPS } from '../src/data/map.ts';
+import { SPECIES } from '../src/data/monsters.ts';
+import { DEX_BY_SLUG } from '../src/data/pokedex.ts';
+import { createMonster } from '../src/game/monster.ts';
+import { addItem, hasFlag, itemCount, resetState, setFlag, state } from '../src/game/state.ts';
+import { weatherOf } from '../src/game/weather.ts';
+import { F, STORY_NPCS, objectVisible, objective, useObject } from '../src/story/chapter1.ts';
+import { F_CHAMPION, F_STARTER_GIFT } from '../src/story/league.ts';
+import { LEGENDS, PG, POSTGAME_NPCS, legendAvailable, postgameStep } from '../src/story/postgame.ts';
 
-// Hậu truyện (story/postgame.js): mẹ → Giáo sư Oak xem Pokédex, tặng Master Ball → 5 Pokémon huyền thoại; hồi sinh hoá thạch
+// Hậu truyện (story/postgame.ts): mẹ → Giáo sư Oak xem Pokédex, tặng Master Ball → 5 Pokémon huyền thoại; hồi sinh hoá thạch
 
 const npc = (id) => STORY_NPCS.find((n) => n.id === id);
 const legendNpc = (id) => npc(`legend-${id}`);

@@ -1,0 +1,624 @@
+{
+ "columns": 8,
+ "image": "indoor.png",
+ "imageheight": 80,
+ "imagewidth": 128,
+ "margin": 0,
+ "name": "indoor",
+ "properties": [
+  {
+   "name": "set",
+   "type": "string",
+   "value": "indoor"
+  }
+ ],
+ "spacing": 0,
+ "tilecount": 40,
+ "tiledversion": "1.11.2",
+ "tileheight": 16,
+ "tiles": [
+  {
+   "id": 0,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "#"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Tường"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "."
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Sàn"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Quầy"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "m"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Máy hồi phục"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "p"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Chậu cây"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "P"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Máy tính"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "b"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Ghế"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "k"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Kệ"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "E"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Thảm cửa ra"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "B"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Giường"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "V"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "TV"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "t"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Bàn"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "d"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Bàn thí nghiệm"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "M"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Máy thí nghiệm"
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "o"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cột đá"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "H"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Hàng rào tre"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "Z"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Tường điện"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "v"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Ô đẩy xuống"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "^"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Ô đẩy lên"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "<"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Ô đẩy sang trái"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": ">"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Ô đẩy sang phải"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "x"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Than hồng / xoáy nước"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "~"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Nước sâu"
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "O"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Hố (lấp bằng tảng đá)"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "X"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Miệng phun lửa nhóm 0"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "Y"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Miệng phun lửa nhóm 1"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "Q"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Ô dịch chuyển"
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "i"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Sàn băng (trượt)"
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "K"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Lò gốm"
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "D"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cửa lớn (Liên minh)"
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "S"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cầu thang lên"
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "s"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cầu thang xuống"
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "["
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Ghế sofa (lưng bên trái)"
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "]"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Ghế sofa (lưng bên phải)"
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "F"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Tủ lạnh"
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "w"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Bàn học"
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "g"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Chân đồ đạc lớn (vẽ theo props)"
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "j"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Bục đặt Poké Ball"
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "n"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Bàn gỗ mặt vàng"
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "q"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Ghế đẩu"
+    }
+   ]
+  }
+ ],
+ "tilewidth": 16,
+ "type": "tileset",
+ "version": "1.10"
+}

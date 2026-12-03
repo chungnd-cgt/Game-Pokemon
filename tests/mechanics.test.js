@@ -1,29 +1,29 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import {
   abilityOf, calcDamage, catchChance, effectiveSpeed, escapeChance, moveEffect, moveHits,
-} from '../src/battle/formulas.js';
+} from '../src/battle/formulas.ts';
 import {
   changeStage, checkCanMove, inflictStatus, stageMessage, stageMultiplier, statusBlocked, statusDamage,
-} from '../src/battle/status.js';
-import { speciesAbilities } from '../src/data/abilities.js';
-import { BERRY_IDS, ITEMS } from '../src/data/items.js';
-import { MAPS } from '../src/data/map.js';
-import { MOVES } from '../src/data/moves.js';
-import { SPECIES } from '../src/data/monsters.js';
-import { NATURES, NATURE_IDS } from '../src/data/natures.js';
-import { NPCS, TRAINERS } from '../src/data/npcs.js';
-import { EV_MAX_STAT, EV_MAX_TOTAL, IV_MAX, IV_MIN, STAT_KEYS, parseEvYield, parseFemaleRatio } from '../src/data/stats.js';
-import { REGROW_MAX_MS, REGROW_MIN_MS, isRipe, pickBerries } from '../src/game/berries.js';
-import { applyItem, itemProblem } from '../src/game/itemUse.js';
+} from '../src/battle/status.ts';
+import { speciesAbilities } from '../src/data/abilities.ts';
+import { BERRY_IDS, ITEMS } from '../src/data/items.ts';
+import { MAPS } from '../src/data/map.ts';
+import { MOVES } from '../src/data/moves.ts';
+import { SPECIES } from '../src/data/monsters.ts';
+import { NATURES, NATURE_IDS } from '../src/data/natures.ts';
+import { NPCS, TRAINERS } from '../src/data/npcs.ts';
+import { EV_MAX_STAT, EV_MAX_TOTAL, IV_MAX, IV_MIN, STAT_KEYS, parseEvYield, parseFemaleRatio } from '../src/data/stats.ts';
+import { REGROW_MAX_MS, REGROW_MIN_MS, isRipe, pickBerries } from '../src/game/berries.ts';
+import { applyItem, itemProblem } from '../src/game/itemUse.ts';
 import {
   SHINY_ODDS, calcStats, createMonster, evTotal, gainEvs, healMonster, upgradeMonster,
-} from '../src/game/monster.js';
-import { loadGame, saveGame } from '../src/game/save.js';
-import { assignHotbar, setHotbarSlot, swapHotbarSlots } from '../src/game/hotbar.js';
-import { BOX_SLOTS, boxCount, moveMon, releaseMon, releaseProblem } from '../src/game/storage.js';
-import { ITEM_MAX, addCaught, addItem, itemCount, resetState, setFlag, state } from '../src/game/state.js';
-import { STORY_NPCS } from '../src/story/chapter1.js';
+} from '../src/game/monster.ts';
+import { loadGame, saveGame } from '../src/game/save.ts';
+import { assignHotbar, setHotbarSlot, swapHotbarSlots } from '../src/game/hotbar.ts';
+import { BOX_SLOTS, boxCount, moveMon, releaseMon, releaseProblem } from '../src/game/storage.ts';
+import { ITEM_MAX, addCaught, addItem, itemCount, resetState, setFlag, state } from '../src/game/state.ts';
+import { STORY_NPCS } from '../src/story/chapter1.ts';
 
 const fixed = (v) => () => v;
 // Pokémon cố định để tính toán: IV 31, không EV, tính cách trung tính
@@ -397,7 +397,7 @@ test('thời tiết trận đấu: nắng / mưa đổi sức mạnh chiêu, Chl
 // ---------- Tiến hoá, đồ cầm ----------
 
 test('tiến hoá theo cấp và bằng đá; Everstone chặn tiến hoá theo cấp', async () => {
-  const { evolutionTarget, evolve } = await import('../src/game/evolution.js');
+  const { evolutionTarget, evolve } = await import('../src/game/evolution.ts');
   resetState();
   const c = mon('charmander', 15, { ability: 'blaze' });
   assert.equal(evolutionTarget(c), null);
@@ -437,7 +437,7 @@ test('tiến hoá theo cấp và bằng đá; Everstone chặn tiến hoá theo 
 });
 
 test('cầm vật phẩm: lấy từ túi, đổi món, cất lại; đồ tăng sức mạnh theo hệ', async () => {
-  const { giveHeldItem, takeHeldItem, heldBerryTrigger } = await import('../src/game/heldItems.js');
+  const { giveHeldItem, takeHeldItem, heldBerryTrigger } = await import('../src/game/heldItems.ts');
   resetState();
   state.bag = { charcoal: 1, oranBerry: 2, bicycle: 1 };
   const c = mon('charmander', 20);
@@ -472,7 +472,7 @@ test('cầm vật phẩm: lấy từ túi, đổi món, cất lại; đồ tăng
 });
 
 test('đặc tính ra sân theo tốc độ: Drought vs Drizzle thì con chậm hơn quyết định thời tiết', async () => {
-  const { entryOrder } = await import('../src/battle/formulas.js');
+  const { entryOrder } = await import('../src/battle/formulas.ts');
   const fast = mon('pikachu', 30);
   const slow = mon('koffing', 30);
   assert.deepEqual(entryOrder(slow, fast).map((m) => m.speciesId), ['pikachu', 'koffing']);
@@ -481,7 +481,7 @@ test('đặc tính ra sân theo tốc độ: Drought vs Drizzle thì con chậm 
 // ---------- Khu vực, cần câu, Repel, tiền, cửa hàng theo tiến độ ----------
 
 test('khu bụi cỏ: mỗi khu có bảng riêng, cấp tăng dần, dạng tiến hoá chỉ ở khu sau', async () => {
-  const { ENCOUNTERS } = await import('../src/data/encounters.js');
+  const { ENCOUNTERS } = await import('../src/data/encounters.ts');
   const route = MAPS.route1;
   let lastMax = 0;
   route.areas.forEach((a) => {
@@ -506,9 +506,9 @@ test('khu bụi cỏ: mỗi khu có bảng riêng, cấp tăng dần, dạng ti�
 });
 
 test('cửa hàng và cây quả tốt mở dần theo tiến độ', async () => {
-  const { progressTier } = await import('../src/story/chapter1.js');
-  const { objectVisible, F } = await import('../src/story/chapter1.js');
-  const { setFlag } = await import('../src/game/state.js');
+  const { progressTier } = await import('../src/story/chapter1.ts');
+  const { objectVisible, F } = await import('../src/story/chapter1.ts');
+  const { setFlag } = await import('../src/game/state.ts');
   resetState();
   assert.equal(progressTier(), 0);
   const trees = Object.values(MAPS).flatMap((m) => m.objects.filter((o) => o.kind === 'berry'));
@@ -527,7 +527,7 @@ test('cửa hàng và cây quả tốt mở dần theo tiến độ', async () =
 });
 
 test('Repel: chặn Pokémon yếu hơn Pokémon đầu đội, hết sau số bước, không dùng chồng', async () => {
-  const { repelBlocks, startRepel, stepRepel } = await import('../src/game/repel.js');
+  const { repelBlocks, startRepel, stepRepel } = await import('../src/game/repel.ts');
   resetState();
   const fainted = mon('rattata', 30);
   fainted.hp = 0;
@@ -545,7 +545,7 @@ test('Repel: chặn Pokémon yếu hơn Pokémon đầu đội, hết sau số b
 });
 
 test('tiền: bắt đầu 10.000, thua mất 5% (tối đa 25.000)', async () => {
-  const { blackoutLoss, START_MONEY } = await import('../src/game/state.js');
+  const { blackoutLoss, START_MONEY } = await import('../src/game/state.ts');
   resetState();
   assert.equal(START_MONEY, 10000);
   assert.equal(state.money, 10000);
@@ -565,7 +565,7 @@ test('đặc tính dưới nước: Water Veil không bị bỏng, Cloud Nine t�
 });
 
 test('cây quả mọng sau khi hái: lá non -> ra hoa -> quả xanh -> chín', async () => {
-  const { berryStage } = await import('../src/game/berries.js');
+  const { berryStage } = await import('../src/game/berries.ts');
   resetState();
   const day = 24 * 60 * 60 * 1000;
   const now = 5_000_000;
@@ -654,7 +654,7 @@ test('No Guard luôn trúng, Iron Fist / Multiscale / Marvel Scale đổi sát t
 });
 
 test('Cursed Body: chiêu bị phong ấn không dùng được', async () => {
-  const { canUseMove } = await import('../src/battle/status.js');
+  const { canUseMove } = await import('../src/battle/status.ts');
   const m = mon('machamp', 50);
   const [first] = m.moves;
   assert.equal(canUseMove(m, first), true);
@@ -664,7 +664,7 @@ test('Cursed Body: chiêu bị phong ấn không dùng được', async () => {
 });
 
 test('Revive hồi một nửa, Max Revive hồi đầy; Max Revive chỉ bán ở Poké Mart bậc cuối', async () => {
-  const { MART_TIERS, martStock, STORE_STOCK } = await import('../src/data/items.js');
+  const { MART_TIERS, martStock, STORE_STOCK } = await import('../src/data/items.ts');
   const a = mon('pidgey', 30);
   a.hp = 0;
   applyItem('revive', a);
@@ -685,7 +685,7 @@ test('Revive hồi một nửa, Max Revive hồi đầy; Max Revive chỉ bán �
 });
 
 test('Đá tiến hoá: Eevee 3 dạng, Weepinbell thành Victreebel; không loài nào tự chở người chơi', async () => {
-  const { evolutionTarget } = await import('../src/game/evolution.js');
+  const { evolutionTarget } = await import('../src/game/evolution.ts');
   const eevee = mon('eevee', 20);
   assert.equal(evolutionTarget(eevee, 'waterStone'), 'vaporeon');
   assert.equal(evolutionTarget(eevee, 'thunderStone'), 'jolteon');
@@ -699,8 +699,8 @@ test('Đá tiến hoá: Eevee 3 dạng, Weepinbell thành Victreebel; không lo�
 });
 
 test('nhiệm vụ phụ: điều kiện, vật phẩm nhiệm vụ chỉ hiện khi đã nhận, phần thưởng hợp lý', async () => {
-  const { QUEST_NPCS, questMissing } = await import('../src/story/quests.js');
-  const { objectVisible } = await import('../src/story/chapter1.js');
+  const { QUEST_NPCS, questMissing } = await import('../src/story/quests.ts');
+  const { objectVisible } = await import('../src/story/chapter1.ts');
   resetState();
   state.party = [mon('pidgey', 25)];
   assert.equal(questMissing({ show: { type: 'normal', level: 20 } }).length, 0);
@@ -763,8 +763,8 @@ test('review: gym điện về trạng thái ban đầu khi vào lại; mỗi lo
 // ---------- Rối loạn, thời tiết cát / mưa đá, chiêu nhiều đòn, lớp chắn, Attract / Taunt, lấy đồ ----------
 
 test('rối loạn: 1-4 lượt, 1/3 tự đánh mình, Own Tempo miễn nhiễm; Tangled Feet né gấp đôi khi rối loạn', async () => {
-  const { checkConfusion, confuseBlocked, inflictConfusion } = await import('../src/battle/status.js');
-  const { confusionDamage } = await import('../src/battle/formulas.js');
+  const { checkConfusion, confuseBlocked, inflictConfusion } = await import('../src/battle/status.ts');
+  const { confusionDamage } = await import('../src/battle/formulas.ts');
   const p = mon('pidgey', 20, { ability: 'tangledFeet' });
   for (const [r, turns] of [[0, 1], [0.99, 4]]) {
     inflictConfusion(p, fixed(r));
@@ -791,7 +791,7 @@ test('rối loạn: 1-4 lượt, 1/3 tự đánh mình, Own Tempo miễn nhiễm
 });
 
 test('bão cát / mưa đá: mất 1/16 HP trừ hệ miễn nhiễm, Sand Veil né tốt hơn, Ice Body hồi máu, đá tăng Phòng thủ ĐB', async () => {
-  const { weatherHpChange } = await import('../src/battle/formulas.js');
+  const { weatherHpChange } = await import('../src/battle/formulas.ts');
   const sand = { weather: 'sand' };
   const hail = { weather: 'hail' };
   const pidgey = mon('pidgey', 30);
@@ -825,7 +825,7 @@ test('bão cát / mưa đá: mất 1/16 HP trừ hệ miễn nhiễm, Sand Veil 
 });
 
 test('chiêu đánh nhiều lần 2-5 lần (35/35/15/15%), Skill Link luôn 5 lần; Technician', async () => {
-  const { hitCount } = await import('../src/battle/formulas.js');
+  const { hitCount } = await import('../src/battle/formulas.ts');
   const counts = [0.1, 0.4, 0.8, 0.9].map((r) => hitCount(MOVES.furySwipes, null, fixed(r)));
   assert.deepEqual(counts, [2, 3, 4, 5]);
   assert.equal(hitCount(MOVES.icicleSpear, 'skillLink', fixed(0)), 5);
@@ -860,7 +860,7 @@ test('Reflect / Light Screen giảm nửa sát thương, chí mạng và Infiltr
 });
 
 test('Attract chỉ với khác giới, Oblivious miễn nhiễm Attract và Taunt; bị khiêu khích thì không dùng được chiêu trạng thái', async () => {
-  const { attractBlocked, canUseMove, tauntBlocked } = await import('../src/battle/status.js');
+  const { attractBlocked, canUseMove, tauntBlocked } = await import('../src/battle/status.ts');
   const male = mon('meowth', 30, { gender: 'male' });
   const female = mon('pidgey', 30, { gender: 'female' });
   assert.equal(attractBlocked(female, male), null);
@@ -879,8 +879,8 @@ test('Attract chỉ với khác giới, Oblivious miễn nhiễm Attract và Tau
 });
 
 test('Self-Destruct / Explosion, Thief / Knock Off, Sticky Hold; hết trận trả lại đồ bị lấy', async () => {
-  const { canLoseItem } = await import('../src/battle/formulas.js');
-  const { clearBattleState } = await import('../src/battle/status.js');
+  const { canLoseItem } = await import('../src/battle/formulas.ts');
+  const { clearBattleState } = await import('../src/battle/status.ts');
   assert.ok(MOVES.explosion.explode && MOVES.selfDestruct.explode);
   assert.ok(MOVES.thief.steal && MOVES.covet.steal && MOVES.knockOff.knockOff);
   // Knock Off mạnh hơn 50% khi đối thủ đang cầm đồ
@@ -903,8 +903,8 @@ test('Self-Destruct / Explosion, Thief / Knock Off, Sticky Hold; hết trận tr
 });
 
 test('Magnet Pull: Pokémon hệ Thép không chạy được; đứng đầu đội thì 50% gặp Pokémon hệ Thép', async () => {
-  const { trappedBy } = await import('../src/battle/formulas.js');
-  const { ENCOUNTERS, rollEncounter } = await import('../src/data/encounters.js');
+  const { trappedBy } = await import('../src/battle/formulas.ts');
+  const { ENCOUNTERS, rollEncounter } = await import('../src/data/encounters.ts');
   const puller = mon('magnemite', 22, { ability: 'magnetPull' });
   assert.equal(trappedBy(mon('magneton', 30), puller), 'magnetPull');
   assert.equal(trappedBy(mon('pikachu', 30), puller), null, 'không phải hệ Thép');
@@ -920,7 +920,7 @@ test('Magnet Pull: Pokémon hệ Thép không chạy được; đứng đầu đ
 });
 
 test('Gluttony ăn quả lúc nguy khi còn một nửa HP thay vì 1/4', async () => {
-  const { berryHpLimit, heldBerryTrigger } = await import('../src/game/heldItems.js');
+  const { berryHpLimit, heldBerryTrigger } = await import('../src/game/heldItems.ts');
   assert.equal(berryHpLimit(ITEMS.sitrusBerry), 1 / 2);
   assert.equal(berryHpLimit(ITEMS.sitrusBerry, 'gluttony'), 1 / 2);
   // Quả lúc nguy (pinch) dựng tạm cho kiểm thử
@@ -940,8 +940,8 @@ test('Gluttony ăn quả lúc nguy khi còn một nửa HP thay vì 1/4', async 
 });
 
 test('11 đặc tính trước đây chưa có tác dụng đã có cơ chế, chiêu liên quan đều học được; Meowth / Persian bắt được', async () => {
-  const { ABILITIES } = await import('../src/data/abilities.js');
-  const { ENCOUNTERS } = await import('../src/data/encounters.js');
+  const { ABILITIES } = await import('../src/data/abilities.ts');
+  const { ENCOUNTERS } = await import('../src/data/encounters.ts');
   for (const [id, a] of Object.entries(ABILITIES)) assert.ok(!a.desc.includes('chưa có'), `${id}: còn ghi chưa có tác dụng`);
   const learnable = new Set(Object.values(SPECIES).flatMap((s) => [...s.learnset.map(([, m]) => m), ...s.evolutionMoves]));
   // Chiêu kích hoạt từng đặc tính: mỗi đặc tính phải có ít nhất một chiêu học được theo bộ chiêu gốc.
@@ -973,7 +973,7 @@ test('11 đặc tính trước đây chưa có tác dụng đã có cơ chế, c
 // ---------- Chiêu có hiệu ứng riêng, học chiêu khi đã đủ 4 chiêu, chia EXP ----------
 
 test('replaceMove: quên chiêu cũ, chiêu mới vào đúng ô với đầy PP', async () => {
-  const { replaceMove } = await import('../src/game/monster.js');
+  const { replaceMove } = await import('../src/game/monster.ts');
   const m = mon('charmeleon', 30);
   m.moves = ['scratch', 'growl', 'ember', 'metalClaw'];
   m.pp = { scratch: 3, growl: 40, ember: 1, metalClaw: 35 };
@@ -987,7 +987,7 @@ test('replaceMove: quên chiêu cũ, chiêu mới vào đúng ô với đầy PP
 });
 
 test('lên nhiều cấp một lúc: mỗi lần lên cấp kèm cấp / HP tối đa / HP lúc đó; Rare Candy báo chiêu không học được', async () => {
-  const { expToReach, gainExp } = await import('../src/game/monster.js');
+  const { expToReach, gainExp } = await import('../src/game/monster.ts');
   const m = mon('charmander', 5);
   const ups = gainExp(m, expToReach(m, 9) - m.exp).filter((e) => e.type === 'levelUp');
   assert.deepEqual(ups.map((e) => e.level), [6, 7, 8, 9]);
@@ -1006,7 +1006,7 @@ test('lên nhiều cấp một lúc: mỗi lần lên cấp kèm cấp / HP tố
 });
 
 test('Low Kick: sức mạnh theo cân nặng (bảng từ Gen 3); Leech Life 80 / 100% / 10 PP; dữ liệu chiêu đặc biệt', async () => {
-  const { lowKickPower, weightOf } = await import('../src/battle/formulas.js');
+  const { lowKickPower, weightOf } = await import('../src/battle/formulas.ts');
   assert.deepEqual([0.1, 9.9, 10, 24.9, 25, 49.9, 50, 99.9, 100, 199.9, 200, 460].map(lowKickPower),
     [20, 20, 40, 40, 60, 60, 80, 80, 100, 100, 120, 120]);
   assert.equal(weightOf(mon('pikachu', 5)), 6);
@@ -1028,8 +1028,8 @@ test('Low Kick: sức mạnh theo cân nặng (bảng từ Gen 3); Leech Life 80
 });
 
 test('Wrap: trói 4-5 lượt, mất 1/8 HP, không chạy / rút được trừ hệ Ma; đổi Pokémon thì hết', async () => {
-  const { trappedBy } = await import('../src/battle/formulas.js');
-  const { bindDamage, clearVolatile, startBind } = await import('../src/battle/status.js');
+  const { trappedBy } = await import('../src/battle/formulas.ts');
+  const { bindDamage, clearVolatile, startBind } = await import('../src/battle/status.ts');
   const ekans = mon('ekans', 20);
   const pidgey = mon('pidgey', 20);
   assert.equal(startBind(pidgey, ekans, 'wrap', fixed(0.1)), true);
@@ -1049,7 +1049,7 @@ test('Wrap: trói 4-5 lượt, mất 1/8 HP, không chạy / rút được trừ
 });
 
 test('chiêu đổi chỉ số vô ích khi đã chạm giới hạn hoặc bị đặc tính chặn', async () => {
-  const { stageGuarded, stageMoveUseless } = await import('../src/battle/status.js');
+  const { stageGuarded, stageMoveUseless } = await import('../src/battle/status.ts');
   const m = mon('charmeleon', 30);
   assert.equal(stageMoveUseless(MOVES.dragonDance, m), false);
   changeStage(m, 'atk', 6);
@@ -1071,7 +1071,7 @@ test('chiêu đổi chỉ số vô ích khi đã chạm giới hạn hoặc bị
 });
 
 test('EXP theo công thức Gen 5: chênh lệch cấp, chia cho các Pokémon đã ra sân, nhà huấn luyện x1.5, Lucky Egg x1.5', async () => {
-  const { expGain, expRate, expShares } = await import('../src/battle/formulas.js');
+  const { expGain, expRate, expShares } = await import('../src/battle/formulas.ts');
   // Pidgey (EXP gốc 50) cấp 8 bị Pokémon cấp 10 hạ: 50*8/5 * (26/28)^2.5 + 1 = 67
   const pidgey = mon('pidgey', 8);
   assert.equal(expGain(pidgey, 10), 67);
@@ -1097,7 +1097,7 @@ test('EXP theo công thức Gen 5: chênh lệch cấp, chia cho các Pokémon �
 });
 
 test('EXP: cả game nhận ít hơn công thức gốc; Pokémon đã tiến hoá nhận ít hơn chưa tiến hoá', async () => {
-  const { EXP_RATE, evolutionStage, expRate } = await import('../src/battle/formulas.js');
+  const { EXP_RATE, evolutionStage, expRate } = await import('../src/battle/formulas.ts');
   assert.deepEqual(['charmander', 'charmeleon', 'charizard', 'vaporeon'].map(evolutionStage), [0, 1, 2, 1]);
   assert.equal(expRate(mon('charmander', 10)), EXP_RATE);
   assert.ok(EXP_RATE < 1);
@@ -1106,8 +1106,8 @@ test('EXP: cả game nhận ít hơn công thức gốc; Pokémon đã tiến ho
 });
 
 test('tiến hoá giữ nguyên đặc tính nếu loài mới cũng có (Meowth Technician -> Persian Technician)', async () => {
-  const { evolve } = await import('../src/game/evolution.js');
-  const { createMonster } = await import('../src/game/monster.js');
+  const { evolve } = await import('../src/game/evolution.ts');
+  const { createMonster } = await import('../src/game/monster.ts');
   const meowth = createMonster('meowth', 28);
   meowth.hiddenAbility = false;
   meowth.ability = 'technician';
@@ -1117,8 +1117,8 @@ test('tiến hoá giữ nguyên đặc tính nếu loài mới cũng có (Meowth
 });
 
 test('Pokémon gục mất trạng thái: Revive hồi sinh không còn bị độc / ngủ', async () => {
-  const { applyItem } = await import('../src/game/itemUse.js');
-  const { createMonster } = await import('../src/game/monster.js');
+  const { applyItem } = await import('../src/game/itemUse.ts');
+  const { createMonster } = await import('../src/game/monster.ts');
   const mon = createMonster('pidgey', 10);
   mon.hp = 0;
   mon.status = 'slp';
@@ -1132,9 +1132,9 @@ test('Pokémon gục mất trạng thái: Revive hồi sinh không còn bị đ�
 test('bản lưu rất cũ (chưa có IV) mà có chiêu đã bỏ khỏi game: vẫn tải được, chiêu lạ bị bỏ', async () => {
   const store = new Map();
   globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
-  const { saveGame, loadGame } = await import('../src/game/save.js');
-  const { resetState, state } = await import('../src/game/state.js');
-  const { createMonster } = await import('../src/game/monster.js');
+  const { saveGame, loadGame } = await import('../src/game/save.ts');
+  const { resetState, state } = await import('../src/game/state.ts');
+  const { createMonster } = await import('../src/game/monster.ts');
   resetState();
   state.party = [createMonster('pidgey', 8)];
   saveGame({ map: 'route1', x: 5, y: 10, facing: 'down' });
@@ -1152,7 +1152,7 @@ test('bản lưu rất cũ (chưa có IV) mà có chiêu đã bỏ khỏi game: 
 });
 
 test('thông tin chiêu: mô tả hiệu ứng phụ và gợi ý khắc chế theo hệ', async () => {
-  const { moveNotes, effectivenessHint } = await import('../src/battle/moveInfo.js');
+  const { moveNotes, effectivenessHint } = await import('../src/battle/moveInfo.ts');
   assert.deepEqual(moveNotes(MOVES.ember), ['10% gây bỏng']);
   assert.ok(moveNotes(MOVES.quickAttack).includes('Luôn ra đòn trước'));
   assert.ok(moveNotes(MOVES.ancientPower).some((n) => n.includes('mọi chỉ số') && n.includes('bản thân')));
@@ -1166,9 +1166,9 @@ test('thông tin chiêu: mô tả hiệu ứng phụ và gợi ý khắc chế t
 });
 
 test('hiệu ứng chiêu: mọi chiêu gây sát thương đều có hiệu ứng, bảng gán chỉ trỏ tới chiêu và kiểu có thật', async () => {
-  // moveFx.js dùng Phaser (cần trình duyệt): kiểm tra bảng bằng cách đọc mã nguồn
+  // moveFx.ts dùng Phaser (cần trình duyệt): kiểm tra bảng bằng cách đọc mã nguồn
   const fs = await import('node:fs');
-  const src = fs.readFileSync(new URL('../src/gfx/moveFx.js', import.meta.url), 'utf8');
+  const src = fs.readFileSync(new URL('../src/gfx/moveFx.ts', import.meta.url), 'utf8');
   const table = src.slice(src.indexOf('const MOVE_FX = {'), src.indexOf('// Kiểu mặc định theo hệ'));
   const kinds = new Set([...src.slice(src.indexOf('const KINDS = {')).matchAll(/^ {2}async (\w+)\(/gm)].map((m) => m[1]));
   for (const [, id, kind] of table.matchAll(/(\w+): \['(\w+)'/g)) {
@@ -1178,7 +1178,7 @@ test('hiệu ứng chiêu: mọi chiêu gây sát thương đều có hiệu ứ
 });
 
 test('chiêu Rest: hệ Siêu linh, 5 PP, tự dùng, có mô tả; Snorlax / Seel / Dewgong học được khi lên cấp', async () => {
-  const { moveNotes } = await import('../src/battle/moveInfo.js');
+  const { moveNotes } = await import('../src/battle/moveInfo.ts');
   assert.equal(MOVES.rest.type, 'psychic');
   assert.equal(MOVES.rest.pp, 5);
   assert.ok(MOVES.rest.self && MOVES.rest.rest);
@@ -1187,7 +1187,7 @@ test('chiêu Rest: hệ Siêu linh, 5 PP, tự dùng, có mô tả; Snorlax / Se
 });
 
 test('bắt Pokémon: đội chưa đủ 6 thì vào đội, đủ 6 thì tự gửi vào hộp PC; lưu / tải giữ nguyên hộp', async () => {
-  const { addCaught } = await import('../src/game/state.js');
+  const { addCaught } = await import('../src/game/state.ts');
   resetState();
   state.party = [];
   for (let i = 0; i < 6; i++) assert.equal(addCaught(mon('rattata', 5)), 'party');
@@ -1206,7 +1206,7 @@ test('bắt Pokémon: đội chưa đủ 6 thì vào đội, đủ 6 thì tự g
 });
 
 test('đổi chỗ Pokémon trong đội: con mới lên đầu đi theo và ra trận trước; lưu / tải giữ thứ tự', async () => {
-  const { swapParty } = await import('../src/game/state.js');
+  const { swapParty } = await import('../src/game/state.ts');
   resetState();
   const [a, b, c] = [mon('charmander', 5), mon('pidgey', 4), mon('rattata', 3)];
   state.party = [a, b, c];
@@ -1309,8 +1309,8 @@ test('PC: kéo thả giữa hộp và đội hình (đổi chỗ / gửi / rút)
 });
 
 test('cần câu tặng dọc đường: cũ ở bến câu Hồ Gương, tốt ở bờ suối Tuyến 9, siêu là quà của Lão Ngư Hồ Lạnh sau trận Gyarados chúa', async () => {
-  const { MAPS } = await import('../src/data/map.js');
-  const { ENCOUNTERS } = await import('../src/data/encounters.js');
+  const { MAPS } = await import('../src/data/map.ts');
+  const { ENCOUNTERS } = await import('../src/data/encounters.ts');
   resetState();
   let answer = false;
   let battleResult = 'run';
@@ -1358,7 +1358,7 @@ test('cần câu tặng dọc đường: cũ ở bến câu Hồ Gương, tốt 
 });
 
 test('đầu game: mẹ cho 2 Potion, Oak cho Pokédex + 5 Poké Ball sau trận với Gary, bắt Pokémon đầu tiên thì thưởng 3 Potion', async () => {
-  const { MAPS } = await import('../src/data/map.js');
+  const { MAPS } = await import('../src/data/map.ts');
   const items = MAPS.route1.objects.filter((o) => o.kind === 'item');
   // Bãi cỏ Pallet không có đồ; hai góc dưới: 2 thuốc giải độc, 2 thuốc giải tê liệt
   assert.deepEqual(items.map((o) => [o.item, o.qty]).sort(), [['antidote', 2], ['paralyzeHeal', 2]]);
@@ -1385,7 +1385,7 @@ test('đầu game: mẹ cho 2 Potion, Oak cho Pokédex + 5 Poké Ball sau trận
 });
 
 test('túi đồ chia 6 ngăn: mỗi vật phẩm thuộc đúng một ngăn, ngăn nào cũng có đồ', async () => {
-  const { BAG_POCKETS, pocketOf } = await import('../src/data/items.js');
+  const { BAG_POCKETS, pocketOf } = await import('../src/data/items.ts');
   const ids = Object.keys(ITEMS);
   const pockets = BAG_POCKETS.map((p) => p.id);
   for (const id of ids) assert.ok(pockets.includes(pocketOf(id)), `${id}: không thuộc ngăn nào`);
@@ -1404,7 +1404,7 @@ test('túi đồ chia 6 ngăn: mỗi vật phẩm thuộc đúng một ngăn, ng
 });
 
 test('bản lưu cũ có IV 0: nâng lên IV_MIN và tính lại chỉ số', async () => {
-  const { upgradeMonster: upgrade } = await import('../src/game/monster.js');
+  const { upgradeMonster: upgrade } = await import('../src/game/monster.ts');
   const m = createMonster('pikachu', 50);
   m.ivs = { ...m.ivs, hp: 0, spAtk: 0 };
   Object.assign(m, calcStats(SPECIES.pikachu, 50, m.ivs, m.evs, m.nature));

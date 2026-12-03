@@ -1,18 +1,18 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { createMonster, gainExp, expForLevel, expProgress, expToReach } from '../src/game/monster.js';
-import { calcDamage, catchChance, rollCatch, playerGoesFirst } from '../src/battle/formulas.js';
-import { rollEncounter, ENCOUNTERS } from '../src/data/encounters.js';
-import { MOVES } from '../src/data/moves.js';
-import { SPECIES } from '../src/data/monsters.js';
-import { DEX, DEX_BY_SLUG } from '../src/data/pokedex.js';
-import { TYPES, typeMultiplier } from '../src/data/types.js';
-import { NPCS, TRAINERS } from '../src/data/npcs.js';
-import { ITEMS, MART_TIERS, martStock, sellPrice } from '../src/data/items.js';
-import { buy, itemCount, markCaught, resetState, sell, setFlag, state } from '../src/game/state.js';
-import { deleteSave, hasSave, loadGame, saveGame } from '../src/game/save.js';
-import { F, STORY_NPCS, declinedAllStarters, firstCatchThrow, objectVisible, objective, questProgress } from '../src/story/chapter1.js';
-import { MAPS, SPAWN, HEAL_RESPAWN } from '../src/data/map.js';
+import { createMonster, gainExp, expForLevel, expProgress, expToReach } from '../src/game/monster.ts';
+import { calcDamage, catchChance, rollCatch, playerGoesFirst } from '../src/battle/formulas.ts';
+import { rollEncounter, ENCOUNTERS } from '../src/data/encounters.ts';
+import { MOVES } from '../src/data/moves.ts';
+import { SPECIES } from '../src/data/monsters.ts';
+import { DEX, DEX_BY_SLUG } from '../src/data/pokedex.ts';
+import { TYPES, typeMultiplier } from '../src/data/types.ts';
+import { NPCS, TRAINERS } from '../src/data/npcs.ts';
+import { ITEMS, MART_TIERS, martStock, sellPrice } from '../src/data/items.ts';
+import { buy, itemCount, markCaught, resetState, sell, setFlag, state } from '../src/game/state.ts';
+import { deleteSave, hasSave, loadGame, saveGame } from '../src/game/save.ts';
+import { F, STORY_NPCS, declinedAllStarters, firstCatchThrow, objectVisible, objective, questProgress } from '../src/story/chapter1.ts';
+import { MAPS, SPAWN, HEAL_RESPAWN } from '../src/data/map.ts';
 const route = MAPS.route1;
 
 const fixed = (v) => () => v;
@@ -99,7 +99,7 @@ test('Pokémon khởi đầu cấp 5 biết đúng chiêu FireRed/LeafGreen: ch�
 });
 
 test('tiến hoá học chiêu tiến hoá và chiêu đúng cấp của loài mới (Gen 7+), sau đó lên cấp theo loài mới', async () => {
-  const { evolve } = await import('../src/game/evolution.js');
+  const { evolve } = await import('../src/game/evolution.ts');
   resetState();
   // Đá tiến hoá: Raichu học Thunder Punch khi tiến hoá
   const pika = createMonster('pikachu', 10);
@@ -128,7 +128,7 @@ test('tiến hoá học chiêu tiến hoá và chiêu đúng cấp của loài m
 });
 
 test('mọi loài có chiêu gây sát thương từ cấp thấp nhất gặp được (hoang dã, nhà huấn luyện, quà) trở lên', async () => {
-  const { ROCKET_NPCS } = await import('../src/story/rocket.js');
+  const { ROCKET_NPCS } = await import('../src/story/rocket.ts');
   const minLevel = {};
   const seen = (id, lv) => { minLevel[id] = Math.min(minLevel[id] ?? Infinity, lv); };
   for (const list of Object.values(ENCOUNTERS)) for (const e of list) seen(e.species, e.min);
@@ -423,7 +423,7 @@ test('vật phẩm trên bản đồ: nằm ở ô đi được, nhặt rồi th
 });
 
 test('Thunder / Hurricane luôn trúng khi mưa, 50% khi nắng; Blizzard luôn trúng khi mưa đá', async () => {
-  const { moveHits } = await import('../src/battle/formulas.js');
+  const { moveHits } = await import('../src/battle/formulas.ts');
   const a = createMonster('pikachu', 30);
   const d = createMonster('pidgey', 30);
   assert.equal(moveHits(MOVES.thunder, a, d, fixed(0.99), { weather: 'rain' }), true);
@@ -445,7 +445,7 @@ test('sát thương cố định: Dragon Rage 40, Sonic Boom 20, Seismic Toss / 
 });
 
 test('đường cong EXP theo nhóm tăng trưởng của loài (Gen 3+), bản lưu cũ đổi sang mà giữ cấp và phần trăm thanh EXP', async () => {
-  const { syncExpCurve } = await import('../src/game/monster.js');
+  const { syncExpCurve } = await import('../src/game/monster.ts');
   // Giá trị chuẩn ở cấp 50 / 100 của từng nhóm
   assert.equal(expForLevel(100, 'Fast'), 800000);
   assert.equal(expForLevel(100, 'Medium Fast'), 1000000);

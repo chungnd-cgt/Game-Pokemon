@@ -1,11 +1,11 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { ENCOUNTERS } from '../src/data/encounters.js';
-import { MAPS } from '../src/data/map.js';
-import { SPECIES } from '../src/data/monsters.js';
-import { areaLabel, areaSpecies } from '../src/ui/areaSpecies.js';
+import { ENCOUNTERS } from '../src/data/encounters.ts';
+import { MAPS } from '../src/data/map.ts';
+import { SPECIES } from '../src/data/monsters.ts';
+import { areaLabel, areaSpecies } from '../src/ui/areaSpecies.ts';
 
-// Bảng Pokémon hoang dã góc phải (ui/AreaNav.js): gộp các bảng gặp của bản đồ, nhãn khi rê chuột
+// Bảng Pokémon hoang dã góc phải (ui/AreaNav.ts): gộp các bảng gặp của bản đồ, nhãn khi rê chuột
 
 test('bảng Pokémon hoang dã: gộp nhiều bảng, cấp gặp là khoảng nhỏ nhất - lớn nhất, loài có cả ngày thì không gắn buổi', () => {
   ENCOUNTERS.__testA = [
@@ -46,7 +46,7 @@ test('bảng Pokémon hoang dã: mọi bảng gặp của các bản đồ đề
 });
 
 test('Pokédex: danh sách chiêu không lặp chiêu (giữ cấp sớm nhất)', async () => {
-  const { dexMoves } = await import('../src/ui/dex/dexData.js');
+  const { dexMoves } = await import('../src/ui/dex/dexData.ts');
   for (const slug of Object.keys(SPECIES)) {
     const ids = dexMoves(slug).map((m) => m.move.id);
     assert.equal(new Set(ids).size, ids.length, `${slug} có chiêu lặp`);

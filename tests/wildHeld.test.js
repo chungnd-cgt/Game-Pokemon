@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
-import { ENCOUNTERS } from '../src/data/encounters.js';
-import { ITEMS, canHold } from '../src/data/items.js';
-import { MAPS } from '../src/data/map.js';
-import { SPECIES } from '../src/data/monsters.js';
-import { RARE, WILD_HELD, canHoldWild, rollWildHeld } from '../src/data/wildHeld.js';
-import { createMonster } from '../src/game/monster.js';
-import { mapAreaInfo } from '../src/ui/areaSpecies.js';
+import { test } from 'vitest';
+import { ENCOUNTERS } from '../src/data/encounters.ts';
+import { ITEMS, canHold } from '../src/data/items.ts';
+import { MAPS } from '../src/data/map.ts';
+import { SPECIES } from '../src/data/monsters.ts';
+import { RARE, WILD_HELD, canHoldWild, rollWildHeld } from '../src/data/wildHeld.ts';
+import { createMonster } from '../src/game/monster.ts';
+import { mapAreaInfo } from '../src/ui/areaSpecies.ts';
 
-// Pokémon hoang dã cầm sẵn vật phẩm (data/wildHeld.js) và bảng Pokémon khu vực (ui/AreaNav.js)
+// Pokémon hoang dã cầm sẵn vật phẩm (data/wildHeld.ts) và bảng Pokémon khu vực (ui/AreaNav.ts)
 
 const seq = (...values) => {
   let i = 0;

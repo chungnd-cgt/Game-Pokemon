@@ -1,6 +1,6 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { USERNAME_RULE, capitalizeFirst, checkUsername, stripPictographs } from '../src/online/username.js';
+import { USERNAME_RULE, capitalizeFirst, checkUsername, stripPictographs } from '../src/online/username.ts';
 
 test('tên hợp lệ: bỏ khoảng trắng 2 đầu, viết hoa chữ đầu, cho cả số', () => {
   assert.deepEqual(checkUsername('  chung  '), { name: 'Chung' });

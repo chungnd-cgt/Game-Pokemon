@@ -1,0 +1,352 @@
+{
+ "compressionlevel": -1,
+ "height": 12,
+ "infinite": false,
+ "layers": [
+  {
+   "data": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    30,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    15,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    15,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    15,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    15,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    15,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    15,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    15,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    15,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "height": 12,
+   "id": 1,
+   "name": "tiles",
+   "opacity": 1,
+   "type": "tilelayer",
+   "visible": true,
+   "width": 13,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 2,
+   "name": "objects",
+   "objects": [
+    {
+     "height": 16,
+     "id": 2,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "gate"
+      },
+      {
+       "name": "look",
+       "type": "string",
+       "value": "seal"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "elite2-seal"
+      },
+      {
+       "name": "flag",
+       "type": "string",
+       "value": "league:e2"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 3,
+   "name": "warps",
+   "objects": [
+    {
+     "height": 16,
+     "id": 3,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 16,
+     "properties": [
+      {
+       "name": "to",
+       "type": "string",
+       "value": "elite3"
+      },
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 6
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 10
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "up"
+      },
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 4,
+   "name": "points",
+   "objects": [
+    {
+     "height": 16,
+     "id": 1,
+     "name": "entry",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 160
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "nextlayerid": 5,
+ "nextobjectid": 4,
+ "orientation": "orthogonal",
+ "properties": [
+  {
+   "name": "notes",
+   "type": "string",
+   "value": "thảm dẫn từ cửa vào tới chỗ Thiên Vương\nThắng Thiên Vương thì cửa phong ấn mở, đi qua cửa lớn sang phòng kế tiếp (không quay lại được)"
+  },
+  {
+   "name": "order",
+   "type": "int",
+   "value": 420
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "value": "Phòng Thiên Vương Võ"
+  },
+  {
+   "name": "place",
+   "type": "string",
+   "value": "league"
+  },
+  {
+   "name": "indoor",
+   "type": "bool",
+   "value": true
+  },
+  {
+   "name": "theme",
+   "type": "string",
+   "value": "eliteFighting"
+  },
+  {
+   "name": "fallback",
+   "type": "string",
+   "value": "#"
+  },
+  {
+   "name": "rugs[]",
+   "type": "string",
+   "value": "[[5,3,7,11,\"#8a2a20\",\"#f0c860\"]]"
+  }
+ ],
+ "renderorder": "right-down",
+ "tiledversion": "1.11.2",
+ "tileheight": 16,
+ "tilesets": [
+  {
+   "firstgid": 1,
+   "source": "../tilesets/indoor.tsj"
+  }
+ ],
+ "tilewidth": 16,
+ "type": "map",
+ "version": "1.10",
+ "width": 13
+}

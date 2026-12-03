@@ -1,26 +1,26 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import {
   BREAKABLE, abilityOf, calcDamage, catchChance, effectiveSpeed, hasSecondary, moveEffect, moveHits, secondaryFactor,
   trappedBy, weatherHpChange,
-} from '../src/battle/formulas.js';
+} from '../src/battle/formulas.ts';
 import {
   attractBlocked, checkCanMove, clearBattleState, clearVolatile, stageDropReaction, stageGuarded, stageMoveUseless, statusBlocked,
-} from '../src/battle/status.js';
+} from '../src/battle/status.ts';
 import {
   PICKUP_COMMON, anticipates, contactAbility, downloadStat, harvestBerry, imposterTransform, pickupItem, rememberBerry, traceable,
-} from '../src/battle/abilityEffects.js';
+} from '../src/battle/abilityEffects.ts';
 import {
   TRANSFORM_PP, baseSpeciesId, lookShiny, movePpMax, resumeBattleForm, revertBattleForm, setBattleAbility, suspendBattleForm,
   transform, transformBlocked,
-} from '../src/battle/transform.js';
-import { ABILITIES, abilityIdOf, speciesAbilities } from '../src/data/abilities.js';
-import { ITEMS } from '../src/data/items.js';
-import { MOVES } from '../src/data/moves.js';
-import { SPECIES } from '../src/data/monsters.js';
-import { DEX_BY_SLUG } from '../src/data/pokedex.js';
-import { STAT_KEYS } from '../src/data/stats.js';
-import { calcStats, createMonster, gainExp, expToReach, upgradeMonster } from '../src/game/monster.js';
+} from '../src/battle/transform.ts';
+import { ABILITIES, abilityIdOf, speciesAbilities } from '../src/data/abilities.ts';
+import { ITEMS } from '../src/data/items.ts';
+import { MOVES } from '../src/data/moves.ts';
+import { SPECIES } from '../src/data/monsters.ts';
+import { DEX_BY_SLUG } from '../src/data/pokedex.ts';
+import { STAT_KEYS } from '../src/data/stats.ts';
+import { calcStats, createMonster, gainExp, expToReach, upgradeMonster } from '../src/game/monster.ts';
 
 const fixed = (v) => () => v;
 const seq = (...values) => {
@@ -85,8 +85,8 @@ test('bản lưu cũ: đặc tính tạm thay thế được đổi sang đặc 
 test('bản lưu cũ qua save / load: Nidoking mang Poison Touch (tạm thay) tải lại thành Poison Point / Rivalry', async () => {
   const store = new Map();
   globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
-  const { saveGame, loadGame } = await import('../src/game/save.js');
-  const { resetState, state } = await import('../src/game/state.js');
+  const { saveGame, loadGame } = await import('../src/game/save.ts');
+  const { resetState, state } = await import('../src/game/state.ts');
   resetState();
   state.party = [Object.assign(createMonster('nidoking', 40), { ability: 'poisonTouch', hiddenAbility: false })];
   saveGame({ map: 'route1', x: 5, y: 10, facing: 'down' });

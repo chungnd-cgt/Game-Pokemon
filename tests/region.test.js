@@ -1,12 +1,12 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { BADGES } from '../src/data/badges.js';
-import { ENCOUNTERS } from '../src/data/encounters.js';
-import { ITEMS } from '../src/data/items.js';
-import { MAPS } from '../src/data/map.js';
-import { NPCS, TRAINERS } from '../src/data/npcs.js';
-import { PLACES, placeOf } from '../src/data/region.js';
-import { STORY_NPCS } from '../src/story/chapter1.js';
+import { BADGES } from '../src/data/badges.ts';
+import { ENCOUNTERS } from '../src/data/encounters.ts';
+import { ITEMS } from '../src/data/items.ts';
+import { MAPS } from '../src/data/map.ts';
+import { NPCS, TRAINERS } from '../src/data/npcs.ts';
+import { PLACES, placeOf } from '../src/data/region.ts';
+import { STORY_NPCS } from '../src/story/chapter1.ts';
 
 const outdoor = Object.values(MAPS).filter((m) => !m.indoor && !m.cave);
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -258,9 +258,9 @@ test('huy hiệu: thủ lĩnh gym tặng đúng huy hiệu có trong danh sách,
 });
 
 test('Liên minh: cổng 8 huy hiệu, chuỗi phòng Tứ Thiên Vương một chiều tới Nhà vô địch', async () => {
-  const { LEAGUE_NPCS, resetLeague } = await import('../src/story/league.js');
-  const { SPECIES } = await import('../src/data/monsters.js');
-  const { state } = await import('../src/game/state.js');
+  const { LEAGUE_NPCS, resetLeague } = await import('../src/story/league.ts');
+  const { SPECIES } = await import('../src/data/monsters.ts');
+  const { state } = await import('../src/game/state.ts');
   assert.ok(MAPS.route11.gates.some((g) => g.badges === 8), 'Đường Chiến Thắng thiếu lính gác 8 huy hiệu');
   assert.ok(MAPS.town9.gates.some((g) => g.badge === 'ice'));
   // Sảnh -> elite1 -> ... -> elite4 -> champion, cửa nào cũng một chiều
@@ -298,9 +298,9 @@ test('Liên minh: cổng 8 huy hiệu, chuỗi phòng Tứ Thiên Vương một 
 });
 
 test('Liên minh: thua thì đánh lại từ đầu; đã vô địch thì không thách đấu lại được', async () => {
-  const { F_CHAMPION, leagueBlocker } = await import('../src/story/league.js');
-  const { stepBlocker } = await import('../src/story/chapter1.js');
-  const { state } = await import('../src/game/state.js');
+  const { F_CHAMPION, leagueBlocker } = await import('../src/story/league.ts');
+  const { stepBlocker } = await import('../src/story/chapter1.ts');
+  const { state } = await import('../src/game/state.ts');
   const start = MAPS.leagueLobby.warps.find((w) => w.resetLeague);
   const said = [];
   const world = { map: MAPS.leagueLobby, say: async (who, lines) => said.push(...lines) };

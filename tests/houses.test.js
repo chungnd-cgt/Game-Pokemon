@@ -1,11 +1,11 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { ENCOUNTERS } from '../src/data/encounters.js';
-import { MAPS } from '../src/data/map.js';
-import { HOUSE_RESIDENTS } from '../src/data/npcHouses.js';
-import { createMonster } from '../src/game/monster.js';
-import { hasFlag, itemCount, resetState, state } from '../src/game/state.js';
-import { residentGift, residentTalk, residentTrade } from '../src/story/residents.js';
+import { ENCOUNTERS } from '../src/data/encounters.ts';
+import { MAPS } from '../src/data/map.ts';
+import { HOUSE_RESIDENTS } from '../src/data/npcHouses.ts';
+import { createMonster } from '../src/game/monster.ts';
+import { hasFlag, itemCount, resetState, state } from '../src/game/state.ts';
+import { residentGift, residentTalk, residentTrade } from '../src/story/residents.ts';
 
 const houses = Object.entries(MAPS).flatMap(([id, m]) => m.buildings.filter((b) => b.type === 'house').map((b) => ({ map: id, b })));
 
@@ -100,7 +100,7 @@ test('người ở đổi Pokémon: muốn loài hay gặp quanh khu đó, đưa
 });
 
 test('người ở thách đấu: đội hình theo cấp của khu (không theo đội người chơi)', async () => {
-  const { residentLevel } = await import('../src/story/residents.js');
+  const { residentLevel } = await import('../src/story/residents.ts');
   resetState();
   const def = HOUSE_RESIDENTS.find((r) => r.resident?.kind === 'battle');
   state.party = [createMonster('mewtwo', 70)];

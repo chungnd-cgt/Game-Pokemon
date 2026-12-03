@@ -1,7 +1,7 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { MAPS } from '../src/data/map.js';
-import { decorBlocks } from '../src/data/tiles.js';
+import { MAPS } from '../src/data/map.ts';
+import { decorBlocks } from '../src/data/tiles.ts';
 
 // Bố cục bản đồ ngoài trời cho đẹp mắt: nhà không đè cây, ngọn thông không che đồ vật, ghế không quay mặt vào tường,
 // gờ đất không đáp xuống đồ vật, cầu gỗ hai đầu nối bờ, đồ đạc trong nhà nằm trọn trong phòng
@@ -60,7 +60,7 @@ test('cầu gỗ: mỗi nhịp cầu bắc qua nước, hai đầu nối bờ đ
     const seen = new Set();
     m.rows.forEach((row, y) => [...row].forEach((ch, x) => {
       if (ch !== 'b' || seen.has(`${x},${y}`)) return;
-      // Chiều cầu: đầu trên / dưới cột cầu giáp nước thì cầu đi ngang (giống gfx/world.js)
+      // Chiều cầu: đầu trên / dưới cột cầu giáp nước thì cầu đi ngang (giống gfx/world.ts)
       const end = (sx, sy, dx, dy) => {
         let [cx, cy] = [sx, sy];
         while (m.tileAt(cx, cy) === 'b') [cx, cy] = [cx + dx, cy + dy];
@@ -78,7 +78,7 @@ test('cầu gỗ: mỗi nhịp cầu bắc qua nước, hai đầu nối bờ đ
 });
 
 test('đồ trang trí cao (đèn đường, cây tán tròn, cây hoa anh đào) không vẽ đè lên tường nhà', () => {
-  // Khung hình (điểm ảnh) phần nhô lên của từng món, khớp với gfx/decor.js: đèn cao 42px, cây tán tròn chồm lên 1 ô,
+  // Khung hình (điểm ảnh) phần nhô lên của từng món, khớp với gfx/decor.ts: đèn cao 42px, cây tán tròn chồm lên 1 ô,
   // tán hoa anh đào rộng ~60px (bỏ phần mép thưa ở hai bên)
   for (const m of outdoor) {
     const boxes = [];

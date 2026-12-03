@@ -1,0 +1,8 @@
+{
+  // Kiểm tra kiểu cho test viết bằng TS (chạy trên Node: có kiểu của node:fs, node:assert...)
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"]
+  },
+  "include": ["./**/*.ts", "../src"]
+}

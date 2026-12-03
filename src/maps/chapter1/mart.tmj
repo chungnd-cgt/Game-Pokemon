@@ -1,0 +1,781 @@
+{
+ "compressionlevel": -1,
+ "height": 10,
+ "infinite": false,
+ "layers": [
+  {
+   "data": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    37,
+    37,
+    2,
+    2,
+    37,
+    37,
+    37,
+    37,
+    2,
+    37,
+    37,
+    37,
+    37,
+    5,
+    2,
+    2,
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    2,
+    2,
+    2,
+    37,
+    37,
+    2,
+    2,
+    37,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    40,
+    37,
+    37,
+    40,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    40,
+    37,
+    37,
+    40,
+    2,
+    2,
+    2,
+    5,
+    2,
+    2,
+    9,
+    9,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    5
+   ],
+   "height": 10,
+   "id": 1,
+   "name": "tiles",
+   "opacity": 1,
+   "type": "tilelayer",
+   "visible": true,
+   "width": 14,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 2,
+   "name": "props",
+   "objects": [
+    {
+     "height": 16,
+     "id": 1,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "crates"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 2,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 64,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "goodsShelf"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 3,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "goodsShelf"
+      },
+      {
+       "name": "alt",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 4,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 144,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "cooler"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 5,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 176,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "cooler"
+      },
+      {
+       "name": "alt",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 6,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 48,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "register"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 7,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 80,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "displayRack"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 8,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 160,
+     "y": 80,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "displayRack"
+      },
+      {
+       "name": "alt",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 9,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 112,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "glassTable"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 3,
+   "name": "signs",
+   "objects": [
+    {
+     "height": 16,
+     "id": 10,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Thùng hàng mới nhập, chưa kịp xếp lên kệ."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 11,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Thùng hàng mới nhập, chưa kịp xếp lên kệ."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 12,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 64,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Kệ bày Poké Ball, thuốc hồi phục và đủ thứ đồ dùng cho chuyến đi."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 13,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Kệ bày Poké Ball, thuốc hồi phục và đủ thứ đồ dùng cho chuyến đi."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 14,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Kệ bày Poké Ball, thuốc hồi phục và đủ thứ đồ dùng cho chuyến đi."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 15,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 112,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Kệ bày Poké Ball, thuốc hồi phục và đủ thứ đồ dùng cho chuyến đi."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 16,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 144,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Tủ mát đầy nước uống: nước lọc, soda, nước chanh..."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 17,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 160,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Tủ mát đầy nước uống: nước lọc, soda, nước chanh..."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 18,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 176,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Tủ mát đầy nước uống: nước lọc, soda, nước chanh..."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 19,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Tủ mát đầy nước uống: nước lọc, soda, nước chanh..."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 20,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 80,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Quầy trưng bày hàng mới về. Món nào cũng được bọc gọn gàng."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 21,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 112,
+     "y": 80,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Quầy trưng bày hàng mới về. Món nào cũng được bọc gọn gàng."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 22,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 160,
+     "y": 80,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Quầy trưng bày hàng mới về. Món nào cũng được bọc gọn gàng."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 23,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 176,
+     "y": 80,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Quầy trưng bày hàng mới về. Món nào cũng được bọc gọn gàng."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 24,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 112,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn kính cho khách ngồi nghỉ chân."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 25,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 144,
+     "y": 112,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn kính cho khách ngồi nghỉ chân."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 26,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 128,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn kính cho khách ngồi nghỉ chân."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 27,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 144,
+     "y": 128,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn kính cho khách ngồi nghỉ chân."
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 4,
+   "name": "points",
+   "objects": [
+    {
+     "height": 16,
+     "id": 28,
+     "name": "entry",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 128
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "nextlayerid": 5,
+ "nextobjectid": 29,
+ "orientation": "orthogonal",
+ "properties": [
+  {
+   "name": "note",
+   "type": "string",
+   "value": "Poké Mart (14x10): quầy thu ngân chữ L bên trái có máy tính tiền, nhân viên đứng sau quầy (x 1, y 4, data/npcs.js),\nthùng hàng chất trong góc; dọc tường sau là kệ hàng và tủ mát cửa kính, giữa phòng trải thảm xanh có hai quầy kệ trưng bày,\nphía dưới bàn kính vuông kèm bốn ghế đẩu, chậu cây ở các góc, thảm cửa ra bên trái. Đồ đạc lớn vẽ theo props (gfx/props.js)"
+  },
+  {
+   "name": "order",
+   "type": "int",
+   "value": 80
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "value": "Poké Mart"
+  },
+  {
+   "name": "indoor",
+   "type": "bool",
+   "value": true
+  },
+  {
+   "name": "theme",
+   "type": "string",
+   "value": "pokeMart"
+  },
+  {
+   "name": "fallback",
+   "type": "string",
+   "value": "#"
+  },
+  {
+   "name": "carpet.y1",
+   "type": "int",
+   "value": 3
+  },
+  {
+   "name": "carpet.y2",
+   "type": "int",
+   "value": 6
+  },
+  {
+   "name": "exit.to",
+   "type": "string",
+   "value": "route1"
+  },
+  {
+   "name": "exit.x",
+   "type": "int",
+   "value": 12
+  },
+  {
+   "name": "exit.y",
+   "type": "int",
+   "value": 7
+  }
+ ],
+ "renderorder": "right-down",
+ "tiledversion": "1.11.2",
+ "tileheight": 16,
+ "tilesets": [
+  {
+   "firstgid": 1,
+   "source": "../tilesets/indoor.tsj"
+  }
+ ],
+ "tilewidth": 16,
+ "type": "map",
+ "version": "1.10",
+ "width": 14
+}

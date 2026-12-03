@@ -1,14 +1,14 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { HOME_RESPAWN, MAPS } from '../src/data/map.js';
-import { RIDE_FRAMES, RIDE_SEAT, RIDE_SIZE, RIDE_VIEWS, RIDE_WATERLINE, hasRideArt, rideLayers } from '../src/gfx/mounts.js';
-import { escapeProblem, itemProblem } from '../src/game/itemUse.js';
-import { addItem, itemCount, resetState } from '../src/game/state.js';
-import * as chapter1 from '../src/story/chapter1.js';
+import { HOME_RESPAWN, MAPS } from '../src/data/map.ts';
+import { RIDE_FRAMES, RIDE_SEAT, RIDE_SIZE, RIDE_VIEWS, RIDE_WATERLINE, hasRideArt, rideLayers } from '../src/gfx/mounts.ts';
+import { escapeProblem, itemProblem } from '../src/game/itemUse.ts';
+import { addItem, itemCount, resetState } from '../src/game/state.ts';
+import * as chapter1 from '../src/story/chapter1.ts';
 
 const { STORY_NPCS } = chapter1;
 
-// Nhân vật 16x24 pixel logic (gfx/playerArt.js); người ngồi trên thú cưỡi giấu `hide` hàng dưới cùng (chân)
+// Nhân vật 16x24 pixel logic (gfx/playerArt.ts); người ngồi trên thú cưỡi giấu `hide` hàng dưới cùng (chân)
 const RIDER_W = 16;
 const RIDER_H = 24;
 
@@ -122,8 +122,8 @@ test('dọn code: không còn hook arrivalTrigger bỏ trống; lời nhắc đ�
 });
 
 test('hướng dẫn viên gym: chưa có huy hiệu thì giải thích câu đố, có rồi (câu đố đã tắt) thì chúc mừng', async () => {
-  const { GYM_GUIDES } = await import('../src/data/gymPeople.js');
-  const { state } = await import('../src/game/state.js');
+  const { GYM_GUIDES } = await import('../src/data/gymPeople.ts');
+  const { state } = await import('../src/game/state.ts');
   resetState();
   assert.equal(GYM_GUIDES.length, 8);
   for (const [i, badge] of ['wind', 'grass', 'electric', 'water', 'fire', 'rock', 'psychic', 'ice'].entries()) {

@@ -1,0 +1,931 @@
+{
+ "compressionlevel": -1,
+ "height": 11,
+ "infinite": false,
+ "layers": [
+  {
+   "data": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    8,
+    37,
+    37,
+    37,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    32,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    37,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    37,
+    37,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    37,
+    37,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    10,
+    10,
+    10,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    10,
+    10,
+    10,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "height": 11,
+   "id": 1,
+   "name": "tiles",
+   "opacity": 1,
+   "type": "tilelayer",
+   "visible": true,
+   "width": 15,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 2,
+   "name": "props",
+   "objects": [
+    {
+     "height": 16,
+     "id": 1,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "lowBookshelf"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 2,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "drawers"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 3,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "gameConsole"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 4,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "pcDesk"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 5,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "stairMat"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 6,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "stairsDown"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 7,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 112,
+     "y": 48,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "cushion"
+      },
+      {
+       "name": "color",
+       "type": "string",
+       "value": "#a868b8"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 8,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 48,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "cushion"
+      },
+      {
+       "name": "color",
+       "type": "string",
+       "value": "#5a8ac8"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 9,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 64,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "weightBench"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 10,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 128,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "bigBed"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 3,
+   "name": "warps",
+   "objects": [
+    {
+     "height": 16,
+     "id": 11,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 32,
+     "properties": [
+      {
+       "name": "to",
+       "type": "string",
+       "value": "home"
+      },
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 12
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "left"
+      },
+      {
+       "name": "enter",
+       "type": "string",
+       "value": "right"
+      },
+      {
+       "name": "stairs",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 4,
+   "name": "signs",
+   "objects": [
+    {
+     "height": 16,
+     "id": 12,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Kệ sách đầy truyện tranh và sách về Pokémon. Cuốn trên nóc là \"Cẩm nang Huấn luyện viên\"."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 13,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Tủ quần áo của bạn. Bộ đồ đi đường mẹ đã gấp sẵn."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 14,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Máy chơi game đang cắm vào TV.\nHôm nay là ngày quan trọng, chơi sau nhé!"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 15,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Máy tính của bạn. Hộp thư có lời nhắn của Giáo sư Oak: \"Ghé phòng thí nghiệm nhé!\""
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 16,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 64,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Máy tính của bạn. Hộp thư có lời nhắn của Giáo sư Oak: \"Ghé phòng thí nghiệm nhé!\""
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 17,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 16,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "TV lớn treo tường. Màn hình đang chờ máy chơi game khởi động."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 18,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 112,
+     "y": 16,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "TV lớn treo tường. Màn hình đang chờ máy chơi game khởi động."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 19,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 16,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "TV lớn treo tường. Màn hình đang chờ máy chơi game khởi động."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 20,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 144,
+     "y": 16,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "TV lớn treo tường. Màn hình đang chờ máy chơi game khởi động."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 21,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 112,
+     "y": 48,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Gối ngồi bệt êm ái, chỗ quen thuộc mỗi lần chơi game."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 22,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 48,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Gối ngồi bệt êm ái, chỗ quen thuộc mỗi lần chơi game."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 23,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 64,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Ghế tập tạ. Muốn làm Huấn luyện viên thì phải khoẻ đã!"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 24,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 80,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Ghế tập tạ. Muốn làm Huấn luyện viên thì phải khoẻ đã!"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 25,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 64,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Ghế tập tạ. Muốn làm Huấn luyện viên thì phải khoẻ đã!"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 26,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 80,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Ghế tập tạ. Muốn làm Huấn luyện viên thì phải khoẻ đã!"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 27,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 64,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Ghế tập tạ. Muốn làm Huấn luyện viên thì phải khoẻ đã!"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 28,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 80,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Ghế tập tạ. Muốn làm Huấn luyện viên thì phải khoẻ đã!"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 29,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 128,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Giường của bạn. Chăn gối vẫn còn ấm."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 30,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 144,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Giường của bạn. Chăn gối vẫn còn ấm."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 31,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 128,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Giường của bạn. Chăn gối vẫn còn ấm."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 32,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 144,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Giường của bạn. Chăn gối vẫn còn ấm."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 33,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 128,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Giường của bạn. Chăn gối vẫn còn ấm."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 34,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 144,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Giường của bạn. Chăn gối vẫn còn ấm."
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "nextlayerid": 5,
+ "nextobjectid": 35,
+ "orientation": "orthogonal",
+ "properties": [
+  {
+   "name": "note",
+   "type": "string",
+   "value": "Tầng 2 (15x11): phòng ngủ của bạn (chơi mới thì thức dậy cạnh giường). Sát tường sau: kệ sách thấp, tủ ngăn kéo, máy chơi\ngame, bàn máy tính; TV lớn treo tường, hai gối ngồi bệt bên dưới. Ghế tập tạ bên trái, giường đôi nằm ngang góc dưới bên\ntrái, thảm lượn sóng tím vàng giữa phòng. Cầu thang xuống 2 ô ở góc trên bên phải (thẳng chỗ cầu thang lên ở tầng 1)"
+  },
+  {
+   "name": "order",
+   "type": "int",
+   "value": 30
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "value": "Nhà của bạn – Phòng ngủ"
+  },
+  {
+   "name": "place",
+   "type": "string",
+   "value": "pallet"
+  },
+  {
+   "name": "indoor",
+   "type": "bool",
+   "value": true
+  },
+  {
+   "name": "theme",
+   "type": "string",
+   "value": "playerRoom"
+  },
+  {
+   "name": "fallback",
+   "type": "string",
+   "value": "#"
+  },
+  {
+   "name": "rugs[]",
+   "type": "string",
+   "value": "[[5,5,10,8,\"#9a58a8\",\"#e8d070\",\"wavy\"]]"
+  },
+  {
+   "name": "wallDecor.7.5",
+   "type": "string",
+   "value": "wallTv"
+  }
+ ],
+ "renderorder": "right-down",
+ "tiledversion": "1.11.2",
+ "tileheight": 16,
+ "tilesets": [
+  {
+   "firstgid": 1,
+   "source": "../tilesets/indoor.tsj"
+  }
+ ],
+ "tilewidth": 16,
+ "type": "map",
+ "version": "1.10",
+ "width": 15
+}

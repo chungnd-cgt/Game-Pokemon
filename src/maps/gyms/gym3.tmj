@@ -1,0 +1,865 @@
+{
+ "compressionlevel": -1,
+ "height": 19,
+ "infinite": false,
+ "layers": [
+  {
+   "data": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    2,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    17,
+    17,
+    2,
+    17,
+    17,
+    17,
+    17,
+    17,
+    2,
+    2,
+    2,
+    17,
+    17,
+    17,
+    17,
+    17,
+    2,
+    17,
+    17,
+    2,
+    17,
+    2,
+    2,
+    2,
+    17,
+    2,
+    2,
+    2,
+    17,
+    2,
+    2,
+    2,
+    17,
+    2,
+    17,
+    17,
+    2,
+    2,
+    2,
+    17,
+    2,
+    2,
+    2,
+    2,
+    2,
+    17,
+    2,
+    2,
+    2,
+    2,
+    2,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    2,
+    17,
+    17,
+    17,
+    17,
+    17,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    17,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    17,
+    17,
+    2,
+    17,
+    17,
+    17,
+    17,
+    2,
+    2,
+    17,
+    2,
+    2,
+    17,
+    17,
+    17,
+    17,
+    2,
+    17,
+    17,
+    2,
+    17,
+    2,
+    2,
+    2,
+    2,
+    2,
+    17,
+    2,
+    2,
+    2,
+    2,
+    2,
+    17,
+    2,
+    17,
+    17,
+    2,
+    2,
+    2,
+    17,
+    17,
+    17,
+    2,
+    17,
+    2,
+    17,
+    17,
+    17,
+    2,
+    2,
+    2,
+    17,
+    17,
+    17,
+    17,
+    2,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    2,
+    17,
+    17,
+    17,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    17,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    17,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    9,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "height": 19,
+   "id": 1,
+   "name": "tiles",
+   "opacity": 1,
+   "type": "tilelayer",
+   "visible": true,
+   "width": 17,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 2,
+   "name": "objects",
+   "objects": [
+    {
+     "height": 16,
+     "id": 2,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 224,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "barrier"
+      },
+      {
+       "name": "group",
+       "type": "string",
+       "value": "A"
+      },
+      {
+       "name": "flag",
+       "type": "string",
+       "value": "gym3:power"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym3-barrier1"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "electric"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 3,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 192,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "toggle"
+      },
+      {
+       "name": "flag",
+       "type": "string",
+       "value": "gym3:power"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym3-toggle2"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "electric"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 4,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 192,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "toggle"
+      },
+      {
+       "name": "flag",
+       "type": "string",
+       "value": "gym3:power"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym3-toggle3"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "electric"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 5,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 144,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "barrier"
+      },
+      {
+       "name": "group",
+       "type": "string",
+       "value": "B"
+      },
+      {
+       "name": "flag",
+       "type": "string",
+       "value": "gym3:power"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym3-barrier4"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "electric"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 6,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 112,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "toggle"
+      },
+      {
+       "name": "flag",
+       "type": "string",
+       "value": "gym3:power"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym3-toggle5"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "electric"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 7,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 64,
+     "y": 112,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "toggle"
+      },
+      {
+       "name": "flag",
+       "type": "string",
+       "value": "gym3:power"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym3-toggle6"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "electric"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 8,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 64,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "barrier"
+      },
+      {
+       "name": "group",
+       "type": "string",
+       "value": "A"
+      },
+      {
+       "name": "flag",
+       "type": "string",
+       "value": "gym3:power"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym3-barrier7"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "electric"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 9,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 256,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "lantern"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym3-lantern1"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "electric"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 10,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 240,
+     "y": 256,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "lantern"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym3-lantern2"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "electric"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 11,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 160,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "lantern"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym3-lantern3"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "electric"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 12,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 240,
+     "y": 192,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "lantern"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym3-lantern4"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "electric"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 13,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 48,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "lantern"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym3-lantern5"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "electric"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 14,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 48,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "lantern"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym3-lantern6"
+      },
+      {
+       "name": "badge",
+       "type": "string",
+       "value": "electric"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 3,
+   "name": "points",
+   "objects": [
+    {
+     "height": 16,
+     "id": 1,
+     "name": "entry",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 272
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "nextlayerid": 4,
+ "nextobjectid": 15,
+ "orientation": "orthogonal",
+ "properties": [
+  {
+   "name": "note",
+   "type": "string",
+   "value": "Gym Đèn Lồng: gym tối om, chỉ thấy quanh người; thắp đèn lồng (nói chuyện với cột đèn) để soi sáng cả vùng.\nHàng rào điện nhóm A / B đổi chỗ mỗi khi dẫm công tắc: phải bật / tắt điện đúng lúc ở phòng tây, phòng đông\nrồi tầng trên. resetFlags: vào lại gym thì về trạng thái ban đầu (không bị kẹt)."
+  },
+  {
+   "name": "order",
+   "type": "int",
+   "value": 640
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "value": "Gym Đèn Lồng"
+  },
+  {
+   "name": "indoor",
+   "type": "bool",
+   "value": true
+  },
+  {
+   "name": "theme",
+   "type": "string",
+   "value": "gymElectric"
+  },
+  {
+   "name": "fallback",
+   "type": "string",
+   "value": "#"
+  },
+  {
+   "name": "resetFlags[]",
+   "type": "string",
+   "value": "[\"gym3:power\"]"
+  },
+  {
+   "name": "dark",
+   "type": "bool",
+   "value": true
+  },
+  {
+   "name": "toggleLine",
+   "type": "string",
+   "value": "Bzzzt! Các hàng rào điện đổi chỗ."
+  },
+  {
+   "name": "badge",
+   "type": "string",
+   "value": "electric"
+  },
+  {
+   "name": "clearLine",
+   "type": "string",
+   "value": "Đèn trong gym bật sáng trở lại, hàng rào điện đã ngắt."
+  }
+ ],
+ "renderorder": "right-down",
+ "tiledversion": "1.11.2",
+ "tileheight": 16,
+ "tilesets": [
+  {
+   "firstgid": 1,
+   "source": "../tilesets/indoor.tsj"
+  }
+ ],
+ "tilewidth": 16,
+ "type": "map",
+ "version": "1.10",
+ "width": 17
+}

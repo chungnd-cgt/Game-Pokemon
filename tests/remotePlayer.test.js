@@ -1,8 +1,8 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { MAX_PATH, cleanMeta, cleanMove } from '../src/game/remotePlayer.js';
+import { MAX_PATH, cleanMeta, cleanMove } from '../src/game/remotePlayer.ts';
 
-// Dữ liệu người chơi khác gửi qua Realtime giả được: bên nhận làm sạch trước khi dùng (src/game/remotePlayer.js)
+// Dữ liệu người chơi khác gửi qua Realtime giả được: bên nhận làm sạch trước khi dùng (src/game/remotePlayer.ts)
 
 const nameOf = (id, claimed) => (id === 'u1' ? 'TenThat' : `?${claimed}`);
 

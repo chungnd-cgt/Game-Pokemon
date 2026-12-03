@@ -2,13 +2,18 @@
 // đúng như game) và các hàm kiểm tra bản lưu trên máy chủ. Chạy lại mỗi khi đổi dữ liệu loài / tính cách:
 //   npm run gen:anticheat     rồi chạy lại supabase/anticheat.sql trong Supabase SQL Editor
 import { writeFileSync } from 'node:fs';
-import { SPECIES } from '../src/data/monsters.js';
-import { NATURES } from '../src/data/natures.js';
-import { EV_MAX_STAT, EV_MAX_TOTAL, IV_MAX } from '../src/data/stats.js';
-import { ITEM_MAX, PARTY_SIZE } from '../src/game/state.js';
-import { MAX_LEVEL } from '../src/game/monster.js';
-import { BADGES } from '../src/data/badges.js';
-import { ITEMS } from '../src/data/items.js';
+import { loadSource } from './lib/loadSource.mjs';
+
+// Dữ liệu game viết bằng TypeScript: nạp qua Vite (scripts/lib/loadSource.mjs)
+const [{ SPECIES }, { NATURES }, { EV_MAX_STAT, EV_MAX_TOTAL, IV_MAX }, { ITEM_MAX, PARTY_SIZE }, { MAX_LEVEL }, { BADGES }, { ITEMS }] = await loadSource(
+  '/src/data/monsters.ts',
+  '/src/data/natures.ts',
+  '/src/data/stats.ts',
+  '/src/game/state.ts',
+  '/src/game/monster.ts',
+  '/src/data/badges.ts',
+  '/src/data/items.ts',
+);
 
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const species = Object.entries(SPECIES)

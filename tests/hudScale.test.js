@@ -1,6 +1,6 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { HUD_MIN_WIDTH, hudScaleFor } from '../src/game/display.js';
+import { HUD_MIN_WIDTH, hudScaleFor } from '../src/game/display.ts';
 
 // Cỡ giao diện trên bản đồ (Cài đặt → Chung): game cao 720 rồi thu cho vừa màn hình
 test('cỡ giao diện Tự động: màn hình càng thấp giao diện càng to, tối đa 150%', () => {

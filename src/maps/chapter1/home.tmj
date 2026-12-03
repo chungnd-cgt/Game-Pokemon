@@ -1,0 +1,825 @@
+{
+ "compressionlevel": -1,
+ "height": 11,
+ "infinite": false,
+ "layers": [
+  {
+   "data": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    35,
+    3,
+    3,
+    8,
+    2,
+    11,
+    11,
+    2,
+    37,
+    37,
+    37,
+    2,
+    2,
+    31,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    33,
+    12,
+    12,
+    34,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    33,
+    12,
+    12,
+    34,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    9,
+    9,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "height": 11,
+   "id": 1,
+   "name": "tiles",
+   "opacity": 1,
+   "type": "tilelayer",
+   "visible": true,
+   "width": 15,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 2,
+   "name": "props",
+   "objects": [
+    {
+     "height": 16,
+     "id": 1,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "tallFridge"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 2,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "kitchen"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 3,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "drawers"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 4,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "tvStand"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 5,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "fireplace"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 6,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "stairMat"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 7,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "stairsUp"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 8,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 80,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "clothTable"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 9,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 64,
+     "y": 80,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "diningStool"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 10,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 64,
+     "y": 96,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "diningStool"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 11,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 112,
+     "y": 80,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "diningStool"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 12,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 112,
+     "y": 96,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "diningStool"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 3,
+   "name": "warps",
+   "objects": [
+    {
+     "height": 16,
+     "id": 13,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 32,
+     "properties": [
+      {
+       "name": "to",
+       "type": "string",
+       "value": "home2f"
+      },
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 12
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "left"
+      },
+      {
+       "name": "enter",
+       "type": "string",
+       "value": "right"
+      },
+      {
+       "name": "stairs",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 4,
+   "name": "signs",
+   "objects": [
+    {
+     "height": 16,
+     "id": 14,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Tủ lạnh đầy ắp đồ ăn mẹ vừa đi chợ về."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 15,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bồn rửa bát sạch bong, cửa sổ phía trên nhìn ra vườn."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 16,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Nồi canh trên bếp đang sôi lăn tăn, thơm phức."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 17,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Tủ ngăn kéo của mẹ: khăn trải bàn, kim chỉ và mấy cuốn sổ công thức nấu ăn."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 18,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "TV đang chiếu bản tin thời tiết vùng Sơn Thủy.\nHôm nay trời đẹp, rất hợp để lên đường!"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 19,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "TV đang chiếu bản tin thời tiết vùng Sơn Thủy.\nHôm nay trời đẹp, rất hợp để lên đường!"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 20,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Lò sưởi tí tách, cả phòng khách ấm áp."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 21,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 144,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Lò sưởi tí tách, cả phòng khách ấm áp."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 22,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 160,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Lò sưởi tí tách, cả phòng khách ấm áp."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 23,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 80,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn ăn trải khăn caro. Tách trà của mẹ vẫn còn nóng."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 24,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 96,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn ăn trải khăn caro. Tách trà của mẹ vẫn còn nóng."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 25,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 80,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn ăn trải khăn caro. Tách trà của mẹ vẫn còn nóng."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 26,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 96,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn ăn trải khăn caro. Tách trà của mẹ vẫn còn nóng."
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 5,
+   "name": "points",
+   "objects": [
+    {
+     "height": 16,
+     "id": 27,
+     "name": "entry",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 64,
+     "y": 144
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "nextlayerid": 6,
+ "nextobjectid": 28,
+ "orientation": "orthogonal",
+ "properties": [
+  {
+   "name": "note",
+   "type": "string",
+   "value": "Nhà của bạn, tầng 1 (15x11): sàn gạch xám, sát tường sau từ trái sang phải là tủ lạnh, bếp (bồn rửa + bếp nấu), tủ ngăn\nkéo, TV trên kệ trắng, lò sưởi gạch, thảm đỏ và cầu thang lên tầng 2 (2 ô, góc trên bên phải). Hai cửa sổ có mái hiên.\nGiữa phòng: thảm bát giác đỏ, bàn ăn trải khăn caro với 4 ghế đẩu ở bốn góc (ô [ ]: ghế quay mặt vào bàn), mẹ ngồi ghế\ntrên bên phải. Đồ đạc vẽ theo props (gfx/props.js), ô bên dưới vẫn giữ ký tự riêng (F c k V S [ ] t)"
+  },
+  {
+   "name": "notes",
+   "type": "string",
+   "value": "hàng cửa ra lát gạch xám\nThảm trải sàn: [x1, y1, x2, y2, màu nền, màu viền, kiểu] (tính cả hai đầu). Thảm bát giác đỏ hoa văn gấm dưới bàn ăn\nĐồ treo tường sau (gfx/interior.js: drawWallDecor): { cột x: loại }, cột lẻ (1.5) là giữa hai cột\nĐứng trước đồ đạc bấm Enter: lời mô tả (cùng cơ chế với biển báo)\nchỗ đứng khi vừa vào nhà\nbước lên thảm E thì ra chỗ này"
+  },
+  {
+   "name": "order",
+   "type": "int",
+   "value": 20
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "value": "Nhà của bạn – Tầng 1"
+  },
+  {
+   "name": "indoor",
+   "type": "bool",
+   "value": true
+  },
+  {
+   "name": "theme",
+   "type": "string",
+   "value": "playerHome"
+  },
+  {
+   "name": "fallback",
+   "type": "string",
+   "value": "#"
+  },
+  {
+   "name": "foyer",
+   "type": "bool",
+   "value": true
+  },
+  {
+   "name": "rugs[]",
+   "type": "string",
+   "value": "[[3,4,8,7,\"#b82c2c\",\"#7a1418\",\"octagon\"]]"
+  },
+  {
+   "name": "wallDecor.1.5",
+   "type": "string",
+   "value": "awning"
+  },
+  {
+   "name": "wallDecor.11.75",
+   "type": "string",
+   "value": "awning"
+  },
+  {
+   "name": "exit.to",
+   "type": "string",
+   "value": "route1"
+  },
+  {
+   "name": "exit.x",
+   "type": "int",
+   "value": 3
+  },
+  {
+   "name": "exit.y",
+   "type": "int",
+   "value": 15
+  }
+ ],
+ "renderorder": "right-down",
+ "tiledversion": "1.11.2",
+ "tileheight": 16,
+ "tilesets": [
+  {
+   "firstgid": 1,
+   "source": "../tilesets/indoor.tsj"
+  }
+ ],
+ "tilewidth": 16,
+ "type": "map",
+ "version": "1.10",
+ "width": 15
+}

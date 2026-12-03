@@ -1,0 +1,503 @@
+{
+ "compressionlevel": -1,
+ "height": 12,
+ "infinite": false,
+ "layers": [
+  {
+   "data": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    5,
+    2,
+    2,
+    2,
+    3,
+    4,
+    4,
+    2,
+    2,
+    37,
+    37,
+    3,
+    2,
+    2,
+    2,
+    5,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    6,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    40,
+    37,
+    37,
+    40,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    40,
+    37,
+    37,
+    40,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    37,
+    37,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    9,
+    9,
+    2,
+    2,
+    2,
+    2,
+    2,
+    37,
+    37
+   ],
+   "height": 12,
+   "id": 1,
+   "name": "tiles",
+   "opacity": 1,
+   "type": "tilelayer",
+   "visible": true,
+   "width": 16,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 2,
+   "name": "props",
+   "objects": [
+    {
+     "height": 16,
+     "id": 1,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 16,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "mapPoster"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 2,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 112,
+     "y": 16,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "tv"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 3,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 144,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "sideDesk"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 4,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 128,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "roundTable"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 5,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 128,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "roundTable"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 3,
+   "name": "signs",
+   "objects": [
+    {
+     "height": 16,
+     "id": 7,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 128,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn kính tròn. Có ai bỏ quên tờ tạp chí Pokémon trên bàn."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 8,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 128,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn kính tròn. Có ai bỏ quên tờ tạp chí Pokémon trên bàn."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 9,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 128,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn kính tròn. Có ai bỏ quên tờ tạp chí Pokémon trên bàn."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 10,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 128,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn kính tròn. Có ai bỏ quên tờ tạp chí Pokémon trên bàn."
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 4,
+   "name": "points",
+   "objects": [
+    {
+     "height": 16,
+     "id": 6,
+     "name": "emblem",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 96
+    },
+    {
+     "height": 16,
+     "id": 11,
+     "name": "entry",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 112,
+     "y": 160
+    },
+    {
+     "height": 16,
+     "id": 12,
+     "name": "heal",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 112,
+     "y": 64,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "up"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "nextlayerid": 5,
+ "nextobjectid": 13,
+ "orientation": "orthogonal",
+ "properties": [
+  {
+   "name": "note",
+   "type": "string",
+   "value": "Pokémon Center (16x12): quầy chữ U đỏ ở giữa, bên trong có máy hồi phục, Y tá Joy (x 7) và Chansey (x 8, data/npcs.js),\ntủ phụ; TV treo trên tường sau quầy, bản đồ vùng treo bên trái. Máy PC dạng trụ cạnh góc quầy bên phải, logo tròn trên sàn\ntrước quầy, hai góc sau có chậu cây, hai bộ bàn tròn kèm ghế đẩu hai bên phía dưới (chỗ ngồi chờ), hai góc dưới vát chéo,\nthảm cửa ra 2 ô ở giữa. Một tầng duy nhất: không có thang cuốn hay tầng hầm. Đồ đạc lớn vẽ theo props (gfx/props.js)"
+  },
+  {
+   "name": "order",
+   "type": "int",
+   "value": 70
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "value": "Pokémon Center"
+  },
+  {
+   "name": "indoor",
+   "type": "bool",
+   "value": true
+  },
+  {
+   "name": "theme",
+   "type": "string",
+   "value": "center"
+  },
+  {
+   "name": "fallback",
+   "type": "string",
+   "value": "#"
+  },
+  {
+   "name": "chamfer",
+   "type": "int",
+   "value": 2
+  }
+ ],
+ "renderorder": "right-down",
+ "tiledversion": "1.11.2",
+ "tileheight": 16,
+ "tilesets": [
+  {
+   "firstgid": 1,
+   "source": "../tilesets/indoor.tsj"
+  }
+ ],
+ "tilewidth": 16,
+ "type": "map",
+ "version": "1.10",
+ "width": 16
+}

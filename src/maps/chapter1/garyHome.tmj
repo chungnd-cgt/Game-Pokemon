@@ -1,0 +1,820 @@
+{
+ "compressionlevel": -1,
+ "height": 11,
+ "infinite": false,
+ "layers": [
+  {
+   "data": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    35,
+    3,
+    3,
+    8,
+    2,
+    11,
+    11,
+    2,
+    37,
+    37,
+    37,
+    2,
+    2,
+    31,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    33,
+    12,
+    12,
+    34,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    33,
+    12,
+    12,
+    34,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    9,
+    9,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "height": 11,
+   "id": 1,
+   "name": "tiles",
+   "opacity": 1,
+   "type": "tilelayer",
+   "visible": true,
+   "width": 15,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 2,
+   "name": "props",
+   "objects": [
+    {
+     "height": 16,
+     "id": 1,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "tallFridge"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 2,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "kitchen"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 3,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "drawers"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 4,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "tvStand"
+      },
+      {
+       "name": "alt",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 5,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "fireplace"
+      },
+      {
+       "name": "alt",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 6,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "stairMat"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 7,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "stairsUp"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 8,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 80,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "clothTable"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 9,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 64,
+     "y": 80,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "diningStool"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 10,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 64,
+     "y": 96,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "diningStool"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 11,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 112,
+     "y": 80,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "diningStool"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 12,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 112,
+     "y": 96,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "diningStool"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 3,
+   "name": "warps",
+   "objects": [
+    {
+     "height": 16,
+     "id": 13,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 32,
+     "properties": [
+      {
+       "name": "to",
+       "type": "string",
+       "value": "garyHome2f"
+      },
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 12
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "left"
+      },
+      {
+       "name": "enter",
+       "type": "string",
+       "value": "right"
+      },
+      {
+       "name": "stairs",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 4,
+   "name": "signs",
+   "objects": [
+    {
+     "height": 16,
+     "id": 14,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Tủ lạnh dán đầy ảnh Gary chụp với Pokémon."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 15,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bồn rửa bát. Cốc của Gary in hình Pokémon hệ Rồng."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 16,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Chị Đào đang hầm món gì đó, thơm cả nhà."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 17,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Tủ ngăn kéo: \"Cẩm nang trở thành Nhà vô địch\", \"Bí kíp luyện Pokémon\"... đều của Gary."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 18,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "TV đang chiếu trận đấu Liên minh Pokémon."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 19,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "TV đang chiếu trận đấu Liên minh Pokémon."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 20,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Lò sưởi ốp đá xám, lửa cháy đều. Trên bệ có cúp nhỏ Gary thắng hồi bé."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 21,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 144,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Lò sưởi ốp đá xám, lửa cháy đều. Trên bệ có cúp nhỏ Gary thắng hồi bé."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 22,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 160,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Lò sưởi ốp đá xám, lửa cháy đều. Trên bệ có cúp nhỏ Gary thắng hồi bé."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 23,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 80,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn ăn trải khăn caro. Tách trà của chị Đào còn bốc khói."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 24,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 96,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn ăn trải khăn caro. Tách trà của chị Đào còn bốc khói."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 25,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 80,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn ăn trải khăn caro. Tách trà của chị Đào còn bốc khói."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 26,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 96,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Bàn ăn trải khăn caro. Tách trà của chị Đào còn bốc khói."
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 5,
+   "name": "points",
+   "objects": [
+    {
+     "height": 16,
+     "id": 27,
+     "name": "entry",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 64,
+     "y": 144
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "nextlayerid": 6,
+ "nextobjectid": 28,
+ "orientation": "orthogonal",
+ "properties": [
+  {
+   "name": "note",
+   "type": "string",
+   "value": "Nhà Gary 2 tầng, tầng 1 (15x11): bố trí như nhà bạn nhưng sàn gỗ ván, TV kệ đen, lò sưởi đá xám, thảm bát giác vàng rêu.\nChị Đào (chị gái Gary, biết tin Gary đang ở đâu) ngồi ghế đẩu dưới bên trái bàn ăn. Tầng 2 là phòng của Gary"
+  },
+  {
+   "name": "notes",
+   "type": "string",
+   "value": "hàng cửa ra lát gạch xám"
+  },
+  {
+   "name": "order",
+   "type": "int",
+   "value": 40
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "value": "Nhà Gary – Tầng 1"
+  },
+  {
+   "name": "indoor",
+   "type": "bool",
+   "value": true
+  },
+  {
+   "name": "theme",
+   "type": "string",
+   "value": "garyHome"
+  },
+  {
+   "name": "fallback",
+   "type": "string",
+   "value": "#"
+  },
+  {
+   "name": "foyer",
+   "type": "bool",
+   "value": true
+  },
+  {
+   "name": "rugs[]",
+   "type": "string",
+   "value": "[[3,4,8,7,\"#a8a030\",\"#6a6418\",\"octagon\"]]"
+  },
+  {
+   "name": "wallDecor.1.5",
+   "type": "string",
+   "value": "awning"
+  },
+  {
+   "name": "wallDecor.11.75",
+   "type": "string",
+   "value": "awning"
+  }
+ ],
+ "renderorder": "right-down",
+ "tiledversion": "1.11.2",
+ "tileheight": 16,
+ "tilesets": [
+  {
+   "firstgid": 1,
+   "source": "../tilesets/indoor.tsj"
+  }
+ ],
+ "tilewidth": 16,
+ "type": "map",
+ "version": "1.10",
+ "width": 15
+}

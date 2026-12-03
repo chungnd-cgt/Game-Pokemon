@@ -1,8 +1,8 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { ENCOUNTERS } from '../src/data/encounters.js';
-import { MAPS } from '../src/data/map.js';
-import { NPCS, TRAINERS } from '../src/data/npcs.js';
+import { ENCOUNTERS } from '../src/data/encounters.ts';
+import { MAPS } from '../src/data/map.ts';
+import { NPCS, TRAINERS } from '../src/data/npcs.ts';
 
 // Mở rộng bản đồ phần ch3: Tuyến đường 4 (Đồng Gió Lúa), 5 (Bãi Đá Trạm Điện), 6 (Ven Hồ Gương)
 

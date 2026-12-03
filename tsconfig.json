@@ -1,0 +1,24 @@
+{
+  // Kiểm tra kiểu TypeScript: npm run typecheck (bản build chạy kiểm tra này trước, có lỗi kiểu thì không build).
+  // Toàn bộ src/ là TypeScript kiểm tra chặt (strict); allowJs tắt: không thêm file .js mới vào src/.
+  // Vite / Vitest tự dịch .ts khi chạy, tsc chỉ kiểm tra (noEmit).
+  // Field của class khai báo bằng `declare` (vd `declare map: GameMap;`), KHÔNG dùng `map!: GameMap`: target ES2022 bật
+  // useDefineForClassFields, khai báo không có declare sinh thêm `this.map = undefined` lúc tạo object (đổi cách chạy)
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "strict": true,
+    "noEmit": true,
+    // import ghi rõ đuôi .ts (import { MAPS } from './map.ts'): Vite, Vitest và Node đều hiểu, không phải đoán đuôi file
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}

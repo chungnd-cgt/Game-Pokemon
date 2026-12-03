@@ -1,8 +1,8 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { ENCOUNTERS } from '../src/data/encounters.js';
-import { MAPS } from '../src/data/map.js';
-import { NPCS, TRAINERS } from '../src/data/npcs.js';
+import { ENCOUNTERS } from '../src/data/encounters.ts';
+import { MAPS } from '../src/data/map.ts';
+import { NPCS, TRAINERS } from '../src/data/npcs.ts';
 
 // Mở rộng Tuyến đường 7 (Đồi Đất Sét), 8 (Hẻm Núi Đá), 9 (Rừng Tre ven suối)
 const D = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };

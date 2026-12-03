@@ -1,0 +1,549 @@
+{
+ "columns": 8,
+ "image": "outdoor.png",
+ "imageheight": 80,
+ "imagewidth": 128,
+ "margin": 0,
+ "name": "outdoor",
+ "properties": [
+  {
+   "name": "set",
+   "type": "string",
+   "value": "outdoor"
+  }
+ ],
+ "spacing": 0,
+ "tilecount": 35,
+ "tiledversion": "1.11.2",
+ "tileheight": 16,
+ "tiles": [
+  {
+   "id": 0,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "T"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cây (khối 2x2, toạ độ chẵn)"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "."
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cỏ"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "f"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Hoa"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "g"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cỏ cao (gặp Pokémon)"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "G"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cỏ rậm (gặp Pokémon)"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "w"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Nước"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "="
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Đường"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "s"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Biển báo"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "R"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Vách đá"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "C"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cửa hang"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "p"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Ruộng lúa"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "l"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cột đèn lồng"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "b"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cầu gỗ"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "K"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Lò gốm"
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "j"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Chum gốm"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "L"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Ao sen"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "n"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cây thông phủ tuyết"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "d"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cát"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "h"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Bụi lá"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "H"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Hàng rào gỗ"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "v"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Gờ đất (nhảy xuống)"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "<"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Gờ đất (nhảy sang trái)"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": ">"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Gờ đất (nhảy sang phải)"
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "J"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Góc gờ đất"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "a"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Sân đất nện"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "u"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Thùng rác"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "k"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Gốc cây"
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "Q"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Đèn đường đôi"
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "P"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Bồn hoa"
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "e"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Bờ cây xén thấp"
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "E"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Ghế công viên (2 ô ngang)"
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "X"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Khúc gỗ đổ (2 ô ngang)"
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "O"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cây tán tròn (khối 2x2)"
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "Y"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cây hoa anh đào (ô gốc)"
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "properties": [
+    {
+     "name": "char",
+     "type": "string",
+     "value": "M"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "value": "Cột đèn có hộp thư"
+    }
+   ]
+  }
+ ],
+ "tilewidth": 16,
+ "type": "tileset",
+ "version": "1.10"
+}

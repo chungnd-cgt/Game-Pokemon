@@ -1,7 +1,7 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { BAG_POCKETS, ITEMS, pocketOf } from '../src/data/items.js';
-import { bagItems, matchesQuery, pocketCounts, searchKey } from '../src/ui/bagSearch.js';
+import { BAG_POCKETS, ITEMS, pocketOf } from '../src/data/items.ts';
+import { bagItems, matchesQuery, pocketCounts, searchKey } from '../src/ui/bagSearch.ts';
 
 const bag = { potion: 3, superPotion: 1, ball: 10, greatBall: 2, oranBerry: 4, bicycle: 1, rareCandy: 0 };
 const count = (id) => bag[id] ?? 0;

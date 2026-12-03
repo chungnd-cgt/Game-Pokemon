@@ -14,8 +14,8 @@
 // <slug>-moves-8.html do script này tải) nên chạy lại không phải tải lại.
 //
 // Kết quả: { slug: { levelUp: [[cấp, id chiêu], ...], evolution: [id chiêu học khi tiến hoá], evolutionGame } }
-// id chiêu = tên trên pokemondb viết kiểu camelCase ('air-slash' -> 'airSlash'), khớp id trong src/data/moves.js.
-// Chiêu chưa có trong moves.js vẫn được ghi ở đây; src/data/monsters.js tự bỏ qua cho tới khi thêm chiêu đó.
+// id chiêu = tên trên pokemondb viết kiểu camelCase ('air-slash' -> 'airSlash'), khớp id trong src/data/moves.ts.
+// Chiêu chưa có trong moves.js vẫn được ghi ở đây; src/data/monsters.ts tự bỏ qua cho tới khi thêm chiêu đó.
 
 import fs from 'node:fs/promises';
 import path from 'node:path';

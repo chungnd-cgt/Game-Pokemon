@@ -1,10 +1,10 @@
 # Sprite Pokémon
 
-Thả file PNG vào thư mục này, tên file trùng với id trong `src/data/monsters.js`. **Chỉ cần 1 ảnh mặt trước**
+Thả file PNG vào thư mục này, tên file trùng với id trong `src/data/monsters.ts`. **Chỉ cần 1 ảnh mặt trước**
 (nhìn trực diện, như ảnh Pokémon đối thủ trong game gốc: mặt hơi quay sang trái), vd `charmander.png`. Game tự làm phần còn lại:
 
 - Pokémon đối thủ, màn chọn khởi đầu, đội hình, Pokédex...: ảnh mặt trước giữ nguyên
-- Hình LƯNG tự tạo từ ảnh mặt trước (`gfx/pixel.js: autoBackView`): tô lại phần thân bằng màu thân (mất mắt, miệng, bụng),
+- Hình LƯNG tự tạo từ ảnh mặt trước (`gfx/pixel.ts: autoBackView`): tô lại phần thân bằng màu thân (mất mắt, miệng, bụng),
   giữ viền và phần chìa ra khác màu (lửa đuôi, cánh...), lật ngang. Dùng cho Pokémon của mình khi đánh (quay về phía đối thủ)
   và khi Pokémon đi theo đi lên trên
 - Pokémon đi theo: đi xuống mặt trước, đi lên hình lưng, đi trái mặt trước, đi phải mặt trước lật ngang

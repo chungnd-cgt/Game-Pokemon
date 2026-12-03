@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 
 // errorPayload.js dùng location / navigator / innerWidth của trình duyệt: giả lập tối thiểu
@@ -7,7 +7,7 @@ globalThis.navigator ??= { userAgent: 'node-test' };
 globalThis.innerWidth = 844;
 globalThis.innerHeight = 390;
 globalThis.devicePixelRatio = 3;
-const { errorPayload, scrub } = await import('../src/online/errorPayload.js');
+const { errorPayload, scrub } = await import('../src/online/errorPayload.ts');
 
 test('nhật ký lỗi: bỏ email, token và tham số đường dẫn khỏi nội dung gửi lên', () => {
   assert.equal(scrub('Không gửi được cho an.nguyen+1@mail.com'), 'Không gửi được cho <email>');

@@ -1,9 +1,9 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { MAPS } from '../src/data/map.js';
-import { NPCS, TRAINERS } from '../src/data/npcs.js';
-import { BLOSSOM_CANOPY, DECOR_BLOCKS, DECOR_CHARS, OUTDOOR_TILES, decorBlocks, lanternGarlands } from '../src/data/tiles.js';
-import { STORY_NPCS } from '../src/story/chapter1.js';
+import { MAPS } from '../src/data/map.ts';
+import { NPCS, TRAINERS } from '../src/data/npcs.ts';
+import { BLOSSOM_CANOPY, DECOR_BLOCKS, DECOR_CHARS, OUTDOOR_TILES, decorBlocks, lanternGarlands } from '../src/data/tiles.ts';
+import { STORY_NPCS } from '../src/story/chapter1.ts';
 
 // Đồ trang trí ngoài trời (ghế, thùng rác, đèn đường, gốc cây, khúc gỗ, cây tán tròn, cây hoa anh đào, bồn hoa,
 // bờ cây xén, sân đất): đủ khối, không chắn lối đi / cửa / NPC / vật phẩm, bản đồ vẫn liền mạch như khi chưa trang trí

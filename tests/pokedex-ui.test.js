@@ -1,9 +1,9 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { ENCOUNTERS } from '../src/data/encounters.js';
-import { MAPS } from '../src/data/map.js';
-import { DEX } from '../src/data/pokedex.js';
-import { RADAR_STATS, dexLocations, dexMoves, filterDex, levelText, metric, radarPoint } from '../src/ui/dex/dexData.js';
+import { ENCOUNTERS } from '../src/data/encounters.ts';
+import { MAPS } from '../src/data/map.ts';
+import { DEX } from '../src/data/pokedex.ts';
+import { RADAR_STATS, dexLocations, dexMoves, filterDex, levelText, metric, radarPoint } from '../src/ui/dex/dexData.ts';
 
 test('Pokédex: lọc ẩn loài chưa gặp, tìm theo số và theo tên (không lộ tên loài chưa gặp)', () => {
   const seen = new Set([1, 4, 25, 129]);

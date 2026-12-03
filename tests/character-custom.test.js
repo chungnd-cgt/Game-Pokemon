@@ -1,11 +1,11 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { LOOKS, PLAYER_BASE_LOOKS } from '../src/data/characterLooks.js';
+import { LOOKS, PLAYER_BASE_LOOKS } from '../src/data/characterLooks.ts';
 import {
   CUSTOM_ROWS, DEFAULT_CUSTOM, EYE_COLORS, HAIR_COLORS, HAIR_STYLES, LEGACY_CUSTOM, OUTFITS, SKIN_TONES,
   currentLook, normalizeCustom, switchGender, optionIds, optionInfo, randomCustom, resolveLook, stepOption,
-} from '../src/data/playerCustom.js';
-import { BIKE_H, BIKE_W, DIRS, HAIR_STYLE_IDS, LH, LW, PLAYER_FRAMES, bikerPixels, characterPixels } from '../src/gfx/playerArt.js';
+} from '../src/data/playerCustom.ts';
+import { BIKE_H, BIKE_W, DIRS, HAIR_STYLE_IDS, LH, LW, PLAYER_FRAMES, bikerPixels, characterPixels } from '../src/gfx/playerArt.ts';
 
 const GENDERS = ['male', 'female'];
 const HEX = /^#[0-9a-f]{6}$/;
@@ -213,8 +213,8 @@ test('đổi lựa chọn bằng ◀ ▶ vòng tròn; mã lạ / thiếu thì v�
 test('lưu / tải giữ nguyên diện mạo; bản lưu cũ chưa có diện mạo thì giữ diện mạo cũ', async () => {
   const store = new Map();
   globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
-  const { saveGame, loadGame, saveSummary, deleteSave } = await import('../src/game/save.js');
-  const { resetState, state } = await import('../src/game/state.js');
+  const { saveGame, loadGame, saveSummary, deleteSave } = await import('../src/game/save.ts');
+  const { resetState, state } = await import('../src/game/state.ts');
   try {
     deleteSave();
     resetState();

@@ -1,11 +1,11 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { SPECIES, STARTERS } from '../src/data/monsters.js';
-import { DEX } from '../src/data/pokedex.js';
-import { ENCOUNTERS } from '../src/data/encounters.js';
-import { MOVES } from '../src/data/moves.js';
-import { ITEMS } from '../src/data/items.js';
-import { createMonster } from '../src/game/monster.js';
+import { SPECIES, STARTERS } from '../src/data/monsters.ts';
+import { DEX } from '../src/data/pokedex.ts';
+import { ENCOUNTERS } from '../src/data/encounters.ts';
+import { MOVES } from '../src/data/moves.ts';
+import { ITEMS } from '../src/data/items.ts';
+import { createMonster } from '../src/game/monster.ts';
 
 // Loài không có ngoài tự nhiên: hồi sinh từ hoá thạch hoặc gặp trong nhiệm vụ cốt truyện sau khi vô địch
 const FOSSILS = ['omanyte', 'kabuto', 'aerodactyl'];

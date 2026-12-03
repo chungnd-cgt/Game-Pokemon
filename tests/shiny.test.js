@@ -1,8 +1,8 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { SPECIES } from '../src/data/monsters.js';
-import { SHINY } from '../src/data/shiny.js';
+import { SPECIES } from '../src/data/monsters.ts';
+import { SHINY } from '../src/data/shiny.ts';
 
 const svgOf = (id) => new URL(`../src/assets/pokemon-svg/${id}.svg`, import.meta.url);
 const isColor = (v) => Number.isInteger(v) && v >= 0 && v <= 0xffffff;

@@ -1,11 +1,11 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { ENCOUNTERS } from '../src/data/encounters.js';
-import { MAPS } from '../src/data/map.js';
-import { NPCS, TRAINERS } from '../src/data/npcs.js';
-import { hasFlag, resetState, setFlag } from '../src/game/state.js';
-import { STORY_NPCS } from '../src/story/chapter1.js';
-import { VILLAGE_NPCS, houseKnock, villageDone, villageGate, villageObjective } from '../src/story/villages.js';
+import { ENCOUNTERS } from '../src/data/encounters.ts';
+import { MAPS } from '../src/data/map.ts';
+import { NPCS, TRAINERS } from '../src/data/npcs.ts';
+import { hasFlag, resetState, setFlag } from '../src/game/state.ts';
+import { STORY_NPCS } from '../src/story/chapter1.ts';
+import { VILLAGE_NPCS, houseKnock, villageDone, villageGate, villageObjective } from '../src/story/villages.ts';
 
 // Khu phụ quanh làng 6-8 (data/mapsVillageAreasB.js): Mỏ Đá Vách Núi, Nghĩa Trang Rừng Trúc, Đèo Tuyết
 

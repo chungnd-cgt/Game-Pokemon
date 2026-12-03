@@ -1,19 +1,19 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
-import { effectiveSpeed, evYieldFor, expShares } from '../src/battle/formulas.js';
-import { ITEMS } from '../src/data/items.js';
-import { ENCOUNTERS } from '../src/data/encounters.js';
-import { MAPS } from '../src/data/map.js';
-import { SPECIES } from '../src/data/monsters.js';
-import { createMonster } from '../src/game/monster.js';
+import { effectiveSpeed, evYieldFor, expShares } from '../src/battle/formulas.ts';
+import { ITEMS } from '../src/data/items.ts';
+import { ENCOUNTERS } from '../src/data/encounters.ts';
+import { MAPS } from '../src/data/map.ts';
+import { SPECIES } from '../src/data/monsters.ts';
+import { createMonster } from '../src/game/monster.ts';
 import {
   PASS_MARKS, SAFARI, TICKET_MARKS, ballAllowed, ballRule, buyEffortTicket, buyPass, buyZoneTicket, crossedMark, effortOpen,
   effortPrice, formatLeft, markLabel, normalizeSafari, vnDay, zoneLeft, zoneOpen,
-} from '../src/game/safari.js';
-import { resetState, state } from '../src/game/state.js';
-import { questMissing } from '../src/story/quests.js';
+} from '../src/game/safari.ts';
+import { resetState, state } from '../src/game/state.ts';
+import { questMissing } from '../src/story/quests.ts';
 
 const MIN = 60 * 1000;
 const HOUR = 60 * MIN;

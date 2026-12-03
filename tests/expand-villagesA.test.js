@@ -1,11 +1,11 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { ENCOUNTERS } from '../src/data/encounters.js';
-import { MAPS } from '../src/data/map.js';
-import { NPCS, TRAINERS } from '../src/data/npcs.js';
-import { addItem, itemCount, resetState, setFlag, state } from '../src/game/state.js';
-import { STORY_NPCS, objectVisible } from '../src/story/chapter1.js';
-import { houseKnock, villageDone, villageGate, villageObjective } from '../src/story/villages.js';
+import { ENCOUNTERS } from '../src/data/encounters.ts';
+import { MAPS } from '../src/data/map.ts';
+import { NPCS, TRAINERS } from '../src/data/npcs.ts';
+import { addItem, itemCount, resetState, setFlag, state } from '../src/game/state.ts';
+import { STORY_NPCS, objectVisible } from '../src/story/chapter1.ts';
+import { houseKnock, villageDone, villageGate, villageObjective } from '../src/story/villages.ts';
 
 // Khu phụ quanh 4 làng (phần villagesA): nơi diễn ra nhiệm vụ của làng
 const AREAS = [
@@ -92,7 +92,7 @@ test('Đồng Cối Xay: Oddish chắn cầu đông, Bellsprout chắn lối xu�
   assert.ok(back < reach(free, gloom) - 20, `đường tắt về (${back} bước)`);
   // Anh Cốm nằm cạnh Gloom trước kho thóc cũ (nhà không vào được)
   const barn = m.buildings[0];
-  assert.equal(barn.to, null);
+  assert.ok(!barn.to, 'kho thóc không có cửa vào');
   assert.deepEqual([barn.door.x, barn.door.y + 1], gloom, 'Gloom canh ngay trước cửa kho');
   assert.ok(Math.abs(npc('v2-com').x - gloom[0]) + Math.abs(npc('v2-com').y - gloom[1]) <= 3);
   // Nhánh cụt có vật phẩm: vật phẩm nào cũng tới nhặt được

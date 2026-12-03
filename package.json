@@ -5,11 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "test": "node --test",
+    "test": "node scripts/vitest.mjs",
     "gen:anticheat": "node scripts/gen-anticheat-sql.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
+    "tiled:tilesets": "node scripts/tiled-tilesets.mjs",
+    "bake": "node scripts/bake-textures.mjs"
   },
   "dependencies": {
     "@fontsource/nunito": "^5.3.0",
@@ -19,7 +22,10 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.16",
     "@playwright/test": "^1.65.1",
+    "@types/node": "^20.19.43",
     "javascript-obfuscator": "^4.1.1",
-    "vite": "^8.3.5"
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5",
+    "vitest": "^4.1.12"
   }
 }

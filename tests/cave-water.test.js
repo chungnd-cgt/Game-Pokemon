@@ -1,13 +1,13 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { ENCOUNTERS } from '../src/data/encounters.js';
-import { MAPS, resumePosition } from '../src/data/map.js';
-import { SPECIES } from '../src/data/monsters.js';
-import { NPCS, TRAINERS } from '../src/data/npcs.js';
-import { CAVE_TILES } from '../src/data/tiles.js';
-import { STORY_NPCS } from '../src/story/chapter1.js';
-import { LEGENDS } from '../src/story/postgame.js';
-import { dexLocations } from '../src/ui/dex/dexData.js';
+import { ENCOUNTERS } from '../src/data/encounters.ts';
+import { MAPS, resumePosition } from '../src/data/map.ts';
+import { SPECIES } from '../src/data/monsters.ts';
+import { NPCS, TRAINERS } from '../src/data/npcs.ts';
+import { CAVE_TILES } from '../src/data/tiles.ts';
+import { STORY_NPCS } from '../src/story/chapter1.ts';
+import { LEGENDS } from '../src/story/postgame.ts';
+import { dexLocations } from '../src/ui/dex/dexData.ts';
 
 // Nước ngầm trong hang (ô w của CAVE_TILES): hồ / suối ngầm lướt nước và câu cá được, có đồ trên cồn / hốc đá chỉ lướt
 // nước mới tới (vật phẩm ghi surf: true). Đường chính qua hang vẫn đi bộ được (Surf chỉ có sau Gym Sông Nước)

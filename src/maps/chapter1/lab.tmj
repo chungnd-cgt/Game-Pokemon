@@ -1,0 +1,1093 @@
+{
+ "compressionlevel": -1,
+ "height": 12,
+ "infinite": false,
+ "layers": [
+  {
+   "data": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    8,
+    37,
+    37,
+    37,
+    37,
+    37,
+    37,
+    37,
+    38,
+    37,
+    37,
+    8,
+    37,
+    37,
+    2,
+    37,
+    37,
+    37,
+    40,
+    2,
+    2,
+    2,
+    2,
+    40,
+    2,
+    2,
+    2,
+    2,
+    2,
+    37,
+    37,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    37,
+    37,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    39,
+    39,
+    39,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    37,
+    37,
+    37,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    37,
+    37,
+    37,
+    37,
+    37,
+    37,
+    37,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    37,
+    37,
+    37,
+    37,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    9,
+    9,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "height": 12,
+   "id": 1,
+   "name": "tiles",
+   "opacity": 1,
+   "type": "tilelayer",
+   "visible": true,
+   "width": 14,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 2,
+   "name": "props",
+   "objects": [
+    {
+     "height": 16,
+     "id": 1,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "cabinet"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 2,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "server"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 3,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "desk"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 4,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "displayCase"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 5,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 144,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "bigComputer"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 6,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "locker"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 7,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "locker"
+      },
+      {
+       "name": "alt",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 8,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 48,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "healPod"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 9,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 128,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "scanBed"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 10,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 128,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "scanBed"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 11,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 160,
+     "y": 128,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "scanBed"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 12,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 128,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "scanBed"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 3,
+   "name": "objects",
+   "objects": [
+    {
+     "height": 16,
+     "id": 13,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 144,
+     "y": 80,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "starter"
+      },
+      {
+       "name": "species",
+       "type": "string",
+       "value": "bulbasaur"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 14,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 160,
+     "y": 80,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "starter"
+      },
+      {
+       "name": "species",
+       "type": "string",
+       "value": "charmander"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 15,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 176,
+     "y": 80,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "starter"
+      },
+      {
+       "name": "species",
+       "type": "string",
+       "value": "squirtle"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 16,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "starter"
+      },
+      {
+       "name": "species",
+       "type": "string",
+       "value": "pikachu"
+      },
+      {
+       "name": "mark",
+       "type": "string",
+       "value": "bolt"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 17,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 32,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "decor"
+      },
+      {
+       "name": "look",
+       "type": "string",
+       "value": "pokedex"
+      },
+      {
+       "name": "dy",
+       "type": "int",
+       "value": -12
+      },
+      {
+       "name": "until",
+       "type": "string",
+       "value": "gotPokedex"
+      },
+      {
+       "name": "lines[]",
+       "type": "string",
+       "value": "[\"Trong tủ kính là một chiếc Pokédex đời mới. Giáo sư Oak đang chuẩn bị nó cho ai đó.\"]"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 4,
+   "name": "signs",
+   "objects": [
+    {
+     "height": 16,
+     "id": 18,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Kệ đầy sách nghiên cứu về Pokémon. Cuốn nào cũng dày cộp."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 19,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 176,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "\"Sự tiến hoá của Pokémon\" — tác giả: Giáo sư Oak."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 20,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Máy in đang in dở một xấp dữ liệu Pokédex."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 21,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Máy chủ lưu dữ liệu Pokédex. Đèn xanh nhấp nháy liên tục."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 22,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Màn hình máy tính hiện bảng chỉ số của rất nhiều Pokémon."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 23,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 64,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Màn hình máy tính hiện bảng chỉ số của rất nhiều Pokémon."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 24,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 80,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Tủ kính trưng bày, giá đỡ ở giữa dành cho những thiết bị quý của Giáo sư Oak."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 25,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Tủ kính trưng bày, giá đỡ ở giữa dành cho những thiết bị quý của Giáo sư Oak."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 26,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 112,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Tủ kính trưng bày, giá đỡ ở giữa dành cho những thiết bị quý của Giáo sư Oak."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 27,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 144,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Máy tính lớn đang phân tích sóng năng lượng của Pokémon."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 28,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 160,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Máy tính lớn đang phân tích sóng năng lượng của Pokémon."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 29,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Tủ bảo quản mẫu vật. Lạnh buốt!"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 30,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 32,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Tủ bảo quản mẫu vật. Lạnh buốt!"
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 31,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 80,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Máy hồi phục của phòng thí nghiệm. Buồng kính phát sáng xanh dịu."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 32,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 80,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Máy hồi phục của phòng thí nghiệm. Buồng kính phát sáng xanh dịu."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 33,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 80,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Máy hồi phục của phòng thí nghiệm. Buồng kính phát sáng xanh dịu."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 34,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 0,
+     "y": 144,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Buồng chăm sóc Pokémon. Bên trong ấm áp và yên tĩnh."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 35,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 144,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Buồng chăm sóc Pokémon. Bên trong ấm áp và yên tĩnh."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 36,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 144,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Buồng chăm sóc Pokémon. Bên trong ấm áp và yên tĩnh."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 37,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 144,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Buồng chăm sóc Pokémon. Bên trong ấm áp và yên tĩnh."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 38,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 160,
+     "y": 144,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Buồng chăm sóc Pokémon. Bên trong ấm áp và yên tĩnh."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 39,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 176,
+     "y": 144,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Buồng chăm sóc Pokémon. Bên trong ấm áp và yên tĩnh."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 40,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 192,
+     "y": 144,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Buồng chăm sóc Pokémon. Bên trong ấm áp và yên tĩnh."
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 41,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 144,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Buồng chăm sóc Pokémon. Bên trong ấm áp và yên tĩnh."
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 5,
+   "name": "points",
+   "objects": [
+    {
+     "height": 16,
+     "id": 42,
+     "name": "entry",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 160
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "nextlayerid": 6,
+ "nextobjectid": 43,
+ "orientation": "orthogonal",
+ "properties": [
+  {
+   "name": "note",
+   "type": "string",
+   "value": "Phòng thí nghiệm của Giáo sư Oak (14x12): sát tường sau là kệ sách, tủ máy in, máy chủ, bàn máy tính, tủ kính trưng bày,\nbục nhỏ đặt quả bóng Pikachu, máy tính lớn và tủ mẫu vật. Máy hồi phục lục giác lớn bên trái, bàn gỗ mặt vàng đặt ba\nPoké Ball khởi đầu trên thảm xanh bên phải, bốn buồng chăm sóc ở cuối phòng, thảm cửa ra ở giữa.\nĐồ đạc lớn vẽ theo props (gfx/props.js), ô 'g' là chân đồ đạc"
+  },
+  {
+   "name": "notes",
+   "type": "string",
+   "value": "Ba Poké Ball đựng Pokémon khởi đầu trên bàn. Quả thứ tư đựng Pikachu nằm trên bục nhỏ\nsau lưng Giáo sư Oak, bên phải (chỉ chọn được sau khi đã xem và từ chối cả ba con kia)\nPokédex Giáo sư Oak để trong tủ kính, trao cho người chơi rồi thì không còn"
+  },
+  {
+   "name": "order",
+   "type": "int",
+   "value": 60
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "value": "Phòng thí nghiệm Pokémon"
+  },
+  {
+   "name": "indoor",
+   "type": "bool",
+   "value": true
+  },
+  {
+   "name": "theme",
+   "type": "string",
+   "value": "oakLab"
+  },
+  {
+   "name": "fallback",
+   "type": "string",
+   "value": "#"
+  },
+  {
+   "name": "rugs[]",
+   "type": "string",
+   "value": "[[8,4,12,6,\"#4a9a40\",\"#7ac868\",\"round\"]]"
+  }
+ ],
+ "renderorder": "right-down",
+ "tiledversion": "1.11.2",
+ "tileheight": 16,
+ "tilesets": [
+  {
+   "firstgid": 1,
+   "source": "../tilesets/indoor.tsj"
+  }
+ ],
+ "tilewidth": 16,
+ "type": "map",
+ "version": "1.10",
+ "width": 14
+}

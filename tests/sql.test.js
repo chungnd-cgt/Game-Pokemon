@@ -1,9 +1,9 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
-import { createMonster } from '../src/game/monster.js';
-import { TRADE_MIN_BADGES } from '../src/game/trade.js';
+import { createMonster } from '../src/game/monster.ts';
+import { TRADE_MIN_BADGES } from '../src/game/trade.ts';
 
 // Chạy các file SQL của Supabase (supabase/*.sql) trên Postgres thật (PGlite, chạy trong Node) với phần auth giả lập:
 // auth.uid() đọc từ setting test.uid. Kiểm tra giao dịch giữa người chơi và chống gian lận bản lưu.

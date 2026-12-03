@@ -1,0 +1,786 @@
+{
+ "compressionlevel": -1,
+ "height": 19,
+ "infinite": false,
+ "layers": [
+  {
+   "data": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    27,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    27,
+    2,
+    1,
+    27,
+    2,
+    2,
+    1,
+    2,
+    2,
+    27,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    27,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    27,
+    1,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    27,
+    2,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    27,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    27,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    2,
+    27,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    27,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    27,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    9,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "height": 19,
+   "id": 1,
+   "name": "tiles",
+   "opacity": 1,
+   "type": "tilelayer",
+   "visible": true,
+   "width": 17,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 2,
+   "name": "objects",
+   "objects": [],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 3,
+   "name": "pads",
+   "objects": [
+    {
+     "height": 16,
+     "id": 2,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 256,
+     "properties": [
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 12
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 3,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 256,
+     "properties": [
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 14
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 12
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 4,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 176,
+     "properties": [
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 10
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 7
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 5,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 16,
+     "y": 208,
+     "properties": [
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 4
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 16
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 6,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 160,
+     "y": 208,
+     "properties": [
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 7
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 7,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 240,
+     "y": 176,
+     "properties": [
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 12
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 16
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 8,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 96,
+     "y": 96,
+     "properties": [
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 12
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 12
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 9,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 32,
+     "y": 144,
+     "properties": [
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 14
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 9
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 10,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 240,
+     "y": 96,
+     "properties": [
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 8
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 11,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 176,
+     "y": 144,
+     "properties": [
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 8
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 16
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 12,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 144,
+     "y": 96,
+     "properties": [
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 6
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 12
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 13,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 224,
+     "y": 48,
+     "properties": [
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 8
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 16
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 4,
+   "name": "clearedPads",
+   "objects": [
+    {
+     "height": 16,
+     "id": 14,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 48,
+     "y": 256,
+     "properties": [
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 8
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "height": 16,
+     "id": 15,
+     "name": "",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 208,
+     "y": 256,
+     "properties": [
+      {
+       "name": "tx",
+       "type": "int",
+       "value": 8
+      },
+      {
+       "name": "ty",
+       "type": "int",
+       "value": 4
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 5,
+   "name": "points",
+   "objects": [
+    {
+     "height": 16,
+     "id": 1,
+     "name": "entry",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 16,
+     "x": 128,
+     "y": 272
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "nextlayerid": 6,
+ "nextobjectid": 16,
+ "orientation": "orthogonal",
+ "properties": [
+  {
+   "name": "note",
+   "type": "string",
+   "value": "Gym Chùa Cổ: 7 phòng ngăn bằng tường, chỉ nối nhau bằng ô dịch chuyển. Có ô dẫn vào ngõ cụt hoặc về phòng đầu;\nđường đúng: phòng đầu (phải) -> dưới phải -> giữa trái -> giữa phải (khu đông) -> phòng thủ lĩnh.\nPhòng thủ lĩnh có một ô đưa về phòng đầu."
+  },
+  {
+   "name": "notes",
+   "type": "string",
+   "value": "Đã có huy hiệu: hai ô ở phòng đầu đưa thẳng lên phòng thủ lĩnh"
+  },
+  {
+   "name": "order",
+   "type": "int",
+   "value": 680
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "value": "Gym Chùa Cổ"
+  },
+  {
+   "name": "indoor",
+   "type": "bool",
+   "value": true
+  },
+  {
+   "name": "theme",
+   "type": "string",
+   "value": "gymPsychic"
+  },
+  {
+   "name": "fallback",
+   "type": "string",
+   "value": "#"
+  },
+  {
+   "name": "clearLine",
+   "type": "string",
+   "value": "Các ô dịch chuyển ở phòng đầu giờ đưa thẳng lên phòng thủ lĩnh."
+  },
+  {
+   "name": "badge",
+   "type": "string",
+   "value": "psychic"
+  }
+ ],
+ "renderorder": "right-down",
+ "tiledversion": "1.11.2",
+ "tileheight": 16,
+ "tilesets": [
+  {
+   "firstgid": 1,
+   "source": "../tilesets/indoor.tsj"
+  }
+ ],
+ "tilewidth": 16,
+ "type": "map",
+ "version": "1.10",
+ "width": 17
+}
