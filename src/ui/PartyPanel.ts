@@ -5,7 +5,7 @@ import { ITEMS } from '../data/items.ts';
 import { expProgress } from '../game/monster.ts';
 import { PARTY_SIZE, state } from '../game/state.ts';
 import { fitScale, pixelMon } from '../gfx/textures.ts';
-import { GENDER, cssColor, fitText, fixToCamera, hpColor, hudScale, textStyle } from './helpers.ts';
+import { GENDER, HUD_EDGE, cssColor, fitText, fixToCamera, hpColor, hudScale, textStyle } from './helpers.ts';
 import { heldMark } from './heldMark.ts';
 import { withShinyMark } from './shinyMark.ts';
 import type { PointLike, UiScene } from './helpers.ts';
@@ -20,6 +20,8 @@ export interface PartyMarkState {
 /** Màn khác mượn cột (hộp PC): rê chuột / nhấn vào hàng i */
 export interface PartyHooks {
   hover?: (i: number) => void;
+  /** Chuột rời hàng i */
+  out?: (i: number) => void;
   down?: (i: number, p: Phaser.Input.Pointer) => void;
 }
 /** Một hàng đã vẽ */
@@ -44,6 +46,7 @@ const STEP = 54; // khoảng cách giữa hai hàng theo chiều dọc
 const RING = 3; // độ dày vòng HP
 const ICON = 28;
 const ROW_W = 180; // bề ngang hàng (viên thuốc)
+const LEFT = HUD_EDGE; // mép trái hàng: sát mép màn hình
 const ROW_H = 46;
 const DARK = 0x141a2c;
 const DRAG_START = 8; // kéo quá chừng này px mới tính là kéo thả (ít hơn là bấm)
@@ -115,9 +118,9 @@ export class PartyPanel {
     }
   }
 
-  // Tâm chân dung của hàng thứ i (toạ độ ảo, xem helpers.js hudSize); hàng bắt đầu từ x = 16
+  // Tâm chân dung của hàng thứ i (toạ độ ảo, xem helpers.js hudSize); hàng bắt đầu từ x = LEFT
   center(i: number): PointLike {
-    return { x: 16 + ROW_H / 2, y: this.top + ROW_H / 2 + i * STEP };
+    return { x: LEFT + ROW_H / 2, y: this.top + ROW_H / 2 + i * STEP };
   }
 
   // Hàng dưới điểm (px, py) trên màn hình, hoặc -1. withEmpty: tính cả ô trống (trả về chỗ đứng cuối đội = số Pokémon)
@@ -128,7 +131,7 @@ export class PartyPanel {
     const n = withEmpty ? PARTY_SIZE : state.party.length;
     for (let i = 0; i < n; i++) {
       const { y } = this.center(i);
-      if (px >= 12 && px <= 16 + ROW_W + 4 && Math.abs(py - y) <= ROW_H / 2 + 3) return Math.min(i, state.party.length);
+      if (px >= LEFT - 4 && px <= LEFT + ROW_W + 4 && Math.abs(py - y) <= ROW_H / 2 + 3) return Math.min(i, state.party.length);
     }
     return -1;
   }
@@ -195,7 +198,7 @@ export class PartyPanel {
   slot(c: Phaser.GameObjects.Container, mon: Monster, i: number): void {
     const { scene } = this;
     const { x, y } = this.center(i);
-    const left = 16;
+    const left = LEFT;
     const top = y - ROW_H / 2;
     const fainted = mon.hp <= 0;
     const ratio = Math.max(0, Math.min(1, mon.hp / mon.maxHp));
@@ -275,7 +278,10 @@ export class PartyPanel {
       if (this.hooks) this.hooks.hover?.(i);
       else if (!this.press?.ghost) this.setHover(i);
     });
-    zone.on('pointerout', () => !this.hooks && this.hover === i && !this.press?.ghost && this.setHover(-1));
+    zone.on('pointerout', () => {
+      if (this.hooks) this.hooks.out?.(i);
+      else if (this.hover === i && !this.press?.ghost) this.setHover(-1);
+    });
     zone.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, e: Phaser.Types.Input.EventData) => {
       e?.stopPropagation();
       if (this.hooks) this.hooks.down?.(i, p);
@@ -301,7 +307,7 @@ export class PartyPanel {
     const held = mon.heldItem && ITEMS[mon.heldItem] ? `\nĐang cầm: ${ITEMS[mon.heldItem].name}` : '';
     this.tip.setText(`HP ${Math.ceil(ratio * 100)}%${status ? `  •  ${status}` : ''}${held}`);
     const { y } = this.center(i);
-    this.tip.setPosition(16 + ROW_W + 8, y).setVisible(true);
+    this.tip.setPosition(LEFT + ROW_W + 8, y).setVisible(true);
   }
 
   dragMove(p: Phaser.Input.Pointer): void {

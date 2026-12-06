@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { windowScaleFor } from '../game/display.ts';
 import { fixToCamera, followCenter, localX, uiX } from './helpers.ts';
 import type { Pinnable, PointLike, Rect } from './helpers.ts';
 import { directionOf, isConfirm } from './input.ts';
@@ -12,6 +13,9 @@ import type { InputRouter } from './input.ts';
 //  - Nút mở cửa sổ bấm lần nữa thì đóng (WindowManager.toggle)
 //  - Đang có hộp thoại / câu hỏi / bảng chọn (InputRouter đang bị giữ): các cửa sổ bị khoá (lớp chắn trong suốt phủ lên)
 // Mỗi cửa sổ vẽ theo toạ độ khung thiết kế 960x720 trong một container gốc (root); dời cửa sổ là dời root.
+// Màn hình cao hơn 720 thì mọi cửa sổ thu lại (WindowManager.scale, game/display.ts windowScaleFor) cho hiện đúng cỡ
+// điểm ảnh thật như game PC, co quanh điểm giữa cạnh trên của khung (anchorX). Đặt thứ gì ngoài root theo chỗ cửa sổ:
+// win.screen(rect)
 // Đổi toạ độ con trỏ sang toạ độ trong cửa sổ: win.local(p)
 
 /** Tham số tạo cửa sổ nổi */
@@ -22,6 +26,8 @@ export interface FloatWindowOptions {
   onKey?: (e: KeyboardEvent) => unknown;
   onClose?: () => unknown;
   scale?: number;
+  /** Điểm giữ nguyên chỗ khi co cửa sổ, theo bề ngang khung: 0 = mép trái, 0.5 = giữa (mặc định), 1 = mép phải */
+  anchorX?: number;
 }
 
 /** Đối tượng ngoài root đi theo cửa sổ (FloatWindow.followers) */
@@ -42,14 +48,17 @@ export class FloatWindow {
   declare ox: number;
   declare oy: number;
   declare scale: number;
+  /** x (toạ độ thiết kế) giữ nguyên chỗ khi co cửa sổ */
+  declare ax: number;
   declare root: Phaser.GameObjects.Container;
   /** Đang gõ chữ (ô tìm kiếm): cửa sổ nhận cả phím hướng / xác nhận */
   declare typing?: boolean;
 
   // rect: khung cửa sổ { x, y, w, h } theo toạ độ thiết kế • dragRect: vùng kéo (mặc định dải cao 40px trên cùng)
   // onKey(e): phím khi cửa sổ ở trên cùng • onClose(): dọn dẹp khi đóng
-  // scale: thu nhỏ cả cửa sổ (vẽ theo bố cục gốc rồi co lại, góc trên trái giữ nguyên chỗ)
-  constructor(manager: WindowManager, { id, rect, dragRect, onKey, onClose, scale = 1 }: FloatWindowOptions) {
+  // scale: thu nhỏ cả cửa sổ (vẽ theo bố cục gốc rồi co lại; nhân thêm hệ số chung WindowManager.scale), cạnh trên và
+  // điểm anchorX giữ nguyên chỗ
+  constructor(manager: WindowManager, { id, rect, dragRect, onKey, onClose, scale = 1, anchorX = 0.5 }: FloatWindowOptions) {
     this.manager = manager;
     this.scene = manager.scene;
     this.id = id;
@@ -62,8 +71,9 @@ export class FloatWindow {
     const off = OFFSETS.get(id) ?? { x: 0, y: 0 };
     this.ox = off.x;
     this.oy = off.y;
-    this.scale = scale;
-    this.root = this.scene.add.container(0, 0).setScale(scale);
+    this.scale = scale * manager.scale;
+    this.ax = rect.x + rect.w * anchorX;
+    this.root = this.scene.add.container(0, 0).setScale(this.scale);
     this.place();
     // Nền bắt chuột: bấm vào chỗ trống trong cửa sổ không lọt xuống cửa sổ / bản đồ bên dưới
     this.root.add(this.scene.add.zone(rect.x, rect.y, rect.w, rect.h).setOrigin(0).setInteractive());
@@ -75,19 +85,25 @@ export class FloatWindow {
     return obj;
   }
 
-  // Chỗ đặt root: dời (ox, oy), co quanh góc trên trái của khung
+  // Chỗ đặt root: dời (ox, oy), co quanh điểm (ax, cạnh trên khung)
   place(): void {
     const s = this.scale;
-    this.root.setPosition(uiX(this.scene) + this.ox + this.rect.x * (1 - s), this.oy + this.rect.y * (1 - s));
+    this.root.setPosition(uiX(this.scene) + this.ox + this.ax * (1 - s), this.oy + this.rect.y * (1 - s));
   }
 
   // Toạ độ con trỏ trong cửa sổ (toạ độ thiết kế theo bố cục gốc, đã trừ phần dời và phần co)
   local(p: PointLike): PointLike {
     const s = this.scale;
     return {
-      x: (localX(this.scene, p) - this.ox - this.rect.x * (1 - s)) / s,
+      x: (localX(this.scene, p) - this.ox - this.ax * (1 - s)) / s,
       y: (p.y - this.oy - this.rect.y * (1 - s)) / s,
     };
+  }
+
+  // Khung r (toạ độ trong cửa sổ) đổi ra toạ độ màn hình game (đã dời, đã co): đặt ô nhập HTML, hình ngoài root...
+  screen(r: Rect): Rect {
+    const s = this.scale;
+    return { x: this.root.x + r.x * s, y: this.root.y + r.y * s, w: r.w * s, h: r.h * s };
   }
 
   contains(p: PointLike, r: Rect = this.rect): boolean {
@@ -98,10 +114,13 @@ export class FloatWindow {
   // Dời cửa sổ, giữ thanh kéo còn nằm trong màn hình
   moveBy(dx: number, dy: number): void {
     const { width, height } = this.scene.scale;
-    const ux = uiX(this.scene);
+    const s = this.scale;
     const r = this.dragRect;
-    this.ox = Math.max(60 - ux - r.x - r.w, Math.min(width - ux - 60 - r.x, this.ox + dx));
-    this.oy = Math.max(-r.y, Math.min(height - r.y - r.h, this.oy + dy));
+    // Chỗ thanh kéo trên màn hình khi ox = oy = 0: giữ thanh kéo còn ít nhất 60px trong màn hình, không trồi lên trên
+    const bx = uiX(this.scene) + this.ax * (1 - s) + r.x * s;
+    const by = this.rect.y * (1 - s) + r.y * s;
+    this.ox = Math.max(60 - bx - r.w * s, Math.min(width - 60 - bx, this.ox + dx));
+    this.oy = Math.max(-by, Math.min(height - by - r.h * s, this.oy + dy));
     OFFSETS.set(this.id, { x: this.ox, y: this.oy });
     const [x0, y0] = [this.root.x, this.root.y];
     this.place();
@@ -156,6 +175,12 @@ export class WindowManager {
       scene.input.off('pointerup', up);
       router.fallback = null;
     });
+  }
+
+  // Hệ số thu nhỏ cửa sổ mới mở theo chiều cao game đang hiện trên màn hình
+  get scale(): number {
+    const { scale } = this.scene;
+    return windowScaleFor(scale.displaySize?.height ?? scale.height);
   }
 
   get count(): number {

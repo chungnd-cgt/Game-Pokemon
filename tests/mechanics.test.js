@@ -21,7 +21,7 @@ import {
 } from '../src/game/monster.ts';
 import { loadGame, saveGame } from '../src/game/save.ts';
 import { assignHotbar, setHotbarSlot, swapHotbarSlots } from '../src/game/hotbar.ts';
-import { BOX_SLOTS, boxCount, moveMon, releaseMon, releaseProblem } from '../src/game/storage.ts';
+import { BOX_SLOTS, boxCount, moveMon, releaseMon, releaseProblem, remapStorage } from '../src/game/storage.ts';
 import { ITEM_MAX, addCaught, addItem, itemCount, resetState, setFlag, state } from '../src/game/state.ts';
 import { STORY_NPCS } from '../src/story/chapter1.ts';
 
@@ -1302,10 +1302,24 @@ test('PC: kéo thả giữa hộp và đội hình (đổi chỗ / gửi / rút)
   assert.ok(kept);
   assert.equal(itemCount('oranBerry'), before + 1);
   assert.equal(state.storage.length, 0);
-  // Có sẵn 5 hộp 30 ô; đầy cả 5 hộp thì mở thêm hộp mới
-  assert.equal(boxCount(), 5);
-  state.storage = Array.from({ length: BOX_SLOTS * 5 }, () => mk('pidgey'));
-  assert.equal(boxCount(), 6);
+  // Có sẵn 30 hộp 35 ô; đầy cả 30 hộp thì mở thêm hộp mới
+  assert.equal(BOX_SLOTS, 35);
+  assert.equal(boxCount(), 30);
+  state.storage = Array.from({ length: BOX_SLOTS * 30 }, () => mk('pidgey'));
+  assert.equal(boxCount(), 31);
+});
+
+test('hộp PC: bản lưu cũ 30 ô một hộp chuyển sang 35 ô, Pokémon giữ đúng hộp và đúng ô', () => {
+  const [a, b, c] = [{ speciesId: 'pidgey' }, { speciesId: 'rattata' }, { speciesId: 'zubat' }];
+  const old = [a, null, b];
+  old[30] = c; // hộp 2, ô đầu
+  const out = remapStorage(old, 30);
+  assert.equal(out[0], a);
+  assert.equal(out[1], null);
+  assert.equal(out[2], b);
+  assert.equal(out[BOX_SLOTS], c);
+  assert.equal(out.filter(Boolean).length, 3);
+  assert.equal(remapStorage(old, BOX_SLOTS), old, 'đúng cỡ: giữ nguyên');
 });
 
 test('cần câu tặng dọc đường: cũ ở bến câu Hồ Gương, tốt ở bờ suối Tuyến 9, siêu là quà của Lão Ngư Hồ Lạnh sau trận Gyarados chúa', async () => {

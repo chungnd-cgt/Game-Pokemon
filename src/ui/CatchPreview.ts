@@ -67,11 +67,12 @@ export class CatchPreview {
     const { s } = hudSize(scene);
     const quest = scene.hud?.questRect;
     const bottom = quest ? quest.y * s - 10 : scene.scale.height - 16;
-    const x = scene.scale.width - 16 - W * SCALE - uiX(scene);
-    const y = Math.max(8, bottom - H * SCALE);
+    const k = SCALE * manager.scale; // cỡ thật trên màn hình (FloatWindow nhân thêm hệ số chung của cửa sổ)
+    const x = scene.scale.width - 16 - W * k - uiX(scene);
+    const y = Math.max(8, bottom - H * k);
     this.win = new FloatWindow(manager, {
       id: 'catch', rect: { x, y, w: W, h: H }, dragRect: { x, y, w: W - 40, h: HEAD },
-      scale: SCALE, // không nhận phím: chỉ đóng bằng nút ✕
+      scale: SCALE, anchorX: 0, // co quanh góc trái trên (x, y đã tính theo cỡ sau khi co). Không nhận phím: chỉ đóng bằng nút ✕
       onClose: () => this.closePopup(),
     });
     this.page = this.win.add(scene.add.container(x, y));

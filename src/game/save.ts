@@ -7,6 +7,7 @@ import { restUntil } from './trainers.ts';
 import { normalizeSafari } from './safari.ts';
 import type { SafariState } from './safari.ts';
 import { addItem, resetState, state } from './state.ts';
+import { BOX_SLOTS, OLD_BOX_SLOTS, remapStorage } from './storage.ts';
 import type { GameState, HallOfFameEntry, PendingBattle, PlayerInfo, RepelState, RespawnSpot } from './state.ts';
 
 // Lưu game vào localStorage của trình duyệt. Đã đăng nhập thì mỗi tài khoản một bản lưu riêng trên máy (setSaveOwner),
@@ -31,6 +32,8 @@ export interface SaveData {
   player: PlayerInfo;
   party: Monster[];
   storage: (Monster | null)[];
+  /** Số ô một hộp PC lúc ghi (bản cũ không có: 30 ô); khác cỡ hiện tại thì xếp lại khi nạp (game/storage.ts remapStorage) */
+  boxSlots?: number;
   bag: Record<ItemId, number>;
   money: number;
   dex: { seen: number[]; caught: number[] };
@@ -177,6 +180,7 @@ export function saveGame(position: SavePosition | null | undefined = lastPositio
     player: state.player,
     party: state.party,
     storage: state.storage,
+    boxSlots: BOX_SLOTS,
     bag: state.bag,
     money: state.money,
     dex: { seen: [...state.dex.seen], caught: [...state.dex.caught] },
@@ -216,7 +220,7 @@ export function loadGame(): SavePosition | null | undefined {
   Object.assign(state, {
     player: { name: '', gender: 'male', ...data.player },
     party: data.party ?? [],
-    storage: data.storage ?? [],
+    storage: remapStorage(data.storage ?? [], data.boxSlots ?? OLD_BOX_SLOTS),
     bag: data.bag ?? {},
     money: data.money ?? state.money,
     dex: { seen: new Set(data.dex?.seen), caught: new Set(data.dex?.caught) },

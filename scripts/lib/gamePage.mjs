@@ -17,17 +17,20 @@ export async function withGamePage(fn) {
     if (env === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = env;
   }
-  await server.listen();
-  const url = server.resolvedUrls.local[0];
-  const browser = await chromium.launch();
+  // Lỗi ở bất cứ bước nào (vd máy build không có Chromium: Vercel, CI) cũng phải đóng máy chủ dev: còn mở thì tiến trình
+  // `vite build` không thoát được, build xong rồi vẫn treo tới khi bị ngắt vì quá giờ
+  let browser;
   try {
+    await server.listen();
+    const url = server.resolvedUrls.local[0];
+    browser = await chromium.launch();
     const page = await browser.newPage();
     page.on('pageerror', (err) => console.error('Lỗi trong trang:', err.message));
     // Trang trắng cùng địa chỉ máy chủ (import('/src/...') mới chạy được); không mở index.html để game không tự chạy
     await page.goto(`${url}scripts/lib/blank.html`);
     return await fn(page, url);
   } finally {
-    await browser.close();
+    await browser?.close().catch(() => {});
     await server.close();
   }
 }

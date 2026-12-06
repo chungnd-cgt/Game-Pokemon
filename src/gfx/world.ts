@@ -1725,11 +1725,15 @@ function drawOutdoor(map: GameMap, ground: Ctx, objects: Ctx, over: Ctx, anim: C
   for (const b of map.buildings) BUILDING_DRAW[b.type](objects, b.x * TILE, b.y * TILE, b.roof, b.floors, b.style);
 }
 
-// Trong hang: nền đá tối lốm đốm, vách hang có mép sáng phía dưới, tảng đá tròn, cửa hang sáng.
+// Trong hang (kiểu hang núi đá): nền đá xanh xám tối loang lổ, vách hang là các bậc đá cao màu cát nhạt có vân đá lượn
+// ngang liền mạch qua các ô, mép bậc viền mực; mép dưới bậc là mặt vách dựng đứng (sẫm hơn, vệt dọc, gờ trên lởm chởm),
+// đổ bóng xuống nền. Tảng đá sần sùi có lỗ rỗ, cửa hang sáng.
 // Hang băng (caveTheme 'ice'): vách tinh thể băng xanh vân chéo, sàn băng trắng xanh, tảng băng
 const CAVE = {
-  floor: '#5a4c44', floorAlt: '#52463e', dot: '#6a5a50', pebble: '#8a7868', wall: '#3a302c', wallTop: '#7a685a', wallLit: '#8e7a6a',
-  rim: '#54463e', ink: '#201a18',
+  floor: '#3b4747', floorAlt: '#323e3f', dot: '#4b5a5a', pebble: '#66726c', ink: '#161b1c', scratch: '#475555',
+  // bậc đá: mặt trên, vân đá, vân sáng, mép sáng sát viền; mặt vách dựng: nền, vệt dọc, gờ trên
+  wall: '#b3a383', wallTop: '#c9b995', vein: '#9c8c6c', veinLit: '#c2b291', rim: '#8a7a5c',
+  face: '#7c6c50', faceDark: '#62553e', wallLit: '#a8986f',
 };
 const ICE_CAVE = { floor: '#d6e0ee', floorAlt: '#bccae0', dot: '#a8b8d4', wall: '#5a7cc4', wallLight: '#94bcec', wallDark: '#3c5494', wallTop: '#e4eefa', ink: '#26345e' };
 
@@ -1921,36 +1925,10 @@ function drawCave(map: GameMap, ground: Ctx, objects: Ctx, anim: Ctx[] = []) {
         continue;
       }
       if (ch === '#') {
-        px(ground, CAVE.wall, ox, oy, TILE, TILE);
-        for (let i = 0; i < 4; i++) px(ground, CAVE.ink, ox + Math.floor(hash(x, y, i) * 14), oy + Math.floor(hash(x, y, i + 9) * 14), 2, 2);
-        // Viền vách giáp nền hang: mép dưới là mặt vách sáng (nhìn từ trên xuống chéo), mép trên / hai bên là gờ đá mảnh
-        const open = (dx: number, dy: number) => {
-          const nx = x + dx;
-          const ny = y + dy;
-          return nx >= 0 && ny >= 0 && nx < map.width && ny < map.height && map.tileAt(nx, ny) !== '#';
-        };
-        if (open(0, -1)) {
-          px(ground, CAVE.ink, ox, oy, TILE, 1);
-          px(ground, CAVE.rim, ox, oy + 1, TILE, 1);
-        }
-        if (open(-1, 0)) {
-          px(ground, CAVE.ink, ox, oy, 1, TILE);
-          px(ground, CAVE.rim, ox + 1, oy + (open(0, -1) ? 1 : 0), 1, TILE);
-        }
-        if (open(1, 0)) {
-          px(ground, CAVE.rim, ox + 14, oy + (open(0, -1) ? 1 : 0), 1, TILE);
-          px(ground, CAVE.ink, ox + 15, oy, 1, TILE);
-        }
-        // mép vách sát nền hang
-        if (open(0, 1)) {
-          px(ground, CAVE.wallTop, ox, oy + 11, TILE, 3);
-          px(ground, CAVE.wallLit, ox, oy + 11, TILE, 1);
-          for (let i = 0; i < 3; i++) px(ground, CAVE.wall, ox + 2 + Math.floor(hash(x, y, 40 + i) * 12), oy + 12, 1, 2);
-          px(ground, CAVE.ink, ox, oy + 14, TILE, 2);
-        }
+        drawCaveLedge(ground, ox, oy, x, y, map);
         continue;
       }
-      // Nền hang: đất đá loang lổ từng mảng (không kẻ ô bàn cờ), sạn nhỏ, thỉnh thoảng hòn sỏi
+      // Nền hang: đá xanh xám loang lổ từng mảng (không kẻ ô bàn cờ), sạn nhỏ, thỉnh thoảng hòn sỏi
       px(ground, CAVE.floor, ox, oy, TILE, TILE);
       for (let k = 0; k < 2; k++) {
         if (hash(x, y, 60 + k) < 0.35) continue;
@@ -1962,6 +1940,14 @@ function drawCave(map: GameMap, ground: Ctx, objects: Ctx, anim: Ctx[] = []) {
         px(ground, CAVE.floorAlt, bx + 1, by + 3, w - 2, 1);
       }
       for (let i = 0; i < 5; i++) px(ground, CAVE.dot, ox + Math.floor(hash(x, y, 20 + i) * 15), oy + Math.floor(hash(x, y, 30 + i) * 15));
+      // vết xước nhỏ hình chữ v trên nền đá
+      if (hash(x, y, 71) > 0.45) {
+        const vx = ox + 2 + Math.floor(hash(x, y, 72) * 10);
+        const vy = oy + 2 + Math.floor(hash(x, y, 73) * 11);
+        px(ground, CAVE.scratch, vx, vy);
+        px(ground, CAVE.scratch, vx + 1, vy + 1, 2, 1);
+        px(ground, CAVE.scratch, vx + 3, vy);
+      }
       if (hash(x, y, 68) > 0.82) {
         const sx = ox + 2 + Math.floor(hash(x, y, 69) * 11);
         const sy = oy + 2 + Math.floor(hash(x, y, 70) * 11);
@@ -1969,13 +1955,24 @@ function drawCave(map: GameMap, ground: Ctx, objects: Ctx, anim: Ctx[] = []) {
         px(ground, CAVE.ink, sx, sy + 1, 2, 1);
       }
       // bóng vách đổ xuống nền ngay dưới mặt vách
-      if (map.tileAt(x, y - 1) === '#' && y > 0) px(ground, 'rgba(20,14,12,0.28)', ox, oy, TILE, 2);
+      if (map.tileAt(x, y - 1) === '#' && y > 0) {
+        px(ground, 'rgba(6,10,12,0.42)', ox, oy, TILE, 2);
+        px(ground, 'rgba(6,10,12,0.2)', ox, oy + 2, TILE, 2);
+      }
       if (ch === 'o') {
+        // Tảng đá sần: khối nâu xám, nửa dưới phải sẫm, lỗ rỗ tối có mép sáng, đỉnh hắt sáng
         const p = new PixelBuffer(TILE, TILE);
-        p.ellipse(8, 9, 7, 6, '#8a7868');
-        p.recolor('#6a5a4c', (bx, by) => bx + by > 17);
-        p.set(5, 6, '#b0a090');
-        p.set(6, 5, '#b0a090');
+        p.ellipse(8, 9, 7, 6, '#756a5c');
+        p.recolor('#5c5246', (bx, by) => bx + by > 17);
+        for (let i = 0; i < 5; i++) {
+          const hx = 4 + Math.floor(hash(x, y, 80 + i) * 8);
+          const hy = 6 + Math.floor(hash(x, y, 90 + i) * 6);
+          p.set(hx, hy, '#3c352d');
+          p.set(hx, hy - 1, '#8c8070');
+        }
+        p.set(5, 5, '#a09484');
+        p.set(6, 4, '#a09484');
+        p.set(7, 4, '#a09484');
         p.outline(-0.6);
         p.drawTo(objects, ox, oy);
       } else if (ch === 'C') {
@@ -1988,6 +1985,61 @@ function drawCave(map: GameMap, ground: Ctx, objects: Ctx, anim: Ctx[] = []) {
       }
     }
   }
+}
+
+// Một ô bậc đá (vách hang '#'). Mặt trên màu cát có vân đá lượn ngang tính theo toạ độ thế giới (liền mạch qua các ô,
+// như đường đồng mức). Cạnh giáp nền hang: viền mực + mép sáng; cạnh dưới giáp nền hang là mặt vách dựng đứng cao 6px
+// (vệt dọc sẫm, gờ trên lởm chởm, chân vách viền mực)
+function drawCaveLedge(ctx: Ctx, ox: number, oy: number, x: number, y: number, map: GameMap) {
+  const open = (dx: number, dy: number) => {
+    const nx = x + dx;
+    const ny = y + dy;
+    return nx >= 0 && ny >= 0 && nx < map.width && ny < map.height && map.tileAt(nx, ny) !== '#';
+  };
+  const south = open(0, 1);
+  const top = south ? 9 : TILE; // mặt trên của bậc (dưới đó là mặt vách dựng)
+  px(ctx, CAVE.wall, ox, oy, TILE, top);
+  // Vân đá: mỗi 5px theo chiều dọc thế giới một đường lượn sóng, phía trên đường có vệt sáng
+  for (let c = 0; c < TILE; c++) {
+    const wx = x * TILE + c;
+    for (let line = Math.floor((y * TILE) / 5) - 1; line <= Math.floor((y * TILE + TILE) / 5) + 1; line++) {
+      const ly = line * 5 + Math.round(1.3 * Math.sin(wx / 5.5 + line * 1.7)) - y * TILE;
+      if (ly >= 1 && ly < top - 1) {
+        px(ctx, CAVE.vein, ox + c, oy + ly);
+        if (hash(wx, line, 3) > 0.35) px(ctx, CAVE.veinLit, ox + c, oy + ly - 1);
+      }
+    }
+  }
+  if (open(0, -1)) {
+    px(ctx, CAVE.ink, ox, oy, TILE, 1);
+    px(ctx, CAVE.wallTop, ox, oy + 1, TILE, 1);
+  }
+  if (open(-1, 0)) {
+    px(ctx, CAVE.ink, ox, oy, 1, TILE);
+    px(ctx, CAVE.rim, ox + 1, oy + (open(0, -1) ? 1 : 0), 1, top - 1);
+  }
+  if (open(1, 0)) {
+    px(ctx, CAVE.rim, ox + 14, oy + (open(0, -1) ? 1 : 0), 1, top - 1);
+    px(ctx, CAVE.ink, ox + 15, oy, 1, TILE);
+  }
+  // Góc trong (giáp nền hang theo đường chéo): chấm mực cho mép bậc liền mạch
+  for (const [dx, dy, cx, cy] of [[-1, -1, 0, 0], [1, -1, 15, 0]] as const) {
+    if (open(dx, dy) && !open(dx, 0) && !open(0, dy)) px(ctx, CAVE.ink, ox + cx, oy + cy);
+  }
+  if (!south) return;
+  // Mặt vách dựng: gờ trên lởm chởm (viền mực nhô xuống từng quãng), nền sẫm, vệt dọc, chân vách viền mực
+  px(ctx, CAVE.face, ox, oy + top, TILE, TILE - top);
+  px(ctx, CAVE.ink, ox, oy + top, TILE, 1);
+  for (let c = 0; c < TILE; c++) {
+    const wx = x * TILE + c;
+    if (hash(wx, y, 50) > 0.6) px(ctx, CAVE.ink, ox + c, oy + top + 1);
+    if (hash(wx, y, 51) > 0.55) px(ctx, CAVE.faceDark, ox + c, oy + top + 2, 1, TILE - top - 3);
+    else if (hash(wx, y, 52) > 0.75) px(ctx, CAVE.wallLit, ox + c, oy + top + 2, 1, 2);
+  }
+  px(ctx, CAVE.wallTop, ox, oy + top - 1, TILE, 1);
+  px(ctx, CAVE.ink, ox, oy + TILE - 1, TILE, 1);
+  if (open(-1, 0)) px(ctx, CAVE.ink, ox, oy + top, 1, TILE - top);
+  if (open(1, 0)) px(ctx, CAVE.ink, ox + 15, oy + top, 1, TILE - top);
 }
 
 // Hố có thang dẫn xuống tầng dưới: miệng hố tối viền đá, đầu thang gỗ thò lên khỏi miệng hố

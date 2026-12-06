@@ -3,7 +3,7 @@ import { setSetting, settings } from '../game/settings.ts';
 import type { Settings } from '../game/settings.ts';
 import { onSystemLog, systemLog, timeLabel } from '../game/systemLog.ts';
 import type { SystemLogKind } from '../game/systemLog.ts';
-import { hudSize, textStyle } from './helpers.ts';
+import { HUD_EDGE, hudSize, textStyle } from './helpers.ts';
 
 /** Gắn vật thể vào root đã phóng to của WorldHud (cố định theo màn hình), trả lại chính vật thể đó */
 export type HudFix = <T extends Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.ScrollFactor>(o: T) => T;
@@ -145,8 +145,8 @@ export class InfoPanel {
     if (this.tab === 'system' && this.open) this.unread = 0;
     const quest = this.tab === 'quest';
     const bodyH = !this.open ? 0 : Math.max(BODY_H, this.questText.height + 16);
-    const x = width - 16 - W;
-    const top = height - 16 - bodyH - TAB_H; // đỉnh hàng tab
+    const x = width - HUD_EDGE - W; // sát mép phải dưới màn hình
+    const top = height - HUD_EDGE - bodyH - TAB_H; // đỉnh hàng tab
     const bodyY = top + TAB_H;
     const g = this.bg.clear();
     // Hàng tab: các tab xếp sát mép phải, mũi tên thu gọn bên trái

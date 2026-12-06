@@ -13,8 +13,8 @@ import { DEX_COLORS as C, DEX_TEXT as T } from './theme.ts';
 // trên cùng để dời, mở song song với túi đồ / thẻ HLV...; nút / phím Pokédex bấm lần nữa thì đóng (WorldScene.openPokedex).
 // Cột trái: "Ẩn chưa gặp", lưới Pokémon (cuộn), ô tìm kiếm, số đã bắt / đã gặp / đã tiến hoá, góc đỏ "Pokédex". Đường xanh
 // ngọc chia đôi. Bên phải là thông tin loài đang chọn (ui/dex/DexDetail.ts), góc phải trên có nút đóng trên nền đỏ.
-// Mở như Pokédex trong phim: lật mở từ bản lề giữa (đường chia đôi) ra hai bên (flip). Đóng: bốn mép thu vào giữa thành
-// một hộp Pokédex vuông rồi sập nắp, biến mất (collapse).
+// Đóng: bốn mép thu vào giữa thành một hộp Pokédex vuông rồi sập nắp, biến mất (collapse). Mở: chạy ngược hiệu ứng đóng
+// (expand): hộp Pokédex hiện ra, bật nắp rồi giãn ra thành cửa sổ.
 // Chưa gặp: bóng đen, không có thông tin.
 // Các phần lưới / chi tiết (DexGrid, DexDetail) dựng bằng scene thường: windowScene() gom mọi thứ chúng tạo vào cửa sổ,
 // hình mặt nạ của vùng cuộn (make.graphics) ghim theo màn hình và đi theo cửa sổ khi kéo
@@ -28,7 +28,8 @@ const GRID_Y = LEFT.y + 26;
 const SEARCH = { x: LEFT.x, y: GRID_Y + GRID_H + 8, w: LEFT.w, h: 26 };
 const COUNTS_Y = SEARCH.y + SEARCH.h + 12; // 3 dòng số đếm dưới ô tìm kiếm
 const CORNER = { w: 92, h: 34 }; // góc đỏ "Pokédex" dưới trái
-const FLIP_STEP = 34; // ms: bước thời gian tối đa mỗi khung hình của hiệu ứng lật (flip)
+const FLIP_STEP = 34; // ms: bước thời gian tối đa mỗi khung hình của hiệu ứng mở / đóng (animate)
+const MORPH_MS = 1000; // thời gian hiệu ứng đóng (thu về hộp Pokédex) và mở (chạy ngược)
 const QUERY_MAX = 12;
 const PAGE = GRID_COLS * GRID_ROWS;
 
@@ -99,6 +100,8 @@ export class DexWindow {
   declare closing?: boolean;
   /** Dừng hiệu ứng đang chạy (animate) */
   declare flipStop?: (() => void) | null;
+  /** Đang mở dở (expand) mà đóng: bỏ lớp hiệu ứng cũ, trả độ mờ nội dung về như trước */
+  declare morphReset?: (() => void) | null;
   declare check: Phaser.GameObjects.Graphics;
   declare searchBg: Phaser.GameObjects.Graphics;
   declare searchText: Phaser.GameObjects.Text;
@@ -130,7 +133,7 @@ export class DexWindow {
     this.createSearch(ws);
     // Hình mặt nạ vùng cuộn: ghim theo màn hình, đi theo cửa sổ
     for (const m of masks) {
-      m.setScrollFactor(0).setPosition(uiX(this.scene) + this.win.ox, this.win.oy);
+      m.setScrollFactor(0).setPosition(this.win.root.x, this.win.root.y).setScale(this.win.scale);
       this.win.followers.push(m);
     }
     this.masks = masks;
@@ -157,7 +160,7 @@ export class DexWindow {
       this.collapse(close);
     };
     manager.open(this.win);
-    this.flip();
+    this.expand();
   }
 
   // Chạy hiệu ứng theo từng khung hình với bước thời gian tối đa FLIP_STEP ms: khung hình ngay sau lúc dựng Pokédex rất dài
@@ -184,24 +187,10 @@ export class DexWindow {
     scene.events.once('shutdown', stop);
   }
 
-  // Mở: lật mở quanh bản lề là đường chia đôi (co giãn bề ngang, bản lề đứng yên). Hai hộp cuộn (mặt nạ ghim theo màn
-  // hình) ẩn trong lúc lật
-  flip() {
-    const root = this.win.root;
-    const baseX = root.x;
-    for (const l of [this.detail.moveList, this.detail.areaList]) l.setVisible(false);
-    const ease = Phaser.Math.Easing.Back.Out;
-    const cy = WIN.y + WIN.h / 2;
-    this.animate(460, (t) => {
-      const k = Math.max(0.01, ease(t));
-      root.scaleX = k;
-      root.scaleY = 0.92 + 0.08 * Math.min(1, k);
-      root.x = baseX + DIVIDER_X * (1 - k);
-      root.alpha = Math.min(1, 0.2 + k);
-      root.y = this.win.oy + cy * (1 - root.scaleY);
-    }, () => {
-      root.setScale(1).setAlpha(1);
-      this.win.place();
+  // Mở: đúng hiệu ứng đóng chạy ngược (collapse): hộp Pokédex vuông đỏ hiện ra giữa chỗ cửa sổ, nảy nhẹ như bật nắp, rồi
+  // bốn mép giãn ra thành cả cửa sổ (đỏ chuyển dần sang xanh đậm), nội dung hiện dần lúc cuối
+  expand() {
+    this.morph(true, () => {
       this.detail.areaList.setVisible(true);
       this.detail.drawTabs();
     });
@@ -209,15 +198,29 @@ export class DexWindow {
 
   // Đóng: bốn mép cửa sổ cùng thu vào (trên xuống, dưới lên, trái sang, phải sang) gom về chính giữa, khung đổi dần sang
   // màu đỏ thành một hộp Pokédex vuông (ống kính xanh, ba đèn, bản lề), hộp nảy nhẹ như sập nắp rồi thu nhỏ biến mất.
-  // Nội dung bên trong mờ đi ngay lúc đầu; lớp vẽ hiệu ứng (fx) nằm trên cùng trong root
   collapse(done: () => void) {
+    this.morph(false, done);
+  }
+
+  // Hiệu ứng mở / đóng (opening: chạy ngược từ cuối về đầu). Nội dung bên trong mờ đi ngay lúc đầu (mở: hiện lại lúc cuối);
+  // lớp vẽ hiệu ứng (fx) nằm trên cùng trong root, mở xong thì bỏ. Hai hộp cuộn (mặt nạ ghim theo màn hình) ẩn trong lúc chạy
+  morph(opening: boolean, done: () => void) {
     const root = this.win.root;
-    root.setScale(1).setAlpha(1);
+    this.flipStop?.();
+    this.morphReset?.();
+    root.setScale(this.win.scale).setAlpha(1);
     this.win.place();
     for (const l of [this.detail.moveList, this.detail.areaList]) l.setVisible(false);
-    // (đối tượng có setAlpha thì làm mờ: đồ hoạ, chữ, hình...)
-    const content = root.list.slice() as (Phaser.GameObjects.GameObject & { setAlpha?: (value: number) => unknown })[];
+    // (đối tượng có setAlpha thì làm mờ: đồ hoạ, chữ, hình...; giữ độ mờ riêng của từng thứ)
+    const content = root.list.slice() as (Phaser.GameObjects.GameObject & { alpha?: number; setAlpha?: (value: number) => unknown })[];
+    const alpha0 = content.map((o) => o.alpha ?? 1);
     const fx = this.win.add(this.scene.add.graphics());
+    const reset = () => {
+      fx.destroy();
+      content.forEach((o, i) => o.setAlpha?.(alpha0[i]));
+      this.morphReset = null;
+    };
+    if (opening) this.morphReset = reset;
     const { x, y, w, h } = WIN;
     const cx = x + w / 2;
     const cy = y + h / 2;
@@ -230,11 +233,11 @@ export class DexWindow {
         Phaser.Display.Color.IntegerToColor(a), Phaser.Display.Color.IntegerToColor(b), 100, Math.round(k * 100));
       return Phaser.Display.Color.GetColor(c.r, c.g, c.b);
     };
-    this.animate(820, (t) => {
+    const frame = (t: number) => {
       fx.clear();
       // Nội dung mờ dần, khung phủ hiện dần thay vào
       const f = Math.min(1, t / FADE);
-      for (const o of content) o.setAlpha?.(1 - f);
+      content.forEach((o, i) => o.setAlpha?.(alpha0[i] * (1 - f)));
       if (t < SHUT) {
         // Bốn mép thu vào: khung co từ cả cửa sổ về hộp vuông ở giữa, màu xanh đậm chuyển sang đỏ
         const k = Phaser.Math.Easing.Cubic.InOut(Math.max(0, t - FADE * 0.5) / (SHUT - FADE * 0.5));
@@ -268,7 +271,15 @@ export class DexWindow {
       }
       fx.setAlpha(u < 0.35 ? 1 : Math.max(0, 1 - ((u - 0.35) / 0.65) ** 2));
       this.drawDexBox(fx, cx, cy, BOX * sx, BOX * sy, u < 0.35 ? Math.sin((u / 0.35) * Math.PI) : 0);
-    }, done);
+    };
+    if (!opening) {
+      this.animate(MORPH_MS, frame, done);
+      return;
+    }
+    this.animate(MORPH_MS, (t) => frame(1 - t), () => {
+      reset();
+      done();
+    });
   }
 
   // Hộp Pokédex vuông đỏ (lúc đóng cửa sổ): ống kính xanh to góc trên trái, ba đèn đỏ / vàng / xanh, đường bản lề ngang,

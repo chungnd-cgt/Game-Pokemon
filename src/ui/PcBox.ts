@@ -15,7 +15,7 @@ import type { Facing, Monster } from '../types/domain.ts';
 
 type Pointer = Phaser.Input.Pointer;
 
-// Ô trong cửa sổ: ô hộp (k: 0..29 của hộp đang xem) / hàng đội hình (k: thứ tự trong đội) / thùng rác.
+// Ô trong cửa sổ: ô hộp (k: 0..BOX_SLOTS-1 của hộp đang xem) / hàng đội hình (k: thứ tự trong đội) / thùng rác.
 // page: hộp lúc nhấc Pokémon lên (ô đang nhấc / đang kéo)
 interface MonCell {
   area: StorageArea;
@@ -44,6 +44,7 @@ interface PcPress {
 // slotAt: hàng dưới điểm (px, py) trên màn hình hoặc -1
 export interface PcPartyHooks {
   hover?: (k: number) => void;
+  out?: (k: number) => void;
   down?: (k: number, p: Pointer) => void;
 }
 export interface PcPartyMarks {
@@ -71,9 +72,13 @@ export interface PcBoxOptions {
 // Hộp Pokémon trong PC: cửa sổ nổi trên bản đồ (ui/Windows.ts; kéo dải tiêu đề để dời, mở song song với túi đồ / thẻ
 // HLV...), giao diện bản đồ vẫn hiện. Cùng tông tối với túi đồ (ui/BagPanel.ts):
 //  - Dải tiêu đề: biểu tượng Poké Ball, "Hộp Pokémon", ô tìm kiếm (theo tên, không phân biệt dấu), nút ✕
-//  - Hàng tab "Hộp 1", "Hộp 2"... (bấm để xem hộp đó; ◀ ▶ hai đầu đổi hộp, con lăn chuột / Q E cũng đổi). Đang tìm thì
-//    hộp có Pokémon khớp có chấm vàng trên tab, Pokémon không khớp mờ đi
-//  - Lưới 5 x 6 thẻ Pokémon (30 ô một hộp): hình, tên, cấp, giới tính, đồ cầm; ô trống mờ (chỗ thả)
+//  - Hàng tab "Hộp 1", "Hộp 2"... (có sẵn 30 hộp; bấm để xem hộp đó; ◀ ▶ hai đầu đổi hộp, con lăn chuột / Q E cũng đổi).
+//    Đáy tab hộp có Pokémon có thanh tiến độ mảnh: hộp đầy tới đâu (đầy hộp thì vàng); hộp trống không có thanh.
+//  - Không tự đặt con trỏ: viền vàng chỉ hiện khi rê chuột lên ô (rời ô là mất) hoặc khi bấm phím hướng
+//    Đang tìm thì hộp có Pokémon khớp có chấm vàng trên tab, Pokémon không khớp ẩn hẳn (không bấm, không thả vào ô của
+//    nó được); không con nào khớp thì bảng rỗng
+//  - 5 x 7 thẻ Pokémon (35 ô một hộp) trên nền trơn, không kẻ lưới ô trống: hình, tên, cấp, giới tính, đồ cầm. Ô trống
+//    vẫn thả được (rê / kéo tới thì hiện viền chỗ thả)
 //  - Góc dưới phải: thùng rác (chỉ biểu tượng, không chữ). Không có cột đội hình riêng: dùng luôn cột đội hình góc trái trên của bản đồ
 //    (ui/PartyPanel.ts, opts.party)
 //  - Bấm (không kéo) một Pokémon: mở cửa sổ chi tiết Pokémon (ui/MonDetail.ts, opts.inspect) như bấm ở cột đội hình
@@ -98,19 +103,21 @@ const C = {
   tabOnEdge: 0x6aa6ec,
   cell: 0x34373e,
   cellEdge: 0x4b4e56,
-  empty: 0x24262b,
-  emptyEdge: 0x2e3036,
   iconBox: 0x24262b,
   gold: 0xffd860,
   field: 0x1a1c20,
   fieldEdge: 0x5a5e68,
 };
 const HEAD_H = 50; // dải tiêu đề (kéo để dời cửa sổ)
-const PANEL = { x: 318, y: 16, w: 626, h: 492 };
+const GRID_ROWS = 7; // 5 x 7 = BOX_SLOTS ô một hộp
+const PANEL = { x: 318, y: 16, w: 626, h: 492 + (GRID_ROWS - 6) * 52 };
 const SEARCH = { x: PANEL.x + PANEL.w - 52 - 176, y: PANEL.y + 11, w: 176, h: 30 };
 const TABS = { x: PANEL.x + 12, y: PANEL.y + HEAD_H + 8, w: PANEL.w - 24, h: 32, arrow: 26, tabW: 73, gap: 4, shown: 7 };
-const GRID = { x: PANEL.x + 21, y: TABS.y + TABS.h + 18, cols: 5, rows: 6, cw: 112, ch: 46, gap: 6 };
-const BODY = { x: GRID.x - 10, y: GRID.y - 10, w: 5 * 112 + 4 * 6 + 20, h: 6 * 46 + 5 * 6 + 20 };
+const GRID = { x: PANEL.x + 21, y: TABS.y + TABS.h + 18, cols: 5, rows: GRID_ROWS, cw: 112, ch: 46, gap: 6 };
+const BODY = {
+  x: GRID.x - 10, y: GRID.y - 10,
+  w: GRID.cols * GRID.cw + (GRID.cols - 1) * GRID.gap + 20, h: GRID.rows * GRID.ch + (GRID.rows - 1) * GRID.gap + 20,
+};
 const TRASH = { x: BODY.x + BODY.w - 46, y: BODY.y + BODY.h + 10, w: 46, h: 46 };
 const NOTE = { x: BODY.x, y: TRASH.y, w: BODY.w - TRASH.w - 10, h: TRASH.h };
 const MAX_QUERY = 20;
@@ -143,7 +150,8 @@ export class PcBox {
   declare tabStart: number;
   declare query: string;
   declare party: PcParty;
-  declare cursor: PcSlot;
+  /** Ô con trỏ (rê chuột / phím hướng); null: không ô nào */
+  declare cursor: PcSlot | null;
   declare held: HeldCell | null;
   declare press: PcPress | null;
   declare locked: boolean;
@@ -175,8 +183,7 @@ export class PcBox {
     this.tabStart = 0; // tab đầu tiên đang hiện (hàng tab cuộn khi có nhiều hộp)
     this.query = '';
     this.party = opts.party;
-    // Hộp chưa có Pokémon: con trỏ đứng ở con đầu đội hình
-    this.cursor = { area: state.storage.some(Boolean) ? 'box' : 'party', k: 0 };
+    this.cursor = null; // không tự đặt con trỏ: rê chuột / bấm phím hướng mới có
     this.held = null; // đang nhấc bằng bàn phím: { area, k }
     this.press = null; // đang nhấn chuột: { slot, x, y, ghost }
     this.locked = false; // đang hỏi / thông báo: bỏ qua chuột
@@ -194,6 +201,7 @@ export class PcBox {
     // Mượn cột đội hình: rê chuột chọn, nhấn để nhấc / kéo
     this.party.hooks = {
       hover: (k: number) => !this.locked && !this.press && this.setCursor({ area: 'party', k }),
+      out: (k: number) => this.leaveSlot({ area: 'party', k }),
       down: (k: number, p: Pointer) => this.pressSlot({ area: 'party', k }, p),
     };
     this.drawHead();
@@ -244,14 +252,14 @@ export class PcBox {
   // Nhấn vào ô slot (hộp hoặc hàng đội hình): đang nhấc bằng bàn phím thì đặt xuống, không thì bắt đầu nhấn (kéo được)
   pressSlot(slot: PcSlot, p: Pointer) {
     if (this.locked) return;
-    if (slot.area !== 'trash') this.setCursor(slot);
+    if (slot.area !== 'trash' && !this.hidden(slot)) this.setCursor(slot);
     if (this.held) {
       this.dropHeld(slot);
       return;
     }
     // monOf có Pokémon: không phải thùng rác. Nhớ hộp lúc nhấn: tới lúc bắt đầu kéo / thả chuột có thể đã sang hộp khác
     // (lăn chuột, ◀ ▶, gõ tìm), vẫn phải lấy đúng Pokémon đã nhấn
-    if (this.monOf(slot)) this.press = { slot: { ...slot, page: this.page } as MonCell, x: p.x, y: p.y, ghost: null };
+    if (this.shownMon(slot)) this.press = { slot: { ...slot, page: this.page } as MonCell, x: p.x, y: p.y, ghost: null };
   }
 
   // ---------- Khung cố định: nền, tiêu đề, ◀ ▶, thùng rác, ô bấm ----------
@@ -308,7 +316,8 @@ export class PcBox {
     for (const slot of slots) {
       const r = slotRect(slot);
       const zone = scene.add.zone(r.x + r.w / 2, r.y + r.h / 2, r.w, r.h).setInteractive({ useHandCursor: slot.area !== 'trash' });
-      zone.on('pointerover', () => !this.locked && !this.press && slot.area !== 'trash' && this.setCursor(slot));
+      zone.on('pointerover', () => !this.locked && !this.press && slot.area !== 'trash' && !this.hidden(slot) && this.setCursor(slot));
+      zone.on('pointerout', () => this.leaveSlot(slot));
       zone.on('pointerdown', (p: Pointer) => this.pressSlot(slot, p));
       add(zone);
     }
@@ -373,9 +382,11 @@ export class PcBox {
     input.autocomplete = 'off';
     const r = scene.game.canvas.getBoundingClientRect();
     const k = r.width / scene.scale.width;
+    // Chỗ ô nhập trên màn hình game (cửa sổ đã dời, đã co)
+    const box = this.win.screen({ x: SEARCH.x + 8, y: SEARCH.y, w: SEARCH.w - SEARCH.h - 12, h: SEARCH.h });
     Object.assign(input.style, {
-      position: 'fixed', left: `${r.left + (uiX(scene) + this.win.ox + SEARCH.x + 8) * k}px`, top: `${r.top + (this.win.oy + SEARCH.y) * k}px`,
-      width: `${(SEARCH.w - SEARCH.h - 12) * k}px`, height: `${SEARCH.h * k}px`, fontSize: `${14 * k}px`, zIndex: 30, boxSizing: 'border-box',
+      position: 'fixed', left: `${r.left + box.x * k}px`, top: `${r.top + box.y * k}px`,
+      width: `${box.w * k}px`, height: `${box.h * k}px`, fontSize: `${14 * this.win.scale * k}px`, zIndex: 30, boxSizing: 'border-box',
       border: '0', outline: 'none', background: 'transparent', color: 'transparent', caretColor: 'transparent', padding: '0',
     });
     input.addEventListener('input', () => this.setQuery(input.value));
@@ -438,6 +449,18 @@ export class PcBox {
     return slot.area === 'trash' ? null : monAt(this.posOf(slot));
   }
 
+  // Đang tìm mà ô hộp có Pokémon không khớp: ô bị ẩn (không vẽ, không bấm, không thả vào được)
+  hidden(slot: PcSlot) {
+    if (slot.area !== 'box' || !searchKey(this.query)) return false;
+    const mon = this.monOf(slot);
+    return Boolean(mon) && !this.matches(mon);
+  }
+
+  // Pokémon đang hiện ở ô (ô bị ẩn khi tìm: null)
+  shownMon(slot: PcSlot) {
+    return this.hidden(slot) ? null : this.monOf(slot);
+  }
+
   render() {
     const { scene } = this;
     this.content.removeAll(true);
@@ -445,21 +468,16 @@ export class PcBox {
     this.renderTabs();
     const lifted = this.press?.ghost ? this.press.slot : this.held;
     const isLifted = (slot: PcSlot) => lifted && lifted.area === slot.area && lifted.k === slot.k && (slot.area !== 'box' || lifted.page === this.page);
-    const searching = Boolean(searchKey(this.query));
+    // Con trỏ đang ở ô vừa bị ẩn (gõ tìm): bỏ con trỏ
+    if (this.cursor && this.hidden(this.cursor)) this.cursor = null;
     const g = scene.add.graphics();
     this.content.add(g);
+    // Nền trơn, không kẻ ô trống (ô trống vẫn là chỗ thả: viền con trỏ / chỗ thả hiện khi rê, kéo tới). Đang tìm: chỉ vẽ con
+    // khớp (không con nào khớp thì bảng rỗng)
     for (let k = 0; k < BOX_SLOTS; k++) {
       const slot: PcSlot = { area: 'box', k };
-      const r = slotRect(slot);
-      const mon = this.monOf(slot);
-      if (!mon) {
-        g.fillStyle(C.empty);
-        g.fillRoundedRect(r.x, r.y, r.w, r.h, 6);
-        g.lineStyle(1, C.emptyEdge);
-        g.strokeRoundedRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1, 6);
-        continue;
-      }
-      this.drawCard(g, mon, r, isLifted(slot) || (searching && !this.matches(mon)));
+      const mon = this.shownMon(slot);
+      if (mon) this.drawCard(g, mon, slotRect(slot), Boolean(isLifted(slot)));
     }
     fixToCamera(this.content);
     this.drawCursor();
@@ -500,7 +518,15 @@ export class PcBox {
     }
   }
 
-  // Hàng tab: cuộn để tab đang xem luôn hiện. Đang tìm: chấm vàng trên tab có Pokémon khớp
+  // Số Pokémon trong hộp page
+  boxFill(page: number) {
+    let n = 0;
+    for (let k = 0; k < BOX_SLOTS; k++) if (state.storage[page * BOX_SLOTS + k]) n++;
+    return n;
+  }
+
+  // Hàng tab: cuộn để tab đang xem luôn hiện. Đáy tab: thanh tiến độ số Pokémon trong hộp. Đang tìm: chấm vàng trên tab có
+  // Pokémon khớp
   renderTabs() {
     const { scene } = this;
     const boxes = boxCount();
@@ -522,11 +548,22 @@ export class PcBox {
         g.fillStyle(0xffffff, 0.14);
         g.fillRoundedRect(r.x + 2, r.y + 2, r.w - 4, r.h / 2 - 2, { tl: 5, tr: 5, bl: 0, br: 0 });
       }
+      // Thanh tiến độ mảnh ở đáy tab (chỉ hộp có Pokémon): rãnh tối, phần đã có Pokémon xanh dương, đầy hộp thì vàng
+      const fill = this.boxFill(page);
+      const bw = r.w - 14;
+      const bx = r.x + 7;
+      const by = r.y + r.h - 6;
+      if (fill > 0) {
+        g.fillStyle(0x000000, 0.45);
+        g.fillRoundedRect(bx, by, bw, 3, 1.5);
+        g.fillStyle(fill >= BOX_SLOTS ? C.gold : on ? 0x9ad0ff : 0x4aaee0);
+        g.fillRoundedRect(bx, by, Math.max(3, (bw * fill) / BOX_SLOTS), 3, 1.5);
+      }
       if (searching && this.pageHasMatch(page)) {
         g.fillStyle(C.gold);
         g.fillCircle(r.x + r.w - 7, r.y + 7, 3.5);
       }
-      this.content.add(scene.add.text(r.x + r.w / 2, r.y + r.h / 2, `Hộp ${page + 1}`, textStyle(14, on ? '#ffffff' : '#c8cede', { fontStyle: 'bold' })).setOrigin(0.5));
+      this.content.add(scene.add.text(r.x + r.w / 2, r.y + r.h / 2 - 2, `Hộp ${page + 1}`, textStyle(14, on ? '#ffffff' : '#c8cede', { fontStyle: 'bold' })).setOrigin(0.5));
       const zone = scene.add.zone(r.x, r.y, r.w, r.h).setOrigin(0).setInteractive({ useHandCursor: true });
       zone.on('pointerdown', () => !this.locked && this.goPage(page));
       this.content.add(zone);
@@ -565,6 +602,14 @@ export class PcBox {
     this.drawCursor();
   }
 
+  // Chuột rời ô slot: bỏ viền con trỏ (trừ khi đang kéo / đang nhấc bằng bàn phím: con trỏ là chỗ sắp đặt xuống)
+  leaveSlot(slot: PcSlot) {
+    if (this.press?.ghost || this.held || !this.cursor) return;
+    if (this.cursor.area !== slot.area || this.cursor.k !== slot.k) return;
+    this.cursor = null;
+    this.drawCursor();
+  }
+
   goPage(page: number) {
     const next = Phaser.Math.Clamp(page, 0, boxCount() - 1);
     if (next === this.page) return;
@@ -595,7 +640,11 @@ export class PcBox {
     const { x: px, y: py } = this.pt(p);
     const col = Math.floor((px - GRID.x + GRID.gap / 2) / (GRID.cw + GRID.gap));
     const row = Math.floor((py - GRID.y + GRID.gap / 2) / (GRID.ch + GRID.gap));
-    if (inside(BODY, px, py) && col >= 0 && col < GRID.cols && row >= 0 && row < GRID.rows) return { area: 'box', k: row * GRID.cols + col };
+    if (inside(BODY, px, py) && col >= 0 && col < GRID.cols && row >= 0 && row < GRID.rows) {
+      const slot: PcSlot = { area: 'box', k: row * GRID.cols + col };
+      // Ô của con bị ẩn khi tìm: không thả vào được (thả vào là đổi chỗ với con không nhìn thấy)
+      return this.hidden(slot) ? null : slot;
+    }
     const k = this.party.slotAt(p.x, p.y, true);
     if (k >= 0) return { area: 'party', k };
     if (inside(TRASH, px, py)) return { area: 'trash', k: 0 };
@@ -666,7 +715,7 @@ export class PcBox {
     press.ghost.destroy();
     const target = this.slotAt(p);
     const from = this.pressPos(press.slot);
-    if (target) this.cursor = target.area === 'trash' ? this.cursor : target;
+    if (target && target.area !== 'trash') this.cursor = target;
     this.render();
     if (target) await this.drop(from, target);
   }
@@ -729,8 +778,9 @@ export class PcBox {
     if (e.code === 'KeyE' || e.code === 'PageDown') return this.turnPage(1);
     if (isConfirm(e)) {
       const slot = this.cursor;
+      if (!slot || this.hidden(slot)) return;
       if (this.held) this.dropHeld(slot);
-      else if (slot.area !== 'trash' && this.monOf(slot)) {
+      else if (slot.area !== 'trash' && this.shownMon(slot)) {
         this.held = { ...slot, page: this.page };
         this.render();
       }
@@ -739,7 +789,8 @@ export class PcBox {
     // không có hướng (null): tra khoá 'null' -> undefined
     const dir = ({ up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] } as Partial<Record<Facing, number[]>>)[directionOf(e) as Facing];
     if (!dir) return;
-    this.cursor = this.stepCursor(this.cursor, dir);
+    // Chưa có con trỏ: phím hướng đầu tiên đặt con trỏ ở ô đầu hộp (hộp chưa có Pokémon: con đầu đội hình)
+    this.cursor = this.cursor ? this.stepCursor(this.cursor, dir) : { area: state.storage.some(Boolean) ? 'box' : 'party', k: 0 };
     this.drawCursor();
   }
 

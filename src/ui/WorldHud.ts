@@ -5,15 +5,15 @@ import type { DayPhase } from '../game/clock.ts';
 import { setSetting, settings } from '../game/settings.ts';
 import { itemCount, state } from '../game/state.ts';
 import { HUD_PHASE_ICON } from '../gfx/textures.ts';
-import { hudSize, textStyle } from './helpers.ts';
-import { CORNER, HOTBAR_RIGHT, MONEY_W, cornerSize } from './Hotbar.ts';
+import { HUD_EDGE, hudSize, textStyle } from './helpers.ts';
+import { CORNER, CORNER_EDGE, HOTBAR_RIGHT, HOTBAR_SLOT, MONEY_W, cornerSize } from './Hotbar.ts';
 import { InfoPanel } from './InfoPanel.ts';
 import type { HudFix } from './InfoPanel.ts';
 import { CARD } from './monCard.ts';
 import { drawCardIcon } from './TrainerCard.ts';
 
 const DEPTH = 100;
-const BTN = 46; // nút ≡ vuông cạnh thanh phím tắt (cùng cỡ ô phím tắt)
+const BTN = HOTBAR_SLOT; // nút ≡ vuông cạnh thanh phím tắt (cùng cỡ ô phím tắt)
 const ROUND = 22; // bán kính nút tròn trong cột menu
 const STEP = 52; // khoảng cách giữa hai nút tròn
 const DARK = 0x141a2c;
@@ -21,7 +21,7 @@ const DARK = 0x141a2c;
 // tên bản đồ in ngay dưới khung
 const CLOCK_W = 172;
 const CLOCK_H = 50;
-const CLOCK_TOP = 14;
+const CLOCK_TOP = HUD_EDGE;
 const PHASE_R = 18; // bán kính vòng tròn đựng icon buổi
 const CLOCK_ICON = 24;
 const PHASE_RING: Record<DayPhase, number> = { day: 0xffd860, dusk: 0xff9a50, night: 0x9ab8ff };
@@ -32,13 +32,24 @@ const BLACK = 0x0b0e16; // nền nhãn chữ cạnh nút tròn
 const ARC = 34; // cột nút menu cong: nút dưới cùng lệch sang phải chừng này px so với nút trên cùng
 const FRAME_EDGE = CARD.edge;
 const NOTE_WRAP = 540; // dòng báo dài (vd gán phím tắt) xuống dòng ở chừng này px
+const FRAME_INSET = 2; // khung nền góc trái dưới cách mép màn hình (sát mép)
+const MONEY_COIN = 14; // ô tiền: tâm đồng ₽, mép trái số tiền (tính từ mép trái ô)
+const MONEY_TEXT = 25;
+
+// Cột nút tròn và khung nền góc trái dưới: hệ số s phóng to (điện thoại) thì cột nút giữ 100% (không đè cột đội hình),
+// thu nhỏ (màn hình cao) thì nhỏ theo. Trả về m: hệ số của cột (toạ độ = toạ độ màn hình / (CORNER x m)) và k = s / m:
+// phần hàng nút ≡ / thanh phím tắt (đã nhân s) đổi sang toạ độ cột
+function menuScale(s: number) {
+  const m = Math.min(1, s);
+  return { m, k: s / m };
+}
 
 // Biểu tượng vẽ bằng code cho các nút
 function drawIcon(g: Phaser.GameObjects.Graphics, type: string, cx: number, cy: number) {
   if (type === 'menu') {
-    // ≡ ba gạch
+    // ≡ ba gạch (vừa nút vuông nhỏ cạnh thanh phím tắt)
     g.fillStyle(0xffffff);
-    for (const dy of [-8, 0, 8]) g.fillRoundedRect(cx - 11, cy + dy - 2, 22, 4, 2);
+    for (const dy of [-6, 0, 6]) g.fillRoundedRect(cx - 8, cy + dy - 1.5, 16, 3, 1.5);
   } else if (type === 'party') {
     g.fillStyle(0xffffff);
     g.fillCircle(cx, cy, 12);
@@ -169,8 +180,9 @@ export function drawRoundIcon(g: Phaser.GameObjects.Graphics, type: string, cx: 
 // khung giờ (chỉ hiện khi đã nhận Bản đồ vùng từ mẹ), khung góc phải dưới
 // có 2 tab Hệ thống / Nhiệm vụ (ui/InfoPanel.ts; bấm tab đang chọn để thu gọn / mở ra).
 // Cỡ giao diện (helpers.js hudScale): mọi phần nằm trong một container root, xếp theo cỡ ảo (hudSize) rồi phóng to theo
-// hệ số. Hệ số đổi thì WorldScene huỷ (destroy) và tạo lại. Riêng cột nút tròn (menuRoot) giữ cỡ 100% (phóng to thì đè lên
-// cột đội hình), chỉ dời theo hàng nút ≡ / thanh phím tắt đã phóng to
+// hệ số. Hệ số đổi thì WorldScene huỷ (destroy) và tạo lại. Riêng cột nút tròn (menuRoot) không phóng to quá 100% (phóng
+// to thì đè lên cột đội hình), chỉ dời theo hàng nút ≡ / thanh phím tắt đã phóng to (menuScale).
+// Các cụm ở bốn góc nằm sát mép màn hình (helpers.ts HUD_EDGE; cụm góc trái dưới: khung nền FRAME_INSET, nội dung CORNER_EDGE)
 // actions: { bag, dex, trainer, settings, map } – hàm gọi khi bấm nút
 export class WorldHud {
   declare scene: Phaser.Scene;
@@ -226,7 +238,7 @@ export class WorldHud {
       this.cornerRoot.add(o);
       return o;
     };
-    this.menuRoot = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH).setScale(CORNER);
+    this.menuRoot = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH).setScale(CORNER * menuScale(s).m);
     this.menuFixed = (o) => {
       o.setScrollFactor(0);
       this.menuRoot.add(o);
@@ -265,7 +277,7 @@ export class WorldHud {
     this.applyMapButton();
 
     // Khung nền góc trái dưới (dưới cột nút và hàng nút ≡ / tiền / phím tắt): toạ độ màn hình, vẽ lại khi bố trí lại
-    this.frame = scene.add.graphics().setScrollFactor(0).setDepth(DEPTH - 1).setScale(CORNER);
+    this.frame = scene.add.graphics().setScrollFactor(0).setDepth(DEPTH - 1).setScale(CORNER * menuScale(s).m);
 
     // Báo đã lưu / đã gán phím tắt: chỗ trống giữa thanh phím tắt và khung nhiệm vụ (xem showSaveNote).
     // Nằm trên các menu, túi đồ (đang kéo đồ vào ô phím tắt vẫn thấy): ngoài root, toạ độ màn hình
@@ -275,21 +287,21 @@ export class WorldHud {
 
     // Nút ≡ cạnh thanh phím tắt: ẩn / hiện cột nút tròn
     this.expanded = settings.hudMenuOpen !== false;
-    this.toggleBtn = this.makeSquareButton(16, cs.height - 16 - BTN, () => this.toggleMenu());
+    this.toggleBtn = this.makeSquareButton(CORNER_EDGE, cs.height - CORNER_EDGE - BTN, () => this.toggleMenu());
     // Ô tiền giữa nút ≡ và thanh phím tắt (như game MMO): icon đồng ₽ + số tiền, cập nhật mỗi khi tiền đổi
-    const mx = 16 + BTN + 8;
-    const my = cs.height - 16 - BTN;
+    const mx = CORNER_EDGE + BTN + 6;
+    const my = cs.height - CORNER_EDGE - BTN;
     this.moneyBg = this.cornerFixed(scene.add.graphics());
     this.moneyBg.fillStyle(DARK, 0.8);
-    this.moneyBg.fillRoundedRect(mx, my + 8, MONEY_W, BTN - 16, 10);
-    this.moneyBg.lineStyle(2, 0xffffff, 0.18);
-    this.moneyBg.strokeRoundedRect(mx + 1, my + 9, MONEY_W - 2, BTN - 18, 9);
+    this.moneyBg.fillRoundedRect(mx, my + 6, MONEY_W, BTN - 12, 8);
+    this.moneyBg.lineStyle(1.5, 0xffffff, 0.18);
+    this.moneyBg.strokeRoundedRect(mx + 1, my + 7, MONEY_W - 2, BTN - 14, 7);
     this.moneyBg.fillStyle(0xe8b830);
-    this.moneyBg.fillCircle(mx + 18, my + BTN / 2, 9);
+    this.moneyBg.fillCircle(mx + MONEY_COIN, my + BTN / 2, 7);
     this.moneyBg.fillStyle(0xf8e080);
-    this.moneyBg.fillCircle(mx + 17, my + BTN / 2 - 1, 6);
-    this.moneyCoin = this.cornerFixed(scene.add.text(mx + 18, my + BTN / 2, '₽', textStyle(11, '#7a5010', { fontStyle: 'bold' })).setOrigin(0.5));
-    this.moneyText = this.cornerFixed(scene.add.text(mx + 32, my + BTN / 2, '', textStyle(15, '#ffffff', { fontStyle: 'bold' })).setOrigin(0, 0.5));
+    this.moneyBg.fillCircle(mx + MONEY_COIN - 1, my + BTN / 2 - 1, 4.5);
+    this.moneyCoin = this.cornerFixed(scene.add.text(mx + MONEY_COIN, my + BTN / 2, '₽', textStyle(9, '#7a5010', { fontStyle: 'bold' })).setOrigin(0.5));
+    this.moneyText = this.cornerFixed(scene.add.text(mx + MONEY_TEXT, my + BTN / 2, '', textStyle(13, '#ffffff', { fontStyle: 'bold' })).setOrigin(0, 0.5));
     this.moneyShown = null;
     this.buttons = MENU_ITEMS.map((item) => this.makeRoundButton(item, () => this.actions[item.id]?.()));
     this.layoutMenu();
@@ -302,9 +314,9 @@ export class WorldHud {
     const draw = (hover: boolean) => {
       g.clear();
       g.fillStyle(DARK, hover ? 0.95 : 0.8);
-      g.fillRoundedRect(x, y, BTN, BTN, 10);
+      g.fillRoundedRect(x, y, BTN, BTN, 7);
       g.lineStyle(2, this.expanded ? 0xffd860 : 0xffffff, hover || this.expanded ? 0.7 : 0.22);
-      g.strokeRoundedRect(x + 1, y + 1, BTN - 2, BTN - 2, 9);
+      g.strokeRoundedRect(x + 1, y + 1, BTN - 2, BTN - 2, 6);
       drawIcon(g, 'menu', x + BTN / 2, y + BTN / 2);
     };
     const zone = this.cornerFixed(scene.add.zone(x + BTN / 2, y + BTN / 2, BTN, BTN)).setInteractive({ useHandCursor: true });
@@ -374,7 +386,7 @@ export class WorldHud {
   layoutClock() {
     const { width } = hudSize(this.scene);
     // Vòng tròn buổi nằm đè lên mép phải khung (nửa trong nửa ngoài)
-    const cx = width - 14 - PHASE_R; // tâm vòng tròn buổi
+    const cx = width - HUD_EDGE - 2 - PHASE_R; // tâm vòng tròn buổi (chừa nét viền vòng tròn)
     const boxW = CLOCK_W - 8 - PHASE_R;
     const x = cx - boxW;
     const y = CLOCK_TOP;
@@ -396,7 +408,7 @@ export class WorldHud {
     this.localTime.setPosition(right, y + 15);
     this.gameTime.setPosition(right, y + 35);
     this.clockIcon.setPosition(cx, cy);
-    this.mapName.setPosition(width - 18, y + CLOCK_H + 4);
+    this.mapName.setPosition(width - HUD_EDGE - 2, y + CLOCK_H + 2);
     this.mapBtn.cx = x - 10 - ROUND;
     this.mapBtn.cy = cy;
     this.mapBtn.zone.setPosition(this.mapBtn.cx, cy);
@@ -432,21 +444,22 @@ export class WorldHud {
     const g = this.frame.clear();
     if (this.visible === false) return;
     const { scene } = this;
-    const { s } = hudSize(scene);
-    const H = scene.scale.height / CORNER; // khung co CORNER lần quanh góc trên trái: toạ độ trong khung
-    const L = 6 * s;
-    const B = H - 5 * s;
-    const barTop = H - (16 + BTN + 9) * s;
-    const barRight = (HOTBAR_RIGHT + 9) * s;
-    const r = 12 * s;
+    const { m, k } = menuScale(hudSize(scene).s);
+    const H = scene.scale.height / (CORNER * m); // khung co CORNER x m lần quanh góc trên trái: toạ độ trong khung
+    const L = FRAME_INSET;
+    const B = H - FRAME_INSET;
+    const pad = CORNER_EDGE - FRAME_INSET; // khung bao quanh nút ≡ / thanh phím tắt
+    const barTop = H - (CORNER_EDGE + BTN + pad) * k;
+    const barRight = (HOTBAR_RIGHT + pad) * k;
+    const r = 12 * k;
     g.fillStyle(FRAME_FILL, 1);
     g.lineStyle(2, FRAME_EDGE, 0.85);
     g.beginPath();
     if (this.expanded && this.buttons?.length) {
       // Khung cột hẹp, mép phải cong theo cột nút và chạy qua tâm các nút tròn: nút nằm nửa trong nửa ngoài, đè lên
       // đường viền (nhãn chữ thò hẳn ra ngoài khung)
-      const f = 16 * s; // bán kính chỗ uốn cong giữa cột và hàng dưới
-      const top = Math.min(...this.buttons.map((b) => b.cy)) - ROUND - 8;
+      const f = 16 * k; // bán kính chỗ uốn cong giữa cột và hàng dưới
+      const top = Math.min(...this.buttons.map((b) => b.cy)) - ROUND - pad;
       const edge = (y: number) => this.columnX(y);
       const right0 = edge(top);
       g.moveTo(L + r, top);
@@ -488,14 +501,14 @@ export class WorldHud {
     const ys = this.buttons.map((b) => b.cy);
     const [y0, y1] = [Math.min(...ys), Math.max(...ys)];
     const t = y1 > y0 ? Math.max(0, Math.min(1.25, (y - y0) / (y1 - y0))) : 0;
-    return 16 + ROUND + ARC * t * t;
+    return CORNER_EDGE * menuScale(hudSize(this.scene).s).k + ROUND + ARC * t * t;
   }
 
   // Xếp cột nút tròn ngay trên nút ≡ / thanh phím tắt theo đường cong (toạ độ màn hình: cột không phóng to, hàng nút ≡ thì
   // có)
   layoutMenu() {
-    const { s } = hudSize(this.scene);
-    const bottom = this.scene.scale.height / CORNER - (16 + BTN + 12) * s - ROUND;
+    const { m, k } = menuScale(hudSize(this.scene).s);
+    const bottom = this.scene.scale.height / (CORNER * m) - (CORNER_EDGE + BTN + 12) * k - ROUND;
     this.buttons.forEach((b, i) => {
       b.cy = bottom - (this.buttons.length - 1 - i) * STEP;
     });
@@ -574,7 +587,7 @@ export class WorldHud {
       this.moneyText.setText(formatMoney(state.money).replace('₽', ''));
       // Số lớn thì thu nhỏ chữ cho vừa ô
       this.moneyText.setScale(1);
-      const room = MONEY_W - 32 - 8;
+      const room = MONEY_W - MONEY_TEXT - 6;
       if (this.moneyText.width > room) this.moneyText.setScale(room / this.moneyText.width);
     }
     const icon = HUD_PHASE_ICON[phase] ?? HUD_PHASE_ICON.day;

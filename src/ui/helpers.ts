@@ -73,6 +73,9 @@ export const localY = (scene: UiScene, p: PointLike): number => (scene.stagePoin
 // thanh phím tắt...) xếp chỗ theo cỡ "ảo" hudSize = cỡ màn hình / hệ số, rồi phóng to cả cụm theo hệ số (container.setScale).
 // Toạ độ chuột trên màn hình đổi sang toạ độ ảo: chia cho hệ số
 export const hudScale = (scene: UiScene): number => scene.hudScale ?? 1;
+// Lề từ mép màn hình tới các phần giao diện ở góc (cột đội hình, khung giờ, bảng Pokémon trong khu, khung nhiệm vụ):
+// sát mép, toạ độ ảo
+export const HUD_EDGE = 4;
 export function hudSize(scene: UiScene): { width: number; height: number; s: number } {
   const s = hudScale(scene);
   return { width: scene.scale.width / s, height: scene.scale.height / s, s };

@@ -7,19 +7,24 @@ import { hudScale, textStyle } from './helpers.ts';
 import type { ItemId } from '../types/domain.ts';
 
 const DEPTH = 100;
-const SLOT = 46;
-const GAP = 6;
+// Hàng dưới cùng gọn như game PC: ô phím tắt, nút ≡ (ui/WorldHud.ts) cùng cỡ HOTBAR_SLOT
+export const HOTBAR_SLOT = 36;
+const SLOT = HOTBAR_SLOT;
+const GAP = 4;
 // Ô tiền nằm giữa nút menu ≡ và thanh phím tắt (ui/WorldHud.ts)
-export const MONEY_W = 118;
-const LEFT = 16 + 46 + 8 + MONEY_W + 8; // bên phải nút menu ≡ và ô tiền
+export const MONEY_W = 92;
+// Lề trong cụm góc trái dưới: khung nền sát mép màn hình, nút ≡ / ô tiền / thanh phím tắt cách mép chừng này (toạ độ ảo
+// cornerSize)
+export const CORNER_EDGE = 8;
+const LEFT = CORNER_EDGE + SLOT + 6 + MONEY_W + 6; // bên phải nút menu ≡ và ô tiền
 const DARK = 0x141a2c;
 export const HOTBAR_SIZE = 6;
 // Mép phải thanh phím tắt (ui/WorldHud.ts đặt dòng báo "Đã lưu" bên phải chỗ này)
 export const HOTBAR_RIGHT = LEFT + HOTBAR_SIZE * SLOT + (HOTBAR_SIZE - 1) * GAP;
 
-// Cụm góc trái dưới (nút ≡, ô tiền, thanh phím tắt, cột nút menu, khung nền) nhỏ hơn phần giao diện còn lại: hệ số cỡ
-// giao diện x CORNER, neo theo góc trái dưới màn hình (ui/WorldHud.ts dùng chung)
-export const CORNER = 0.8;
+// Cụm góc trái dưới (nút ≡, ô tiền, thanh phím tắt, cột nút menu, khung nền): hệ số cỡ giao diện x CORNER (co riêng cụm
+// này nếu cần), neo theo góc trái dưới màn hình (ui/WorldHud.ts dùng chung)
+export const CORNER = 1; // ô đã nhỏ sẵn (HOTBAR_SLOT 36): không co thêm
 export function cornerSize(scene: Phaser.Scene) {
   const s = hudScale(scene) * CORNER;
   return { width: scene.scale.width / s, height: scene.scale.height / s, s };
@@ -115,7 +120,7 @@ export class Hotbar {
     this.tip = null;
     const { height, s } = cornerSize(scene);
     this.container.setScale(s);
-    const top = height - 16 - SLOT;
+    const top = height - CORNER_EDGE - SLOT;
     for (let i = 0; i < HOTBAR_SIZE; i++) {
       const x = LEFT + i * (SLOT + GAP);
       const id = ids[i] ?? null;
@@ -125,17 +130,17 @@ export class Hotbar {
       const pointed = Boolean(id) && i === this.pointed && !this.press?.ghost;
       const g = scene.add.graphics();
       g.fillStyle(pointed ? 0x26304c : DARK, pointed ? 0.92 : 0.78);
-      g.fillRoundedRect(x, top, SLOT, SLOT, 10);
-      g.lineStyle(i === this.hover ? 3 : 2, on ? 0xffd860 : 0xffffff, on ? 0.9 : pointed ? 0.6 : 0.22);
-      g.strokeRoundedRect(x + 1, top + 1, SLOT - 2, SLOT - 2, 9);
+      g.fillRoundedRect(x, top, SLOT, SLOT, 7);
+      g.lineStyle(i === this.hover ? 3 : 1.5, on ? 0xffd860 : 0xffffff, on ? 0.9 : pointed ? 0.6 : 0.2);
+      g.strokeRoundedRect(x + 1, top + 1, SLOT - 2, SLOT - 2, 6);
       this.container.add(g);
       if (id) {
         const icon = scene.add.image(x + SLOT / 2, top + SLOT / 2 + 1, ITEMS[id].icon);
-        icon.setScale(fitScale(scene, ITEMS[id].icon, 30)).setAlpha(lifted ? 0.25 : count > 0 ? 1 : 0.3);
+        icon.setScale(fitScale(scene, ITEMS[id].icon, 24)).setAlpha(lifted ? 0.25 : count > 0 ? 1 : 0.3);
         this.container.add(icon);
         // Vật phẩm quan trọng (xe, cần câu, thú cưỡi) chỉ có 1 cái: không hiện số lượng
         if (ITEMS[id].kind !== 'key') {
-          this.container.add(scene.add.text(x + SLOT - 4, top + SLOT - 2, `${count}`, textStyle(12, count > 0 ? '#ffffff' : '#ff9a9a', {
+          this.container.add(scene.add.text(x + SLOT - 3, top + SLOT - 1, `${count}`, textStyle(10, count > 0 ? '#ffffff' : '#ff9a9a', {
             fontStyle: 'bold', stroke: '#141a2c', strokeThickness: 3,
           })).setOrigin(1, 1));
         }
@@ -143,7 +148,7 @@ export class Hotbar {
       // Phím của ô (phím chính, chưa có thì phím phụ; không gán phím nào thì để trống)
       // keysFor đã lọc bỏ phím null (filter(Boolean)) nhưng kiểu trả về chưa thu hẹp
       const keyText = shortKeyName(keysFor(HOTBAR_ACTIONS[i])[0] as string);
-      if (keyText) this.container.add(scene.add.text(x + 5, top + 3, keyText, textStyle(12, '#ffd860', { fontStyle: 'bold', stroke: '#141a2c', strokeThickness: 3 })));
+      if (keyText) this.container.add(scene.add.text(x + 4, top + 2, keyText, textStyle(10, '#ffd860', { fontStyle: 'bold', stroke: '#141a2c', strokeThickness: 3 })));
       const zone = scene.add.zone((x + SLOT / 2) * s, (top + SLOT / 2) * s, SLOT * s, SLOT * s).setScrollFactor(0).setDepth(DEPTH + 1)
         .setInteractive({ useHandCursor: true });
       zone.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, e: Phaser.Types.Input.EventData | undefined) => {
@@ -226,7 +231,7 @@ export class Hotbar {
     const { height, s } = cornerSize(this.scene);
     px /= s;
     py /= s;
-    const top = height - 16 - SLOT;
+    const top = height - CORNER_EDGE - SLOT;
     for (let i = 0; i < HOTBAR_SIZE; i++) {
       const x = LEFT + i * (SLOT + GAP);
       if (px >= x - GAP / 2 && px <= x + SLOT + GAP / 2 && py >= top - 10 && py <= top + SLOT + 10) return i;
@@ -239,7 +244,7 @@ export class Hotbar {
     const { height, s } = cornerSize(this.scene);
     px /= s;
     py /= s;
-    const top = height - 16 - SLOT;
+    const top = height - CORNER_EDGE - SLOT;
     return px >= LEFT - GAP && px <= LEFT + HOTBAR_SIZE * (SLOT + GAP) && py >= top - 10 && py <= top + SLOT + 10;
   }
 

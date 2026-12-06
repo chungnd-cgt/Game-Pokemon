@@ -6,10 +6,11 @@ import { textStyle, type PointLike } from '../helpers.ts';
 import { DEX_COLORS as C } from './theme.ts';
 
 export const GRID_COLS = 4;
-export const GRID_ROWS = 7; // số hàng hiện cùng lúc
-const CELL = 44;
-const PITCH = 48;
-const MON_SIZE = 28; // cạnh dài nhất của hình Pokémon trong ô
+export const GRID_ROWS = 6; // số hàng hiện cùng lúc (nhiều hơn thì cuộn)
+// 6 hàng ô to hơn một chút (vừa cột trái 214px kể cả thanh cuộn) thay cho 7 hàng ô nhỏ
+const CELL = 47;
+const PITCH = 51;
+const MON_SIZE = 31; // cạnh dài nhất của hình Pokémon trong ô
 export const GRID_H = GRID_ROWS * PITCH - (PITCH - CELL); // chiều cao lưới
 
 /** Một ô dựng sẵn của lưới (slot: vị trí ô trong khung) */

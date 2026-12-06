@@ -48,7 +48,7 @@ import {
 import { F_CHAMPION, resetLeague } from '../story/league.ts';
 import { houseKnock } from '../story/villages.ts';
 import { hudScaleFor } from '../game/display.ts';
-import { COLORS, battleRect, closeButton, cssColor, drawHpBar, drawPanel, fitText, fixToCamera, followCenter, hpColor, hudSize, textStyle, tweenAsync, uiX, wait } from '../ui/helpers.ts';
+import { COLORS, HUD_EDGE, battleRect, closeButton, cssColor, drawHpBar, drawPanel, fitText, fixToCamera, followCenter, hpColor, hudSize, textStyle, tweenAsync, uiX, wait } from '../ui/helpers.ts';
 import { HeldKeys, InputRouter, directionOf, isCancel, isConfirm } from '../ui/input.ts';
 import { actionsForCode, hotbarSlotOf } from '../game/keybinds.ts';
 import { Menu } from '../ui/Menu.ts';
@@ -58,9 +58,9 @@ import { typeBadges } from '../ui/TypeBadge.ts';
 import { AreaNav } from '../ui/AreaNav.ts';
 import { mapAreaInfo } from '../ui/areaSpecies.ts';
 import { PartyPanel } from '../ui/PartyPanel.ts';
-import { Hotbar } from '../ui/Hotbar.ts';
+import { HOTBAR_SLOT, Hotbar } from '../ui/Hotbar.ts';
 import { PcBox } from '../ui/PcBox.ts';
-import { BagPanel } from '../ui/BagPanel.ts';
+import { BagPanel, bagSize } from '../ui/BagPanel.ts';
 import { attachShinySparkle } from '../gfx/shinyFx.ts';
 import { WorldHud, drawRoundIcon } from '../ui/WorldHud.ts';
 import { resumePendingTrades, setupTrade } from './worldTrade.ts';
@@ -358,7 +358,6 @@ const ITEM_SCALE = 0.65; // vật phẩm rơi trên bản đồ nhỏ hơn một
 const SHADOW = [0.18 * CHAR_SCALE, 0.2 * CHAR_SCALE] as const; // bóng dưới chân nhân vật (fx-shadow 128x32)
 const FOLLOWER_SHADOW = [0.16 * CHAR_SCALE * FOLLOWER_SCALE, 0.18 * CHAR_SCALE * FOLLOWER_SCALE] as const;
 const SHADOW_ALPHA = 0.22;
-const HOTBAR_SLOT = 46; // cỡ ô thanh phím tắt (ui/Hotbar.ts), để đặt D-Pad ngay trên
 // Chỗ đi qua được (cửa nhà trong / ngoài, cửa hang, lối sang bản đồ khác...) đang thấy trên màn hình nhấp nháy liên tục:
 // mỗi chừng này ms lóe một ngôi sao (gần như lần nào cũng lóe), mỗi lần lóe sáng lên rồi tắt trong 2 x PASS_TWINKLE_FLASH ms
 const STAIR_MS = 520; // leo lên / bước xuống cầu thang
@@ -590,7 +589,7 @@ export default class WorldScene extends Phaser.Scene {
     this.ambience = new Ambience(this);
     // Cột đội hình góc trái trên; bảng Pokémon hoang dã ở góc phải dưới đồng hồ
     // Bấm vào ô: mở / đóng cửa sổ chi tiết Pokémon; kéo thả ô này lên ô khác: đổi chỗ trong đội
-    this.partyPanel = new PartyPanel(this, 16, (index) => {
+    this.partyPanel = new PartyPanel(this, HUD_EDGE, (index) => {
       if (this.windowsLocked()) return;
       this.openSummary(index);
     }, (a, b) => {
@@ -4078,8 +4077,10 @@ Cho ${mon.name} tiến hoá không?`);
     this.setFrame('stand');
     // Nhớ ngăn / chữ tìm / vị trí con trỏ giữa các lần mở túi
     this.bagMemory ??= { pocket: this.bagPocket ?? 0 };
+    // Túi gọn: 2 vật phẩm một hàng, hiện tối đa 6 hàng (nhiều hơn thì cuộn)
+    const size = bagSize(2, 6);
     this.bag = new BagPanel(this, this.router, {
-      x: 436, y: 16, width: 508, height: 460, windows: this.windows, ghostDepth: HUD_DEPTH + 11,
+      x: 944 - size.width, y: 16, ...size, windows: this.windows, ghostDepth: HUD_DEPTH + 11,
       memory: this.bagMemory,
       hotbar: this.hotbar,
       // Kéo vật phẩm thả vào Pokémon ở cột đội hình (góc trái trên): cho cầm

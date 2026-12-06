@@ -7,7 +7,7 @@ import { dexStatus, state } from '../game/state.ts';
 import { fitScale, pixelMon } from '../gfx/textures.ts';
 import { areaSpecies } from './areaSpecies.ts';
 import { drawHeldMark } from './heldMark.ts';
-import { fitText, fixToCamera, hudScale, hudSize, textStyle } from './helpers.ts';
+import { HUD_EDGE, fitText, fixToCamera, hudScale, hudSize, textStyle } from './helpers.ts';
 import type { SpeciesId } from '../types/domain.ts';
 
 /** Một nhóm trong bảng: kind 'grass' | 'cave' | 'surf' | 'fish', tables: mã bảng gặp (data/encounters.ts) */
@@ -27,12 +27,15 @@ type AreaFound = ReturnType<typeof areaSpecies> extends Map<SpeciesId, infer F> 
 
 const DEPTH = 100;
 const PER_ROW = 5;
+const MAX_ROWS = 3; // hiện tối đa 3 hàng, nhiều hơn thì cuộn
 const CELL_W = 54; // mỗi ô: bệ cỏ hình bầu dục + Pokémon đứng trên
 const CELL_H = 52;
 const PAD = 12;
 const WIDTH = PAD * 2 + PER_ROW * CELL_W;
 const TITLE_H = 28;
-const TOP = 92; // ngay dưới khung giờ + tên bản đồ (ui/WorldHud.ts)
+const TOP = HUD_EDGE + 78; // ngay dưới khung giờ + tên bản đồ (ui/WorldHud.ts)
+const BAR_W = 4; // thanh cuộn mảnh trong lề phải bảng
+const BAR_X = WIDTH - PAD / 2 - BAR_W / 2;
 const TAB_W = 20; // tab thu gọn mảnh sát mép phải (chỉ có mũi tên ◀)
 const TAB_H = 44;
 const HANDLE_W = 16; // tai nhỏ thò ra mép trái bảng (▶ thu gọn)
@@ -56,6 +59,8 @@ const PLATFORM: Record<string, [number, number, number]> = {
 // data/wildHeld.ts: thẻ vàng vạch đỏ góc dưới phải, ui/heldMark.ts); đã bắt: thêm Poké Ball nhỏ góc dưới trái.
 // Loài chỉ xuất hiện vào một buổi: ngoài buổi đó thì mờ đi (không có icon buổi).
 // Bấm vào Pokémon để mở đúng trang Pokédex. Rê chuột: sáng viền ô.
+// Hiện tối đa MAX_ROWS hàng; nhiều hơn thì cuộn từng hàng bằng con lăn chuột trên bảng, hoặc bấm vào thanh cuộn mảnh ở lề
+// phải (phía trên / dưới con trượt: lên / xuống một hàng). Sang bản đồ khác thì về hàng đầu.
 // Thu gọn (tai ▶ mép trái) thì trượt vào mép phải, chỉ chừa một tab nhỏ; bấm tab để mở lại.
 // Cỡ giao diện (helpers.js hudScale): vẽ theo toạ độ ảo, container phóng to theo hệ số
 // info: { title, sections: [{ kind: 'grass' | 'cave' | 'surf' | 'fish', tables: [id bảng gặp] }] } hoặc null
@@ -68,6 +73,13 @@ export class AreaNav {
   declare visible: boolean;
   declare sliding?: boolean;
   declare unhover?: (() => void) | null;
+  /** Hàng đầu đang hiện (cuộn) • số hàng cuộn được tối đa • bản đồ đang cuộn (đổi bản đồ thì về đầu) */
+  declare scroll: number;
+  declare maxScroll: number;
+  declare scrollFor: string | null;
+  /** Chiều cao bảng đang vẽ (toạ độ ảo) */
+  declare panelH: number;
+  declare onWheel: (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[], dx: number, dy: number) => void;
 
   constructor(scene: Phaser.Scene, onPick: (speciesId: SpeciesId) => void) {
     this.scene = scene;
@@ -76,6 +88,30 @@ export class AreaNav {
     this.key = null;
     this.info = null;
     this.visible = true;
+    this.scroll = 0;
+    this.maxScroll = 0;
+    this.scrollFor = null;
+    this.panelH = 0;
+    // Con lăn chuột trên bảng: cuộn từng hàng
+    this.onWheel = (p, _over, _dx, dy) => {
+      const c = this.container;
+      if (!dy || !c || !this.visible || !this.open || this.sliding || this.maxScroll <= 0) return;
+      const s = hudScale(scene);
+      const lx = (p.x - c.x) / s;
+      const ly = (p.y - c.y) / s;
+      if (lx < 0 || lx > WIDTH || ly < 0 || ly > this.panelH) return;
+      this.scrollBy(dy > 0 ? 1 : -1);
+    };
+    scene.input.on('wheel', this.onWheel);
+    scene.events.once('shutdown', () => scene.input.off('wheel', this.onWheel));
+  }
+
+  // Cuộn d hàng (âm: lên), vẽ lại bảng
+  scrollBy(d: number) {
+    const next = Math.max(0, Math.min(this.maxScroll, this.scroll + d));
+    if (next === this.scroll) return;
+    this.scroll = next;
+    this.render();
   }
 
   get open() {
@@ -85,6 +121,10 @@ export class AreaNav {
   // Vẽ lại khi khu vực / số loài đã bắt / buổi trong ngày thay đổi
   update(info: AreaInfo | null) {
     this.info = info;
+    if ((info?.title ?? null) !== this.scrollFor) {
+      this.scrollFor = info?.title ?? null;
+      this.scroll = 0;
+    }
     const caught = `${state.dex.seen.size}/${state.dex.caught.size}`;
     const key = info ? `${this.open}|${caught}|${timeOfDay()}|${info.title}|${info.sections.map((s) => `${s.kind}:${s.tables.join('+')}`).join()}|${hudScale(this.scene)}` : 'none';
     if (key === this.key || this.sliding) return;
@@ -144,7 +184,7 @@ export class AreaNav {
     this.container = c;
     if (this.open) this.renderPanel(c);
     else this.renderTab(c);
-    c.x = (this.open ? width - 16 - WIDTH : width - TAB_W) * s;
+    c.x = (this.open ? width - HUD_EDGE - WIDTH : width - TAB_W) * s;
     fixToCamera(c);
   }
 
@@ -197,13 +237,18 @@ export class AreaNav {
     fitText(title, WIDTH - PAD * 2, 0.75);
     c.add(title);
     const gridTop = TITLE_H;
-    all.forEach(([id, found, kind], i) => {
+    // Quá MAX_ROWS hàng: chỉ vẽ các hàng đang hiện (từ hàng this.scroll)
+    const total = Math.max(1, Math.ceil(all.length / PER_ROW));
+    const rows = Math.min(MAX_ROWS, total);
+    this.maxScroll = total - rows;
+    this.scroll = Math.max(0, Math.min(this.maxScroll, this.scroll));
+    all.slice(this.scroll * PER_ROW, (this.scroll + rows) * PER_ROW).forEach(([id, found, kind], i) => {
       const x0 = PAD + (i % PER_ROW) * CELL_W;
       const y0 = gridTop + Math.floor(i / PER_ROW) * CELL_H;
       this.icon(c, id, x0, y0, !found.time || found.time === phase, kind);
     });
-    const rows = Math.max(1, Math.ceil(all.length / PER_ROW));
     const height = gridTop + rows * CELL_H + 8;
+    this.panelH = height;
     // Nền bảng + tai ▶ thu gọn thò ra mép trái
     bg.fillStyle(0x000000, 0.25);
     bg.fillRoundedRect(2, 3, WIDTH, height, 10);
@@ -222,6 +267,28 @@ export class AreaNav {
     const block = scene.add.zone(WIDTH / 2, height / 2, WIDTH, height).setInteractive();
     block.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, e: Phaser.Types.Input.EventData | undefined) => e?.stopPropagation());
     c.addAt(block, 1);
+    if (this.maxScroll > 0) this.scrollBar(c, gridTop + 2, rows * CELL_H - 4, rows, total);
+  }
+
+  // Thanh cuộn mảnh ở lề phải lưới: rãnh mờ + con trượt. Bấm phía trên / dưới con trượt: cuộn lên / xuống một hàng
+  scrollBar(c: Phaser.GameObjects.Container, y: number, h: number, rows: number, total: number) {
+    const { scene } = this;
+    const thumbH = Math.max(14, (h * rows) / total);
+    const thumbY = y + ((h - thumbH) * this.scroll) / this.maxScroll;
+    const g = scene.add.graphics();
+    g.fillStyle(0xffffff, 0.1);
+    g.fillRoundedRect(BAR_X, y, BAR_W, h, BAR_W / 2);
+    g.fillStyle(ACCENT, 0.9);
+    g.fillRoundedRect(BAR_X, thumbY, BAR_W, thumbH, BAR_W / 2);
+    c.add(g);
+    const hit = scene.add.zone(BAR_X + BAR_W / 2, y + h / 2, PAD, h).setInteractive({ useHandCursor: true });
+    hit.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, e: Phaser.Types.Input.EventData | undefined) => {
+      e?.stopPropagation();
+      // ly: toạ độ trong vùng bấm (0 = mép trên rãnh)
+      if (ly < thumbY - y) this.scrollBy(-1);
+      else if (ly > thumbY - y + thumbH) this.scrollBy(1);
+    });
+    c.add(hit);
   }
 
   // Một ô: bệ bầu dục + Pokémon (chưa gặp: biển "?"). (x0, y0): góc trái trên ô • now: đang xuất hiện vào buổi hiện tại (ngoài buổi thì mờ)

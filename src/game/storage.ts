@@ -2,7 +2,8 @@ import type { ItemId, Monster } from '../types/domain.ts';
 import { PARTY_SIZE, addItem, state } from './state.ts';
 
 // Hệ thống lưu trữ Pokémon (PC): hộp (state.storage) và đội hình.
-// Hộp: mảng các ô liên tiếp, 30 ô một hộp (ô i nằm ở hộp floor(i / 30)); ô trống là null nên Pokémon nằm đúng ô đã thả.
+// Hộp: mảng các ô liên tiếp, BOX_SLOTS ô một hộp (ô i nằm ở hộp floor(i / BOX_SLOTS)); ô trống là null nên Pokémon nằm
+// đúng ô đã thả.
 // Đội hình luôn liền nhau (không có ô trống ở giữa).
 // Vị trí: { area: 'box' | 'party', i } với i là chỉ số trong state.storage / state.party (ô trống: i >= độ dài hoặc null)
 
@@ -13,8 +14,10 @@ export interface MonSlot {
   i: number;
 }
 
-export const BOX_SLOTS = 30;
-export const MIN_BOXES = 5;
+export const BOX_SLOTS = 35; // 5 cột x 7 hàng (ui/PcBox.ts)
+export const MIN_BOXES = 30;
+// Bản lưu cũ (chưa ghi boxSlots) xếp 30 ô một hộp
+export const OLD_BOX_SLOTS = 30;
 export const KEEP_ONE = 'Phải giữ lại trong đội ít nhất một Pokémon còn chiến đấu được!';
 
 const listOf = (area: StorageArea): (Monster | null)[] => (area === 'box' ? state.storage : state.party);
@@ -87,7 +90,26 @@ export function releaseMon(from: MonSlot): { mon: Monster; held: ItemId | null; 
 
 export const boxedCount = () => state.storage.filter(Boolean).length;
 
-// Số hộp: có sẵn 5 hộp (150 ô) như game gốc; gửi nhiều hơn thì mở thêm hộp, luôn còn ô trống
+// Bản lưu xếp from ô một hộp -> BOX_SLOTS ô một hộp: Pokémon giữ đúng hộp và đúng thứ tự ô trong hộp (hộp to hơn thì
+// thêm ô trống cuối hộp). Hộp nhỏ đi thì con thừa dồn sang ô trống sau cùng, không mất con nào
+export function remapStorage(list: (Monster | null)[], from: number): (Monster | null)[] {
+  if (!(from > 0) || from === BOX_SLOTS) return list;
+  const out: (Monster | null)[] = [];
+  const extra: Monster[] = [];
+  list.forEach((mon, i) => {
+    if (!mon) return;
+    const k = i % from;
+    if (k >= BOX_SLOTS) extra.push(mon);
+    else out[Math.floor(i / from) * BOX_SLOTS + k] = mon;
+  });
+  for (const mon of extra) {
+    const free = out.findIndex((m) => !m);
+    out[free >= 0 ? free : out.length] = mon;
+  }
+  return Array.from(out, (m) => m ?? null);
+}
+
+// Số hộp: có sẵn MIN_BOXES hộp; đầy hết thì mở thêm hộp, luôn còn ô trống
 export function boxCount() {
   const used = Math.ceil(state.storage.length / BOX_SLOTS);
   const n = Math.max(MIN_BOXES, used);

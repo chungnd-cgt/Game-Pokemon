@@ -100,6 +100,8 @@ export interface OtherPlayer {
   mountOver?: Phaser.GameObjects.Sprite;
   status?: PresenceStatus | null;
   tag?: Phaser.GameObjects.Text;
+  /** Biểu tượng đang ngủ (AFK) bên trái tên */
+  zzz?: Phaser.GameObjects.Image;
   fol?: OtherFollower;
   foot?: 'left' | 'right';
 }
@@ -110,7 +112,8 @@ export interface OtherPlayer {
 // "Xem chi tiết" (thẻ HLV rút gọn: không có huy hiệu, tiền, Pokédex) / "Giao dịch" (scenes/worldTrade.ts).
 // Người chơi khác không chặn đường (đi xuyên qua nhau được). Đi xe đạp / cưỡi Arcanine / cưỡi Lapras / lướt Surf thì
 // vẽ đúng như vậy (xe đạp; người ngồi trên thú cưỡi hoặc khối nước, nhấp nhô theo sóng).
-// Trên đầu: tag "⚔ Đang đấu" khi người đó đang trong trận, "z z Z" khi AFK (không bấm gì AFK_MS, hoặc đang ở tab khác).
+// Trên đầu: tag "⚔ Đang đấu" khi người đó đang trong trận; AFK (không bấm gì AFK_MS, hoặc đang ở tab khác) thì đang ngủ:
+// biểu tượng "zzZ" pixel trắng nằm trong nhãn tên, bên trái tên (tên đang ẩn thì biểu tượng nằm trên đầu).
 // Pokémon đầu đội của người đó đi theo sau lưng (bước vào ô người đó vừa rời; loài bay / lơ lửng thì bay), như của mình.
 
 const ZOOM = WORLD_SCALE / 4;
@@ -387,7 +390,7 @@ function addOther(world: WorldScene, meta: OtherMeta) {
   const sprite = world.add.sprite(x, y, lookTexture(world, meta), 'down-stand').setOrigin(0.5, 1).setScale(CHAR_SPRITE).setDepth(DEPTH);
   setFrame(sprite, facing);
   const label = world.add.text(x, y - CHAR_HEIGHT - 4, meta.name || 'Người chơi', textStyle(13, '#ffffff', {
-    fontStyle: 'bold', backgroundColor: 'rgba(20,26,44,0.75)', padding: { x: 6, y: 2 },
+    fontStyle: 'bold', backgroundColor: 'rgba(20,26,44,0.75)', padding: { x: LABEL_PAD, y: 2 },
   })).setOrigin(0.5, 1).setDepth(DEPTH + 2);
   // pos: ô cuối cùng đã biết (đích của hàng đợi); mover: chỗ đang vẽ (px); queue: các bước chưa đi (game/movePath.ts)
   const o: OtherPlayer = {
@@ -417,40 +420,93 @@ function removeOther(world: WorldScene, id: string) {
   world.tweens.killTweensOf(o.mover);
   if (o.fol) world.tweens.killTweensOf(o.fol.ground);
   o.queue = [];
-  for (const part of [o.sprite, o.shadow, o.label, o.mount, o.mountOver, o.tag, o.fol?.sprite, o.fol?.shadow]) part?.destroy();
+  for (const part of [o.sprite, o.shadow, o.label, o.mount, o.mountOver, o.tag, o.zzz, o.fol?.sprite, o.fol?.shadow]) part?.destroy();
   world.others!.delete(id);
 }
 
 // ---------- Tag trên đầu: đang đấu / AFK ----------
 
+const LABEL_PAD = 6; // lề chữ trong nhãn tên
+const ZZZ_PAD = 28; // AFK: lề trái nhãn tên rộng ra, chừa chỗ biểu tượng zzZ
+
 function applyStatus(world: WorldScene, o: OtherPlayer) {
   const status = o.meta.status ?? null;
   if (status === o.status) return;
   o.status = status;
-  if (!status) {
+  const afk = status === 'afk';
+  o.label.setPadding(afk ? ZZZ_PAD : LABEL_PAD, 2, LABEL_PAD, 2);
+  if (afk) {
+    o.zzz ??= world.add.image(0, 0, sleepTexture(world)).setScale(ZZZ_SCALE).setDepth(DEPTH + 2.1);
+    o.zzz.setVisible(true);
+  } else o.zzz?.setVisible(false);
+  if (status !== 'battle') {
     o.tag?.setVisible(false);
     return;
   }
   o.tag ??= world.add.text(0, 0, '', textStyle(12, '#ffffff', { fontStyle: 'bold' })).setOrigin(0.5, 1).setDepth(DEPTH + 2.1);
-  if (status === 'battle') {
-    o.tag.setText('⚔ Đang đấu').setStyle({ backgroundColor: 'rgba(170,40,40,0.9)', color: '#ffffff', fontStyle: 'bold', fontSize: '12px' })
-      .setStroke('#000000', 0).setPadding(6, 2, 6, 2);
-  } else {
-    o.tag.setText('z z Z').setStyle({ backgroundColor: null, color: '#dfe6ff', fontStyle: 'bold italic', fontSize: '16px' })
-      .setStroke('#1a2238', 4).setPadding(0, 0, 0, 0);
-  }
+  o.tag.setText('⚔ Đang đấu').setStyle({ backgroundColor: 'rgba(170,40,40,0.9)', color: '#ffffff', fontStyle: 'bold', fontSize: '12px' })
+    .setStroke('#000000', 0).setPadding(6, 2, 6, 2);
   o.tag.setVisible(true);
 }
 
-// Đặt tag ngay trên tên (tên đang ẩn thì vẫn đặt ở chỗ đó). AFK: chữ z nhấp nhô lên xuống như đang ngủ
+// Đặt tag "Đang đấu" ngay trên tên (tên đang ẩn thì vẫn đặt ở chỗ đó). Đang ngủ: zzZ trong lề trái nhãn tên, khẽ nhấp nhô
+// như đang thở; tên đang ẩn thì zzZ nằm trên đầu
 function placeTag(o: OtherPlayer, now: number) {
-  if (!o.tag?.visible) return;
-  const top = o.label.y - o.label.height - 3;
-  if (o.status === 'afk') {
-    o.tag.setPosition(o.label.x + 14, top - 2 + Math.sin(now / 420) * 3).setAlpha(0.65 + 0.35 * Math.sin(now / 420));
-  } else {
-    o.tag.setPosition(o.label.x, top).setAlpha(1);
+  if (o.zzz?.visible) {
+    const bob = Math.round(Math.sin(now / 520) * 1.5);
+    if (o.label.visible) {
+      const left = o.label.x - o.label.displayWidth / 2;
+      o.zzz.setPosition(left + ZZZ_PAD / 2 + 1, o.label.y - o.label.displayHeight / 2 + bob);
+    } else {
+      o.zzz.setPosition(o.label.x, o.label.y - o.zzz.displayHeight / 2 + bob);
+    }
   }
+  if (!o.tag?.visible) return;
+  o.tag.setPosition(o.label.x, o.label.y - o.label.height - 3).setAlpha(1);
+}
+
+// Biểu tượng đang ngủ: ba chữ z pixel trắng viền xanh than, nhỏ dần lên trên bên phải (Z to dưới trái, z nhỏ trên phải).
+// Vẽ một lần thành texture, mỗi điểm ảnh ZZZ_PX px rồi thu nhỏ (ZZZ_SCALE): nét, không nhoè
+const ZZZ_KEY = 'afk-zzz';
+const ZZZ_PX = 3;
+const ZZZ_SCALE = 1.4 / ZZZ_PX; // ~1,4 px thế giới mỗi điểm ảnh: biểu tượng cao ~20px, vừa nhãn tên chữ 13px
+function sleepTexture(world: WorldScene) {
+  if (world.textures.exists(ZZZ_KEY)) return ZZZ_KEY;
+  const W = 17;
+  const H = 14;
+  const fill: boolean[][] = Array.from({ length: H }, () => Array(W).fill(false));
+  // Chữ Z cạnh n điểm ảnh, góc trái trên (x, y): gạch trên, đường chéo, gạch dưới (dày 2 điểm với chữ to)
+  const stampZ = (x: number, y: number, n: number, thick: number) => {
+    for (let i = 0; i < n; i++) {
+      for (let t = 0; t < thick; t++) {
+        fill[y + t][x + i] = true;
+        fill[y + n - 1 - t][x + i] = true;
+      }
+    }
+    for (let j = 1; j < n - 1; j++) {
+      for (let t = 0; t < thick; t++) {
+        const cx = x + n - 1 - j - t;
+        if (cx >= x) fill[y + j][cx] = true;
+      }
+    }
+  };
+  stampZ(1, 7, 6, 2);
+  stampZ(8, 3, 4, 1);
+  stampZ(13, 0, 3, 1);
+  // Khoá chưa có (đã kiểm tra ở trên) nên createCanvas không trả null
+  const tex = world.textures.createCanvas(ZZZ_KEY, W * ZZZ_PX, H * ZZZ_PX)!;
+  const ctx = tex.getContext();
+  const at = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && fill[y][x];
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (at(x, y)) ctx.fillStyle = '#ffffff';
+      else if ([-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => at(x + dx, y + dy)))) ctx.fillStyle = '#1a2238';
+      else continue;
+      ctx.fillRect(x * ZZZ_PX, y * ZZZ_PX, ZZZ_PX, ZZZ_PX);
+    }
+  }
+  tex.refresh();
+  return ZZZ_KEY;
 }
 
 // ---------- Pokémon đi theo người chơi khác ----------

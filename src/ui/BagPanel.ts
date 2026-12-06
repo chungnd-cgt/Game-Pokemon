@@ -91,7 +91,7 @@ const HEAD_H = 50; // dải đầu khung
 const RAIL_W = 46; // dải tab dọc bên trái (chỉ icon)
 const TAB_H = 42;
 const TAB_GAP = 4;
-const SEARCH_W = 176;
+const SEARCH_W = 150;
 const SEARCH_H = 26;
 const CELL_H = 46;
 const CELL_MIN_W = 128; // ô vật phẩm hẹp nhất: lưới chia nhiều cột theo bề rộng khung
@@ -101,6 +101,16 @@ const DRAG_START = 10;
 const MAX_QUERY = 20;
 const DESC_H = 84; // ô mô tả trong khung (tipSide 'inside')
 const TIP_MIN_W = 230; // mô tả nhỏ dưới ô: rộng ít nhất chừng này (ô hẹp thì tràn sang hai bên, vẫn trong lưới)
+
+// Cỡ khung túi (width, height cho opts) vừa đúng cols cột x rows hàng ô vật phẩm rộng cellW (cuộn khi nhiều hơn rows hàng)
+export function bagSize(cols: number, rows: number, cellW = 150) {
+  const gridW = cols * cellW + (cols - 1) * GAP;
+  const gridH = rows * CELL_H + (rows - 1) * GAP;
+  return {
+    width: OUT + RAIL_W + 2 + PAD * 2 + gridW + 10 + OUT,
+    height: HEAD_H + PAD * 2 + gridH + OUT,
+  };
+}
 
 // Biểu tượng túi đồ vẽ bằng hình khối (ba lô vàng cam, nắp sẫm, túi nhỏ phía trước, hai quai), tâm (x, y), cao ~size
 function drawBagIcon(g: Phaser.GameObjects.Graphics, x: number, y: number, size = 34) {
@@ -247,7 +257,7 @@ export class BagPanel {
       w: this.body.w - PAD * 2 - 10, // chừa thanh cuộn bên phải
       h: this.body.h - PAD * 2 - (opts.tipSide === 'inside' ? DESC_H : 0),
     };
-    // Số cột theo bề rộng lưới (khung 508px: 3 cột)
+    // Số cột theo bề rộng lưới (bản đồ: bagSize(2, 6) -> 2 cột, 6 hàng)
     this.cols = Math.max(1, Math.floor((this.grid.w + GAP) / (CELL_MIN_W + GAP)));
     this.cellW = (this.grid.w - GAP * (this.cols - 1)) / this.cols;
     this.visibleRows = Math.max(1, Math.floor((this.grid.h + GAP) / (CELL_H + GAP)));
@@ -271,7 +281,8 @@ export class BagPanel {
       this.inlineTip = true;
     } else if (this.win) {
       // Mô tả nằm trong cửa sổ (đi theo khi kéo cửa sổ), trên lưới vật phẩm
-      this.tip = new ItemTip(scene, 0, { inside: true, limitY: () => scene.scale.height - this.win!.oy }); // nhánh có cửa sổ nổi
+      // limitY: đáy màn hình đổi sang toạ độ trong cửa sổ (đã dời, đã co)
+      this.tip = new ItemTip(scene, 0, { inside: true, limitY: () => this.win!.local({ x: 0, y: scene.scale.height }).y }); // nhánh có cửa sổ nổi
       this.container.add(this.tip.container);
     } else this.tip = opts.tipSide === null ? null : new ItemTip(scene, this.depth + 2);
     this.rebuild();
@@ -653,9 +664,13 @@ export class BagPanel {
     const place = () => {
       const r = scene.game.canvas.getBoundingClientRect();
       const k = r.width / scene.scale.width;
+      // Chỗ ô nhập trên màn hình game (cửa sổ nổi: đã dời, đã co theo cửa sổ)
+      const inner = { x: field.x + 8, y: field.y, w: field.w - field.h - 12, h: field.h };
+      const box = this.win ? this.win.screen(inner) : { ...inner, x: uiX(scene) + inner.x };
+      const s = this.win?.scale ?? 1;
       Object.assign(input.style, {
-        position: 'fixed', left: `${r.left + (uiX(scene) + (this.win?.ox ?? 0) + field.x + 8) * k}px`, top: `${r.top + ((this.win?.oy ?? 0) + field.y) * k}px`,
-        width: `${(field.w - field.h - 12) * k}px`, height: `${field.h * k}px`, fontSize: `${14 * k}px`, zIndex: 30, boxSizing: 'border-box',
+        position: 'fixed', left: `${r.left + box.x * k}px`, top: `${r.top + box.y * k}px`,
+        width: `${box.w * k}px`, height: `${box.h * k}px`, fontSize: `${14 * s * k}px`, zIndex: 30, boxSizing: 'border-box',
         border: '0', outline: 'none', background: 'transparent', color: 'transparent', caretColor: 'transparent', padding: '0',
       });
     };
