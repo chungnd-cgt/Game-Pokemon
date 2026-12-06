@@ -15,11 +15,10 @@ function setup(partySpecies = ['pikachu', 'abra', 'geodude']) {
   state.money = 1000;
 }
 
-test('giao dịch: cần đủ 4 huy hiệu', () => {
-  assert.equal(TRADE_MIN_BADGES, 4);
+test('giao dịch: tạm thời chưa có huy hiệu nào cũng giao dịch được', () => {
+  assert.equal(TRADE_MIN_BADGES, 0);
   setup();
-  assert.equal(canTrade(), false);
-  for (const b of ['rock', 'water', 'electric', 'grass']) state.badges.add(b);
+  state.badges.clear();
   assert.equal(canTrade(), true);
 });
 

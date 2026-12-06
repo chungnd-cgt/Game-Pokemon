@@ -157,7 +157,8 @@ trên mọi thiết bị (vd sau khi đổi mật khẩu vì bị lộ). Xoá d�
   một mốc ngày** cũng là đáng ngờ (`wealth_day`), nên cộng lén từng chút mỗi 10 phút không lọt quá 1 triệu một ngày (người chơi thật
   kiếm nhiều nhất khoảng 660.000₽ / ngày; tiền nhận qua giao dịch không tính); người chơi không xoá được bản lưu, bản lưu đầu tiên so với
   bản rỗng. Nhật ký: bảng `save_flags`; mở khoá:
-  `update public.player_status set trade_blocked = false where user_id = '<uuid>';`. Tài khoản dùng cheat "Chung" sẽ bị khoá giao dịch.
+  `update public.player_status set trade_blocked = false where user_id = '<uuid>';`. Tài khoản dùng cheat "Chung" sẽ bị khoá giao dịch
+  (lần lưu nào cũng bị khoá lại): tài khoản test thì thêm vào bảng `trade_exempt` (`supabase/trades.sql`) để giao dịch được dù bị khoá.
   Không chặn được 100%: muốn chặn hẳn thì trận đấu / bắt Pokémon phải chạy trên máy chủ.
 - **Realtime riêng tư** (`supabase/realtime.sql`): chỉ người đã đăng nhập vào được kênh bản đồ, chỉ hai người trong giao dịch
   vào được kênh giao dịch. Tin nhắn Realtime được gom: đứng một mình trên bản đồ thì không gửi tin bước đi, có người khác thì
@@ -215,7 +216,8 @@ Người chơi khác không chặn đường. Chọn một người: **chuột p
 Trao đổi **Pokémon, vật phẩm (kể cả quả mọng) và tiền** với người chơi khác. Cài đặt: chạy
 [`supabase/trades.sql`](supabase/trades.sql) trong SQL Editor (sau `schema.sql`; đã chạy bản cũ thì chạy lại, file tự nâng cấp).
 
-- **Điều kiện:** cả hai có **từ 4 huy hiệu**, và chỉ giao dịch được **trong Pokémon Center** (chọn người chơi trong cùng
+- **Điều kiện:** tạm thời **không cần huy hiệu** (`TRADE_MIN_BADGES` trong `src/game/trade.ts` và `trade_min_badges()` trong
+  `supabase/trades.sql`, đang là 0), và chỉ giao dịch được **trong Pokémon Center** (chọn người chơi trong cùng
   Pokémon Center → Giao dịch). NPC **Quầy giao dịch** cạnh y tá Joy hướng dẫn cách làm.
 - **Lời mời:** người được mời thấy popup **Đồng ý / Từ chối** trên cùng màn hình (30 giây không trả lời thì hết hạn). Nhiều
   lời mời thì xếp chồng; đồng ý lời nào trước thì giao dịch với người đó (máy chủ huỷ các lời mời còn lại). Đang giao dịch /

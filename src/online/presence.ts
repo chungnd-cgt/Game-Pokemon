@@ -23,6 +23,35 @@ import { supabase } from './supabase.ts';
 //    bước đi đã nhận, không kéo người đang đi lùi về chỗ cũ
 const MAX_TRAIL = 24; // tối đa số ô trong path của một tin (đi nhanh nhất, gửi thưa nhất ~11 ô; dư cho bộ hẹn giờ trễ)
 
+// Kênh đang đóng, dùng chung mọi MapPresence. supabase-js trả lại kênh cũ nếu trùng tên mà kênh đó chưa đóng xong; kênh
+// đang đóng thì subscribe không làm gì: người chơi đứng trong bản đồ mà không ai thấy, cũng không thấy ai, cho tới khi ra
+// vào lại. Hay gặp nhất khi thoát ra màn hình chính rồi vào lại game ngay (WorldScene mới tạo MapPresence mới trong lúc kênh
+// của MapPresence cũ còn đang đóng), nên phải chờ chung, không chờ riêng từng MapPresence
+const closing = new Set<Promise<unknown>>();
+// Rời kênh luôn xong (máy chủ trả lời, supabase-js hết thời gian chờ 10 giây, mất mạng thì xong ngay); phòng khi không xong
+// thì thôi chờ sau chừng này, kẻo không mở được kênh nào nữa
+const CLOSE_MAX_MS = 11000;
+
+function closeChannel(ch: RealtimeChannel) {
+  const done: Promise<unknown> = Promise.race([
+    supabase!.removeChannel(ch).catch(() => {}),
+    new Promise((resolve) => setTimeout(resolve, CLOSE_MAX_MS)),
+  ]).finally(() => closing.delete(done));
+  closing.add(done);
+}
+
+// Chờ mọi kênh cũ đóng hẳn
+async function allClosed() {
+  while (closing.size) await Promise.all(closing);
+}
+
+// Tự kiểm tra kênh (lưới an toàn: mạng chập chờn, máy chủ từ chối, tin presence bị rơi...): người khác phải thấy mình trong
+// vòng vài giây, không phải ra vào lại bản đồ
+const WATCH_MS = 1000; // kiểm tra mỗi giây
+const REOPEN_MS = 3000; // chưa vào được kênh / chưa thấy mình trong presence chừng này thì mở lại kênh
+const REOPEN_MAX_MS = 15000; // mở lại hỏng liên tiếp thì đợi lâu dần (mất mạng: khỏi mở đi mở lại liên tục), tối đa chừng này
+const RETRACK_MS = 1500; // đã vào kênh mà chưa thấy mình trong presence chừng này thì gửi lại
+
 /** Thông tin của mình gửi cho người khác (scenes/worldPlayers.ts: myMeta) */
 export interface PresenceMe {
   id: string;
@@ -66,11 +95,20 @@ export class MapPresence {
   declare trail: Cell[];
   declare sentCell: Cell | null;
   declare moveAt: number;
-  /** Lần vào bản đồ (chưa vào: undefined) */
+  /** Lần mở kênh (chưa mở: undefined) */
   declare token?: number;
-  /** Promise đóng kênh cũ (chưa đóng lần nào: undefined) */
-  declare closing?: Promise<unknown>;
   declare trackTimer?: ReturnType<typeof setTimeout>;
+  declare watchTimer?: ReturnType<typeof setInterval>;
+  /** Lúc (performance.now) kênh khoẻ lần cuối, hoặc lúc mở kênh */
+  declare healthyAt: number;
+  /** Số lần mở lại kênh liên tiếp chưa khoẻ lại */
+  declare failures: number;
+  /** Đã gửi lại presence cho kênh này */
+  declare retracked: boolean;
+  /** Đã từng thấy mình trong presence (máy chủ có trả presence của chính mình): mới dùng được để kiểm tra kênh */
+  declare selfSeen: boolean;
+  /** Presence của từng người: đang có (seen), đã cũ (old). Xem players() */
+  declare refs: Map<string, { seen: Set<string>; old: Set<string> }>;
 
   // handlers: onPlayers([meta]) danh sách người khác trong bản đồ đổi; onMove(id, { x, y, facing }); onRequest({ id, from })
   constructor(me: PresenceMe, handlers: PresenceHandlers) {
@@ -84,6 +122,11 @@ export class MapPresence {
     this.trail = []; // các ô đã đi qua chưa gửi
     this.sentCell = null; // ô đã báo cho người khác lần cuối
     this.moveAt = 0; // Date.now() lúc báo chỗ đứng lần cuối (tin bước đi / vào bản đồ)
+    this.healthyAt = 0;
+    this.failures = 0;
+    this.retracked = false;
+    this.selfSeen = false;
+    this.refs = new Map();
   }
 
   // Chỗ đứng trong presence: còn bước chưa gửi thì dùng ô đã báo lần cuối, khớp với moveAt (bên nhận đi nốt bằng tin sau)
@@ -97,8 +140,8 @@ export class MapPresence {
   }
 
   // Vào bản đồ mapId ở chỗ pos ({ x, y, facing }). Rời kênh bản đồ cũ.
-  // supabase-js trả lại kênh cũ nếu trùng tên (A -> B -> A thật nhanh): chờ kênh cũ đóng hẳn rồi mới mở kênh mới
   async enter(mapId: string, pos: PresencePos) {
+    if (halted) return;
     this.pos = { ...pos };
     this.trail = [];
     this.sentCell = { x: pos.x, y: pos.y };
@@ -109,13 +152,24 @@ export class MapPresence {
     }
     this.leave();
     this.mapId = mapId;
+    this.failures = 0;
+    live.add(this);
+    this.watchTimer ??= setInterval(() => this.check(), WATCH_MS);
+    await this.open();
+  }
+
+  // Mở kênh của bản đồ đang ở (vào bản đồ / mở lại kênh hỏng). Chờ kênh cũ đóng hẳn rồi mới mở (xem closing ở trên)
+  async open() {
+    const mapId = this.mapId;
     const token = (this.token ?? 0) + 1;
     this.token = token;
-    await this.closing;
-    if (this.token !== token || this.mapId !== mapId) return;
+    await allClosed();
+    if (halted || this.token !== token || !mapId || this.mapId !== mapId) return;
     // Kênh riêng tư: chỉ người đã đăng nhập vào được (supabase/realtime.sql)
     const ch = supabase!.channel(`map-${mapId}`, { config: { private: true, presence: { key: this.me.id }, broadcast: { self: false } } });
     this.channel = ch;
+    this.healthyAt = performance.now();
+    this.retracked = false;
     ch.on('presence', { event: 'sync' }, () => this.channel === ch && this.handlers.onPlayers(this.players()))
       .on('broadcast', { event: 'move' }, ({ payload }) => {
         if (this.channel === ch && payload?.id && payload.id !== this.me.id) this.handlers.onMove(payload.id, payload);
@@ -124,17 +178,67 @@ export class MapPresence {
         if (this.channel === ch && payload?.to === this.me.id && payload.id && payload.from?.id) this.handlers.onRequest(payload);
       })
       .subscribe((status) => {
+        // Vào lại kênh sau khi mất mạng cũng báo SUBSCRIBED: gửi lại presence
         if (status === 'SUBSCRIBED' && this.channel === ch) ch.track(this.meta()).catch(() => {});
       });
   }
 
-  // Người khác đang ở bản đồ này: [meta]
+  // Mỗi WATCH_MS: kênh chưa vào được (lỗi, hết thời gian chờ, kẹt) hoặc máy chủ không có presence của mình (người khác không
+  // thấy mình) quá lâu thì mở lại kênh. Danh sách người khác giữ nguyên, kênh mới đồng bộ lại
+  check() {
+    const ch = this.channel;
+    if (!ch || !this.mapId) return; // đang mở kênh
+    const now = performance.now();
+    const joined = ch.state === 'joined';
+    const self = joined && Object.hasOwn(ch.presenceState(), this.me.id);
+    if (self) this.selfSeen = true;
+    // Máy chủ không trả presence của chính mình (chưa thấy lần nào) thì chỉ dựa vào việc đã vào kênh
+    if (self || (joined && !this.selfSeen)) {
+      this.healthyAt = now;
+      this.failures = 0;
+      this.retracked = false;
+      return;
+    }
+    const idle = now - this.healthyAt;
+    if (joined && !this.retracked && idle > RETRACK_MS) {
+      this.retracked = true;
+      this.track();
+    }
+    if (idle > Math.min(REOPEN_MAX_MS, REOPEN_MS * 2 ** this.failures)) this.reopen();
+  }
+
+  reopen() {
+    const ch = this.channel;
+    if (!ch) return;
+    this.failures++;
+    this.channel = null;
+    closeChannel(ch);
+    this.open();
+  }
+
+  // Người khác đang ở bản đồ này: [meta].
+  // Một người có thể còn sót presence cũ (tab / máy cũ thoát mà không báo rời kênh: mất mạng, tắt app, máy ngủ; máy chủ chỉ
+  // dọn khi hết hạn kết nối, có khi cả phút). Có presence mới của người đó thì các presence đã thấy trước đó là cũ (mỗi tài
+  // khoản chỉ chơi một nơi: online/session.ts; đổi thông tin cũng ra presence mới), bỏ qua luôn: người đó rời đi thì biến mất
+  // ngay, không hiện lại ở chỗ cũ
   players() {
     if (!this.channel) return [];
-    return Object.entries(this.channel.presenceState<RawPresenceMeta>())
-      .filter(([key]) => key !== this.me.id)
-      .map(([, metas]) => metas[metas.length - 1])
-      .filter((m) => m?.id);
+    const state = this.channel.presenceState<RawPresenceMeta>();
+    const list: RawPresenceMeta[] = [];
+    for (const [key, metas] of Object.entries(state)) {
+      if (key === this.me.id) continue;
+      const refs = metas.map((m) => m.presence_ref as string);
+      const r = this.refs.get(key) ?? { seen: new Set<string>(), old: new Set<string>() };
+      if (refs.some((ref) => !r.seen.has(ref))) for (const ref of r.seen) r.old.add(ref);
+      // Chỉ nhớ presence đang có
+      r.seen = new Set(refs);
+      r.old = new Set(refs.filter((ref) => r.old.has(ref)));
+      this.refs.set(key, r);
+      const meta = metas.filter((m) => !r.old.has(m.presence_ref as string)).at(-1);
+      if (meta?.id) list.push(meta);
+    }
+    for (const key of this.refs.keys()) if (!Object.hasOwn(state, key)) this.refs.delete(key);
+    return list;
   }
 
   // Mình vừa bước / quay mặt / lên xuống xe, thú cưỡi. pos: { x, y, facing, vehicle, rideArt }
@@ -195,13 +299,26 @@ export class MapPresence {
   // Rời bản đồ: đóng kênh (máy chủ tự báo mình rời đi cho người khác)
   leave() {
     clearTimeout(this.trackTimer);
+    clearInterval(this.watchTimer);
+    this.watchTimer = undefined;
     clearTimeout(this.moveTimer as ReturnType<typeof setTimeout> | undefined); // null: không làm gì (kiểu DOM không nhận null)
     this.moveTimer = null;
     this.trail = [];
     const ch = this.channel;
     this.channel = null;
     this.mapId = null;
+    this.refs.clear();
+    live.delete(this);
     this.handlers.onPlayers([]);
-    if (ch) this.closing = Promise.resolve(this.closing).then(() => supabase!.removeChannel(ch)).catch(() => {});
+    if (ch) closeChannel(ch);
   }
+}
+
+// Dừng hẳn mọi kênh bản đồ của tab này (bị tab / thiết bị khác giành quyền chơi: online/session.ts). Game chỉ tạm dừng
+// chứ không tắt, nên phải tự rời kênh, không thì người khác vẫn thấy mình đứng đó mãi. Sau đó không mở kênh nữa
+let halted = false;
+const live = new Set<MapPresence>();
+export function haltPresence() {
+  halted = true;
+  for (const p of live) p.leave();
 }

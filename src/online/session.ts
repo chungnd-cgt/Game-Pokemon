@@ -1,5 +1,6 @@
 import { blockSaves } from '../game/save.ts';
 import { abandonCloudSave } from './cloudSave.ts';
+import { haltPresence } from './presence.ts';
 import type { User } from '@supabase/supabase-js';
 import { supabase, type ErrorLike } from './supabase.ts';
 
@@ -126,6 +127,9 @@ export function sessionLost(reason: LostReason = 'device') {
   channel = null;
   blockSaves(MESSAGES[reason]);
   abandonCloudSave(); // bản lưu trên máy đã cũ hơn nơi kia: bỏ, không gửi lên
+  // Game chỉ tạm dừng: rời mọi kênh Realtime, không thì người khác vẫn thấy mình đứng trên bản đồ mãi (và vẫn mời giao dịch được)
+  haltPresence();
+  supabase?.removeAllChannels().catch(() => {});
   forgetLogin();
   onLost?.(reason);
   showLostPanel(MESSAGES[reason] ?? MESSAGES.device);

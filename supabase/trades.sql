@@ -46,6 +46,30 @@ drop policy if exists "trades: người trong cuộc đọc" on public.trades;
 create policy "trades: người trong cuộc đọc" on public.trades
   for select to authenticated using ((select auth.uid()) in (a, b) and (select public.session_trusted()));
 
+-- Số huy hiệu tối thiểu để giao dịch (giữ khớp src/game/trade.ts TRADE_MIN_BADGES). TẠM THỜI 0: chưa có huy hiệu nào cũng
+-- giao dịch được. Muốn bật lại điều kiện thì sửa số ở đây (vd 4) và TRADE_MIN_BADGES rồi chạy lại file này
+create or replace function public.trade_min_badges()
+returns int
+language sql
+immutable
+set search_path = ''
+as $$ select 0 $$;
+
+-- Tài khoản test được giao dịch dù anticheat.sql đã khoá (player_status.trade_blocked), vd tài khoản dùng cheat "Chung"
+-- (src/cheats/chung.ts: 151 Pokémon Lv 50, shiny... nên lần lưu nào cũng bị khoá lại). Anticheat vẫn ghi nhật ký như thường,
+-- chỉ bỏ qua khoá giao dịch. Theo tài khoản (user_id), không theo tên nhân vật trong game (ai cũng đặt tên Chung được).
+-- Chỉ thêm / xoá trong Dashboard / SQL Editor (game không đọc / ghi được):
+--   insert into public.trade_exempt (user_id, note)
+--     select user_id, 'test' from public.profiles where lower(username) = lower('<tên đăng nhập>') on conflict do nothing;
+--   delete from public.trade_exempt where user_id = (select user_id from public.profiles where lower(username) = lower('<tên>'));
+create table if not exists public.trade_exempt (
+  user_id    uuid primary key references auth.users (id) on delete cascade,
+  note       text not null default '',
+  created_at timestamptz not null default now()
+);
+alter table public.trade_exempt enable row level security;
+revoke all on public.trade_exempt from anon, authenticated;
+
 -- Phiên đăng nhập chưa xác nhận thiết bị (schema.sql: session_trusted) thì không giao dịch được
 create or replace function public.trade_require_device()
 returns void
@@ -200,12 +224,13 @@ begin
   pending := public.trade_pending(p_user, save);
   pending_money := (pending ->> 'gaveMoney')::numeric;
   pending_items := pending -> 'gaveItems';
-  if jsonb_array_length(coalesce(save -> 'badges', '[]'::jsonb)) < 4 then
-    raise exception 'TRADE: Cần ít nhất 4 huy hiệu để giao dịch';
+  if jsonb_array_length(coalesce(save -> 'badges', '[]'::jsonb)) < public.trade_min_badges() then
+    raise exception 'TRADE: Cần ít nhất % huy hiệu để giao dịch', public.trade_min_badges();
   end if;
   -- Tài khoản bị khoá giao dịch do bản lưu đáng ngờ (supabase/anticheat.sql; chưa chạy file đó thì bỏ qua)
   if to_regclass('public.player_status') is not null then
-    if exists (select 1 from public.player_status s where s.user_id = p_user and s.trade_blocked) then
+    if exists (select 1 from public.player_status s where s.user_id = p_user and s.trade_blocked)
+      and not exists (select 1 from public.trade_exempt e where e.user_id = p_user) then
       raise exception 'TRADE: Tài khoản đang bị tạm khoá giao dịch (bản lưu có dấu hiệu bất thường)';
     end if;
   end if;
@@ -334,8 +359,8 @@ begin
   perform public.trade_require_device();
   if me is null then raise exception 'TRADE: Chưa đăng nhập'; end if;
   if p_partner = me then raise exception 'TRADE: Không thể tự giao dịch với chính mình'; end if;
-  if coalesce((select jsonb_array_length(coalesce(data -> 'badges', '[]'::jsonb)) from public.saves where user_id = me), 0) < 4 then
-    raise exception 'TRADE: Cần ít nhất 4 huy hiệu để giao dịch';
+  if coalesce((select jsonb_array_length(coalesce(data -> 'badges', '[]'::jsonb)) from public.saves where user_id = me), 0) < public.trade_min_badges() then
+    raise exception 'TRADE: Cần ít nhất % huy hiệu để giao dịch', public.trade_min_badges();
   end if;
   -- Chống spam: mỗi người tối đa 1 lời mời / 30 giây (khoá theo người để 2 lệnh gửi cùng lúc không cùng lọt)
   perform pg_advisory_xact_lock(hashtext('trade_open:' || me::text));
@@ -361,8 +386,8 @@ declare
   me uuid := auth.uid();
 begin
   perform public.trade_require_device();
-  if coalesce((select jsonb_array_length(coalesce(data -> 'badges', '[]'::jsonb)) from public.saves where user_id = me), 0) < 4 then
-    raise exception 'TRADE: Cần ít nhất 4 huy hiệu để giao dịch';
+  if coalesce((select jsonb_array_length(coalesce(data -> 'badges', '[]'::jsonb)) from public.saves where user_id = me), 0) < public.trade_min_badges() then
+    raise exception 'TRADE: Cần ít nhất % huy hiệu để giao dịch', public.trade_min_badges();
   end if;
   update public.trades set status = 'cancelled', updated_at = now() where status = 'open' and me in (a, b) and id <> p_id;
   update public.trades set b_name = public.trade_player_name(me, p_name), accepted = true, updated_at = now()

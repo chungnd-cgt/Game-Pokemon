@@ -177,14 +177,20 @@ test('SQL giao dịch: mời → đồng ý → Đồng ý (2 bên) → Giao d�
   assert.equal(done.offer_a.mons[0].level, 30, 'Pokémon lấy đúng từ bản lưu, không phải đề nghị đã sửa');
 });
 
-test('SQL giao dịch: chưa đủ 4 huy hiệu / tài khoản bị khoá thì không giao dịch được; đổi đề nghị thì phải Đồng ý lại', async () => {
+test('SQL giao dịch: số huy hiệu tối thiểu khớp game / tài khoản bị khoá thì không giao dịch được; đổi đề nghị thì phải Đồng ý lại', async () => {
   await setup();
-  assert.equal(TRADE_MIN_BADGES, 4, 'game và máy chủ cùng đòi 4 huy hiệu');
-  await putSave(A, saveData({ badges: ['wind'] }));
-  await putSave(B, saveData());
-  assert.match(await errorOf(() => rpc(A, 'select public.trade_open($1, $2)', [B, 'An'])), /4 huy hiệu/);
-
-  await putSave(A, saveData());
+  const { min } = (await db.query('select public.trade_min_badges() as min')).rows[0];
+  assert.equal(min, TRADE_MIN_BADGES, 'game và máy chủ cùng một số huy hiệu tối thiểu');
+  if (TRADE_MIN_BADGES > 0) {
+    await putSave(A, saveData({ badges: BADGES4.slice(0, TRADE_MIN_BADGES - 1) }));
+    await putSave(B, saveData());
+    assert.match(await errorOf(() => rpc(A, 'select public.trade_open($1, $2)', [B, 'An'])), /huy hiệu/);
+    await putSave(A, saveData());
+  } else {
+    // Tạm thời không cần huy hiệu: hai bên chưa có huy hiệu nào vẫn mời / đồng ý / chốt được
+    await putSave(A, saveData({ badges: [] }));
+    await putSave(B, saveData({ badges: [] }));
+  }
   const id = (await rpc(A, 'select public.trade_open($1, $2) as id', [B, 'An'])).rows[0].id;
   await rpc(B, 'select public.trade_accept($1, $2)', [id, 'Bình']);
   const seen = async (col) => (await db.query(`select ${col} from public.trades where id = $1`, [id])).rows[0][col];
@@ -198,6 +204,14 @@ test('SQL giao dịch: chưa đủ 4 huy hiệu / tài khoản bị khoá thì k
   await rpc(B, 'select public.trade_ready($1, $2)', [id, await seen('offer_a')]);
   await rpc(A, 'select public.trade_confirm($1)', [id]);
   assert.match(await errorOf(() => rpc(B, 'select public.trade_confirm($1)', [id])), /khoá giao dịch/);
+
+  // Tài khoản test (trade_exempt, vd dùng cheat "Chung"): vẫn bị khoá nhưng giao dịch được
+  await as('');
+  await db.query('insert into public.trade_exempt (user_id, note) values ($1, $2)', [B, 'test']);
+  assert.equal(await blocked(B), true);
+  assert.equal((await rpc(B, 'select public.trade_confirm($1) as s', [id])).rows[0].s, 'done');
+  await as('');
+  await db.query('delete from public.trade_exempt where user_id = $1', [B]);
 });
 
 test('SQL giao dịch: mỗi người tối đa 1 lời mời / 30 giây', async () => {

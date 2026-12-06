@@ -271,14 +271,24 @@ export function setupPlayers(world: WorldScene) {
     if (!document.hidden) world.lastActive = Date.now();
     refreshStatus(world);
   };
+  // Đóng tab / tải lại trang / rời trang: báo rời kênh ngay (người khác thấy mình biến mất liền, không phải đợi máy chủ tự
+  // phát hiện mất kết nối). Trang được trình duyệt giữ lại rồi mở lại (nút Back): vào lại kênh
+  const onPageHide = () => world.presence?.leave();
+  const onPageShow = (e: PageTransitionEvent) => {
+    if (e.persisted && world.map) enterMapPlayers(world);
+  };
   window.addEventListener('keydown', onActive);
   window.addEventListener('pointerdown', onActive);
   document.addEventListener('visibilitychange', onVisible);
+  window.addEventListener('pagehide', onPageHide);
+  window.addEventListener('pageshow', onPageShow);
   const afkTimer = setInterval(() => refreshStatus(world), AFK_CHECK);
   world.events.once('shutdown', () => {
     window.removeEventListener('keydown', onActive);
     window.removeEventListener('pointerdown', onActive);
     document.removeEventListener('visibilitychange', onVisible);
+    window.removeEventListener('pagehide', onPageHide);
+    window.removeEventListener('pageshow', onPageShow);
     clearInterval(afkTimer);
     // Scene tắt thì hình đã bị huỷ cùng scene: bỏ danh sách trước khi rời kênh (rời kênh báo danh sách rỗng)
     const presence = world.presence;

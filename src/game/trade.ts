@@ -6,12 +6,12 @@ import { ITEM_MAX, addCaught, addItem, itemCount, markSeen, state } from './stat
 
 // Luật giao dịch giữa người chơi (không phụ thuộc Phaser / mạng, để test). Phần mạng: online/trade.ts, giao diện: ui/TradePanel.ts.
 // Máy chủ kiểm tra lại đúng các luật này với bản lưu trên mạng (supabase/schema.sql: trade_check)
-//  - Cả hai bên cần ít nhất 4 huy hiệu, chỉ giao dịch trong Pokémon Center
+//  - Cả hai bên cần ít nhất TRADE_MIN_BADGES huy hiệu (tạm thời 0: không cần), chỉ giao dịch trong Pokémon Center
 //  - Đưa tối đa 5 Pokémon trong đội mỗi lần và phải chừa lại ít nhất 1 con trong đội
 //  - Không đưa được Pokémon huyền thoại / huyền ảo, vật phẩm quan trọng (xe đạp, HM, thẻ...)
 //  - Được đưa vật phẩm (kể cả quả mọng) và tiền
 
-// Giữ khớp với supabase/trades.sql (trade_validated, trade_open, trade_accept: "< 4")
+// Giữ khớp với supabase/trades.sql (trade_min_badges)
 /** Đề nghị của một bên: Pokémon (bản sao đầy đủ), vật phẩm (id -> số lượng), tiền */
 export interface TradeOffer {
   mons: Monster[];
@@ -22,7 +22,8 @@ export interface TradeOffer {
 /** Đề nghị của bên kia (tin qua mạng): có thể thiếu mục */
 export type PartnerOffer = Partial<TradeOffer>;
 
-export const TRADE_MIN_BADGES = 4;
+// TẠM THỜI 0: chưa có huy hiệu nào cũng giao dịch được. Bật lại điều kiện: đổi số này và supabase/trades.sql trade_min_badges
+export const TRADE_MIN_BADGES = 0;
 export const TRADE_MAX_MONS = 5;
 // Mỗi bên tối đa 6 dòng mỗi lượt: mỗi Pokémon một dòng, mỗi loại vật phẩm một dòng (tiền không tính). Vd 5 Pokémon + 1 loại
 // vật phẩm, hoặc 6 loại vật phẩm. Mỗi loại vật phẩm đưa tối đa TRADE_ITEM_MAX cái. Máy chủ chặn y như vậy (supabase/trades.sql)

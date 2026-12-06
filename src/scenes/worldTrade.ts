@@ -37,7 +37,7 @@ export interface TradeTarget {
 
 // Giao dịch giữa người chơi trên bản đồ (luật: game/trade.ts, mạng: online/trade.ts + online/presence.ts).
 //  - Chọn người chơi khác trên bản đồ (scenes/worldPlayers.ts: chuột phải / chạm đúp) -> Giao dịch: gửi lời mời.
-//    Chỉ được khi cả hai có từ 4 huy hiệu và đang ở trong Pokémon Center (cùng bản đồ thì cùng một Pokémon Center).
+//    Chỉ được khi cả hai có từ TRADE_MIN_BADGES huy hiệu (tạm thời 0) và đang ở trong Pokémon Center (cùng bản đồ thì cùng một Pokémon Center).
 //  - Người được mời: popup Đồng ý / Từ chối (nhiều lời mời thì xếp chồng; đồng ý lời nào trước thì giao dịch với người đó,
 //    máy chủ huỷ các lời mời còn lại). Đang giao dịch / đang chờ người khác mà bấm Đồng ý thêm: báo không được.
 //  - Giao dịch chốt xong: nhận đồ, lưu, gửi bản lưu lên mạng; Pokémon tiến hoá khi trao đổi thì hỏi có cho tiến hoá không
