@@ -182,6 +182,12 @@ export class InfoPanel {
     this.rect = { x: Math.min(x, tx - 22), y: top, w: W + Math.max(0, x - (tx - 22)), h: TAB_H + bodyH };
   }
 
+  // Đỉnh khung lúc mở ra (toạ độ ảo), dù đang thu gọn hay không: chỗ đặt cố định của khung xem nhanh khi bắt
+  get openTop() {
+    const { height } = hudSize(this.scene);
+    return height - HUD_EDGE - Math.max(BODY_H, this.questText.height + 16) - TAB_H;
+  }
+
   // Dòng nhật ký từ dưới lên (mới nhất ở dưới), hết chỗ thì thôi
   drawLog(left: number, top: number, bottom: number) {
     const { scene, fixed } = this;

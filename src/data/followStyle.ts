@@ -5,6 +5,7 @@
 //  'fly'   có cánh: bay cao hơn mặt đất, vỗ cánh liên tục, bóng dưới đất nhỏ và mờ
 //  'float' lơ lửng không cánh (ma, khí độc, nam châm): bồng bềnh chậm
 import type { SpeciesId } from '../types/domain.ts';
+import { DEX_BY_SLUG } from './pokedex.ts';
 
 /** Kiểu di chuyển của Pokémon đi theo ('walk' là mặc định, không ghi trong STYLES) */
 export type FollowStyle = 'walk' | 'hop' | 'fly' | 'float';
@@ -26,6 +27,18 @@ const STYLES: Record<Exclude<FollowStyle, 'walk'>, SpeciesId[]> = {
 const BY_SPECIES: Record<SpeciesId, string> = Object.fromEntries(Object.entries(STYLES).flatMap(([style, ids]) => ids.map((id) => [id, style])));
 
 export const followStyle = (speciesId: SpeciesId): string => BY_SPECIES[speciesId] ?? 'walk';
+
+// Cỡ Pokémon đi theo theo chiều cao thật trong Pokédex ("0.7 m (2′04″)"): con 0,5 m là cỡ gốc (1), mỗi lần cao gấp đôi
+// thì to thêm 0,3 (thang log: con nhỏ không bé tí, con khổng lồ không che cả màn hình), trong khoảng FOLLOW_SIZE_MIN..MAX.
+// Vd Pikachu 0,4 m ~0,9 • Charmander 0,6 m ~1,08 • Ivysaur 1 m 1,3 • Charizard 1,7 m ~1,53 • Snorlax / Onix: MAX
+export const FOLLOW_SIZE_MIN = 0.85;
+export const FOLLOW_SIZE_MAX = 1.7;
+export function followSize(speciesId: SpeciesId): number {
+  const meters = Number.parseFloat(DEX_BY_SLUG[speciesId]?.height ?? '');
+  if (!Number.isFinite(meters) || meters <= 0) return 1;
+  const k = 1 + 0.3 * Math.log2(meters / 0.5);
+  return Math.round(Math.min(FOLLOW_SIZE_MAX, Math.max(FOLLOW_SIZE_MIN, k)) * 100) / 100;
+}
 export const FOLLOW_STYLE_SPECIES = BY_SPECIES;
 
 // Tiếng kêu khi nói chuyện với Pokémon đi theo. Loài không ghi ở đây thì kêu theo tên: âm đầu lặp lại hoặc cả tên

@@ -73,6 +73,8 @@ const WINDOWS: Record<string, WindowSpot[]> = {
 };
 
 type Emitter = Phaser.GameObjects.Particles.ParticleEmitter;
+/** Ra ngoài trời đang mưa / tuyết: chạy trước chừng này ms cho hạt rơi kín màn hình ngay */
+const PREWARM_MS = 2000;
 
 export interface AmbienceConfig {
   depth?: number;
@@ -191,13 +193,21 @@ export class Ambience {
   }
 
   // Bật đúng loại hạt thời tiết (null: tắt hết). Trận đấu cũng gọi khi thời tiết trong trận đổi
-  setPrecip(kind: string | null) {
+  // instant (đổi bản đồ, vd vào nhà / ra ngoài): tắt là xoá luôn hạt đang rơi, bật là màn hình kín hạt ngay (không rơi dần
+  // từ trên xuống). Đổi thời tiết khi đang đứng ngoài trời thì vẫn tạnh / rơi dần như thường
+  setPrecip(kind: string | null, instant = false) {
     const sets = { rain: [this.rain, this.splash], snow: [this.snow], hail: [this.hail], sand: [this.sand, this.dust] };
     for (const [k, emitters] of Object.entries(sets)) {
       for (const e of emitters) {
         if (k === kind) {
-          if (!e.emitting) e.start();
-        } else if (e.emitting) e.stop();
+          if (!e.emitting) {
+            e.start();
+            if (instant) e.fastForward(PREWARM_MS);
+          }
+        } else {
+          if (e.emitting) e.stop();
+          if (instant) e.killAll();
+        }
       }
     }
   }
@@ -237,7 +247,7 @@ export class Ambience {
     this.lights.forEach((l) => l.destroy());
     this.lights = [];
     if (outdoor && light && (tod === 'night' || tod === 'dusk')) this.lightWindows();
-    this.setPrecip(weather);
+    this.setPrecip(weather, force);
   }
 
   // Ban đêm: cửa sổ và cửa ra vào sáng đèn vàng ấm, có quầng sáng

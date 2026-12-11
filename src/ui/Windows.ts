@@ -9,7 +9,10 @@ import type { InputRouter } from './input.ts';
 //  - Bấm vào cửa sổ nào thì cửa sổ đó nổi lên trên cùng và nhận phím (phím đi tới cửa sổ trên cùng)
 //  - Cửa sổ thao tác bằng chuột: phím hướng / xác nhận KHÔNG tới cửa sổ mà để người chơi vẫn đi lại / nói chuyện trên bản
 //    đồ khi đang mở cửa sổ (trừ lúc đang gõ ô tìm kiếm: win.typing)
-//  - Kéo thanh trên cùng (dragRect) để dời cửa sổ, thả ra là dừng ở đó; mở lại vẫn ở chỗ cũ (nhớ trong lúc chơi)
+//  - Mở lần đầu: nằm giữa màn hình. Kéo thanh trên cùng (dragRect) để dời cửa sổ, thả ra là dừng ở đó; đóng rồi mở lại vẫn
+//    đúng chỗ đó (nhớ cả khi tải lại trang: localStorage). Cửa sổ có thể đè lên nhau; không bao giờ tự dời / đẩy cửa sổ khác
+//  - draggable: false: cửa sổ đứng yên một chỗ (xem nhanh khi bắt: luôn nằm trên khung nhiệm vụ), không căn giữa, không kéo
+//  - Bấm vào bất cứ đâu trong cửa sổ (kể cả nút tự chặn sự kiện) là cửa sổ đó nổi lên trên cùng
 //  - Nút mở cửa sổ bấm lần nữa thì đóng (WindowManager.toggle)
 //  - Đang có hộp thoại / câu hỏi / bảng chọn (InputRouter đang bị giữ): các cửa sổ bị khoá (lớp chắn trong suốt phủ lên)
 // Mỗi cửa sổ vẽ theo toạ độ khung thiết kế 960x720 trong một container gốc (root); dời cửa sổ là dời root.
@@ -28,12 +31,29 @@ export interface FloatWindowOptions {
   scale?: number;
   /** Điểm giữ nguyên chỗ khi co cửa sổ, theo bề ngang khung: 0 = mép trái, 0.5 = giữa (mặc định), 1 = mép phải */
   anchorX?: number;
+  /** false: đứng yên đúng chỗ rect (không căn giữa, không kéo được) */
+  draggable?: boolean;
 }
 
 /** Đối tượng ngoài root đi theo cửa sổ (FloatWindow.followers) */
 export type WindowFollower = Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Transform;
 
-const OFFSETS = new Map<string, PointLike>(); // id -> { x, y }: chỗ đã kéo tới (trong lúc chơi)
+// id -> { x, y }: chỗ đã kéo tới, tính từ chỗ gốc của rect. Lưu vào localStorage để tải lại trang vẫn nhớ
+const OFFSETS_KEY = 'monquest-window-offsets';
+const OFFSETS = new Map<string, PointLike>();
+try {
+  const saved = JSON.parse(globalThis.localStorage?.getItem(OFFSETS_KEY) ?? '{}') as Record<string, PointLike>;
+  for (const [id, off] of Object.entries(saved)) if (Number.isFinite(off?.x) && Number.isFinite(off?.y)) OFFSETS.set(id, off);
+} catch {
+  // bản lưu hỏng: bỏ qua, mở ở giữa màn hình
+}
+function saveOffsets(): void {
+  try {
+    globalThis.localStorage?.setItem(OFFSETS_KEY, JSON.stringify(Object.fromEntries(OFFSETS)));
+  } catch {
+    // trình duyệt chặn localStorage: chỉ nhớ trong lúc chơi
+  }
+}
 const DRAG_START = 4;
 
 export class FloatWindow {
@@ -53,12 +73,13 @@ export class FloatWindow {
   declare root: Phaser.GameObjects.Container;
   /** Đang gõ chữ (ô tìm kiếm): cửa sổ nhận cả phím hướng / xác nhận */
   declare typing?: boolean;
+  declare draggable: boolean;
 
   // rect: khung cửa sổ { x, y, w, h } theo toạ độ thiết kế • dragRect: vùng kéo (mặc định dải cao 40px trên cùng)
   // onKey(e): phím khi cửa sổ ở trên cùng • onClose(): dọn dẹp khi đóng
   // scale: thu nhỏ cả cửa sổ (vẽ theo bố cục gốc rồi co lại; nhân thêm hệ số chung WindowManager.scale), cạnh trên và
   // điểm anchorX giữ nguyên chỗ
-  constructor(manager: WindowManager, { id, rect, dragRect, onKey, onClose, scale = 1, anchorX = 0.5 }: FloatWindowOptions) {
+  constructor(manager: WindowManager, { id, rect, dragRect, onKey, onClose, scale = 1, anchorX = 0.5, draggable = true }: FloatWindowOptions) {
     this.manager = manager;
     this.scene = manager.scene;
     this.id = id;
@@ -68,13 +89,26 @@ export class FloatWindow {
     this.onClose = onClose;
     // Đối tượng nằm ngoài root mà phải đi theo cửa sổ (toạ độ màn hình, vd hình mặt nạ của vùng cuộn): dời cùng root
     this.followers = [];
-    const off = OFFSETS.get(id) ?? { x: 0, y: 0 };
-    this.ox = off.x;
-    this.oy = off.y;
+    this.draggable = draggable;
     this.scale = scale * manager.scale;
     this.ax = rect.x + rect.w * anchorX;
+    this.ox = 0;
+    this.oy = 0;
+    const off = draggable ? OFFSETS.get(id) : null;
+    if (off) {
+      this.ox = off.x;
+      this.oy = off.y;
+    } else if (draggable) {
+      // Lần đầu mở: giữa màn hình (ox = oy = 0 thì mép trái khung ở uiX + ax(1 - s) + rect.x * s, mép trên ở rect.y)
+      const { width, height } = this.scene.scale;
+      const s = this.scale;
+      this.ox = (width - rect.w * s) / 2 - (uiX(this.scene) + this.ax * (1 - s) + rect.x * s);
+      this.oy = Math.max(0, (height - rect.h * s) / 2) - rect.y;
+    }
     this.root = this.scene.add.container(0, 0).setScale(this.scale);
     this.place();
+    // Chỗ đã nhớ có thể nằm ngoài màn hình hiện tại (màn hình nhỏ hơn lần trước): kéo thanh kéo vào lại trong màn hình
+    if (off) this.moveBy(0, 0, false);
     // Nền bắt chuột: bấm vào chỗ trống trong cửa sổ không lọt xuống cửa sổ / bản đồ bên dưới
     this.root.add(this.scene.add.zone(rect.x, rect.y, rect.w, rect.h).setOrigin(0).setInteractive());
   }
@@ -111,8 +145,8 @@ export class FloatWindow {
     return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
   }
 
-  // Dời cửa sổ, giữ thanh kéo còn nằm trong màn hình
-  moveBy(dx: number, dy: number): void {
+  // Dời cửa sổ, giữ thanh kéo còn nằm trong màn hình. remember: nhớ chỗ mới (mở lại vẫn ở đây)
+  moveBy(dx: number, dy: number, remember = true): void {
     const { width, height } = this.scene.scale;
     const s = this.scale;
     const r = this.dragRect;
@@ -121,7 +155,10 @@ export class FloatWindow {
     const by = this.rect.y * (1 - s) + r.y * s;
     this.ox = Math.max(60 - bx - r.w * s, Math.min(width - 60 - bx, this.ox + dx));
     this.oy = Math.max(-by, Math.min(height - by - r.h * s, this.oy + dy));
-    OFFSETS.set(this.id, { x: this.ox, y: this.oy });
+    if (remember) {
+      OFFSETS.set(this.id, { x: this.ox, y: this.oy });
+      saveOffsets();
+    }
     const [x0, y0] = [this.root.x, this.root.y];
     this.place();
     const [dxs, dys] = [this.root.x - x0, this.root.y - y0];
@@ -170,11 +207,25 @@ export class WindowManager {
     };
     scene.input.on('pointermove', move);
     scene.input.on('pointerup', up);
+    // Bấm vào cửa sổ nào thì cửa sổ đó lên trên cùng: nghe sự kiện của trình duyệt trước khi Phaser xử lý, vì nút trong
+    // cửa sổ hay chặn sự kiện (stopPropagation) nên 'pointerdown' của scene (onPointer) không tới
+    const raise = (e: PointerEvent) => this.raiseAt(e);
+    window.addEventListener('pointerdown', raise, true);
     scene.events.once('shutdown', () => {
       scene.input.off('pointermove', move);
       scene.input.off('pointerup', up);
+      window.removeEventListener('pointerdown', raise, true);
       router.fallback = null;
     });
+  }
+
+  // Bấm (sự kiện trình duyệt) lên canvas: cửa sổ trên cùng dưới chỗ bấm nổi lên trên các cửa sổ khác
+  raiseAt(e: PointerEvent): void {
+    const { scene } = this;
+    if (e.target !== scene.game.canvas || this.router.active || this.list.length < 2) return;
+    const p = { x: scene.scale.transformX(e.pageX), y: scene.scale.transformY(e.pageY) };
+    const win = [...this.list].reverse().find((w) => w.contains(p));
+    if (win) this.front(win);
   }
 
   // Hệ số thu nhỏ cửa sổ mới mở theo chiều cao game đang hiện trên màn hình
@@ -257,7 +308,7 @@ export class WindowManager {
     const win = [...this.list].reverse().find((w) => w.contains(p));
     if (!win) return;
     this.front(win);
-    if (!p.rightButtonDown() && win.contains(p, win.dragRect)) this.drag = { win, x: p.x, y: p.y, moving: false };
+    if (win.draggable && !p.rightButtonDown() && win.contains(p, win.dragRect)) this.drag = { win, x: p.x, y: p.y, moving: false };
   }
 
   onMove(p: Phaser.Input.Pointer): void {

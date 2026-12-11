@@ -4,7 +4,7 @@ import { TYPES } from '../data/types.ts';
 import { createMonster, evTotal } from '../game/monster.ts';
 import { addCaught, hasFlag, itemCount, setFlag, state, useItem } from '../game/state.ts';
 import type WorldScene from '../scenes/WorldScene.ts';
-import type { ItemId, TypeId } from '../types/domain.ts';
+import type { ItemId, SpeciesId, TypeId } from '../types/domain.ts';
 import type { StoryNpc } from './chapter1.ts';
 
 // Nhiệm vụ phụ: nói chuyện với NPC để nhận nhiệm vụ, làm xong quay lại nhận thưởng.
@@ -168,8 +168,154 @@ const eeveeGift: StoryNpc = {
   },
 };
 
+// ---------- Pokémon hiếm chỉ nhận qua nhiệm vụ (không có trong bảng Pokémon hoang dã) ----------
+// Cờ: gift:<id> = đã nhận. Đội đã đủ 6 con thì Pokémon vào hộp PC.
+
+/** Loài chỉ có được qua nhiệm vụ (tests/species-151: không được có ngoài tự nhiên) */
+export const QUEST_ONLY_SPECIES: SpeciesId[] = ['snorlax', 'hitmonlee', 'hitmonchan', 'porygon'];
+
+// Trao Pokémon cho người chơi, báo đã vào đội hay hộp PC
+async function giveMon(world: WorldScene, species: SpeciesId, level: number) {
+  const name = SPECIES[species].name;
+  const where = addCaught(createMonster(species, level));
+  await world.say(null, [where === 'party' ? `Bạn nhận được ${name}!` : `Bạn nhận được ${name}! Đội hình đã đủ nên ${name} được gửi vào hộp PC.`]);
+  world.refreshFollower();
+}
+
+/** Nhiệm vụ tặng Pokémon: như QuestDef nhưng phần thưởng là Pokémon (chọn 1 trong `mons` nếu có nhiều con) */
+interface MonQuestDef extends Omit<QuestDef, 'reward'> {
+  mons: SpeciesId[];
+  level: number;
+  /** Có nhiều con để chọn: câu hỏi chọn */
+  pick?: string;
+}
+
+function monQuestNpc({ quest, ...npc }: Omit<StoryNpc, 'quest' | 'reward'> & { quest: MonQuestDef }) {
+  const { id, ask, hint, done, after, need, mons, level, pick } = quest;
+  return {
+    ...npc,
+    quest: id,
+    async onTalk(world: WorldScene) {
+      if (questDone(id)) {
+        await world.say(npc.name, after);
+        return;
+      }
+      if (!questTaken(id)) {
+        await world.say(npc.name, ask);
+        if (!(await world.ask('Nhận lời giúp đỡ chứ?', npc.name))) {
+          await world.say(npc.name, ['Vậy à... Khi nào rảnh thì quay lại nhé.']);
+          return;
+        }
+        setFlag(`quest:${id}`);
+      }
+      const missing = questMissing(need);
+      if (missing.length) {
+        await world.say(npc.name, hint);
+        await world.say(null, ['Nhiệm vụ còn thiếu:', ...missing]);
+        return;
+      }
+      await world.say(npc.name, done);
+      let species = mons[0];
+      if (mons.length > 1) {
+        const choice = await world.choose(pick ?? 'Chọn một Pokémon', mons.map((s) => ({ label: SPECIES[s].name, value: s })), npc.name);
+        if (!choice) {
+          await world.say(npc.name, ['Cứ suy nghĩ cho kỹ, chọn xong thì nói ta biết.']);
+          return;
+        }
+        species = choice;
+      }
+      for (const [item, qty] of Object.entries(need.items ?? {})) for (let i = 0; i < qty; i++) useItem(item);
+      setFlag(`quest:${id}:done`);
+      setFlag(`gift:${species}`);
+      await giveMon(world, species, level);
+    },
+  };
+}
+
+// Võ đường Núi Đá: thắng gym Núi Đá và cho xem Pokémon hệ Giác đấu cấp 35 → chọn Hitmonlee hoặc Hitmonchan.
+// Con còn lại: quay lại khi Pokédex đã bắt được 80 loài
+const HITMON: SpeciesId[] = ['hitmonlee', 'hitmonchan'];
+const HITMON_SECOND = 80;
+const dojoQuest = monQuestNpc({
+  id: 'q-dojo', sprite: 'npc-hiker', name: 'Võ sư Thạch Quyền', map: 'town7', x: 16, y: 9, facing: 'down', fixed: true,
+  quest: {
+    id: 'dojo',
+    ask: [
+      'Ta là Thạch Quyền, chủ võ đường của Thành phố Núi Đá. Ta có hai học trò giỏi nhất: Hitmonlee và Hitmonchan.',
+      'Chúng chỉ theo người đã thắng thầy Sơn ở gym Núi Đá và có một Pokémon hệ Giác đấu cấp 35 trở lên.',
+    ],
+    hint: ['Thắng gym Núi Đá, rồi mang theo một Pokémon hệ Giác đấu từ cấp 35 trở lên tới gặp ta.'],
+    done: ['Quyền cước của cậu có hồn lắm! Hãy chọn một học trò của ta.'],
+    after: [],
+    need: { badge: 'rock', show: { type: 'fighting', level: 35 } },
+    mons: HITMON,
+    level: 35,
+    pick: 'Chọn học trò nào?',
+  },
+});
+const dojoMaster: StoryNpc = {
+  ...dojoQuest,
+  async onTalk(world: WorldScene) {
+    if (!questDone('dojo')) return dojoQuest.onTalk.call(this, world);
+    const other = HITMON.find((s) => !hasFlag(`gift:${s}`));
+    if (!other) {
+      await world.say(this.name, ['Hitmonlee đá, Hitmonchan đấm. Có cả hai thì không đối thủ nào đỡ nổi!']);
+      return;
+    }
+    const name = SPECIES[other].name;
+    if (state.dex.caught.size < HITMON_SECOND) {
+      await world.say(this.name, [
+        `${name} vẫn nhớ cậu đấy. Khi nào Pokédex của cậu bắt được ${HITMON_SECOND} loài, nó sẽ đi theo cậu.`,
+      ]);
+      await world.say(null, [`Pokédex đã bắt: ${state.dex.caught.size}/${HITMON_SECOND} loài.`]);
+      return;
+    }
+    await world.say(this.name, [`${HITMON_SECOND} loài rồi sao? Cậu đi khắp Sơn Thủy thật rồi!`, `${name}, từ giờ hãy theo cậu ấy nhé!`]);
+    setFlag(`gift:${other}`);
+    await giveMon(world, other, 35);
+  },
+};
+
 export const QUEST_NPCS: StoryNpc[] = [
   eeveeGift,
+  dojoMaster,
+  // Snorlax: ngủ chắn sau cối xay ở Xóm Cối Xay; mang quả Chesto đánh thức và quả Sitrus cho nó ăn
+  monQuestNpc({
+    id: 'q-snorlax', sprite: 'npc-oldman', name: 'Ông chủ cối xay', map: 'village2', x: 19, y: 6, facing: 'down', fixed: true,
+    quest: {
+      id: 'snorlax',
+      ask: [
+        'Khổ quá cháu ơi! Một con Snorlax ăn sạch bột trong kho rồi lăn ra ngủ chắn ngay sau cối xay.',
+        'Phải có quả Chesto mới đánh thức được nó, mà dậy là nó đói ngay. Cháu mang giúp ông 1 quả Chesto và 5 quả Sitrus nhé?',
+      ],
+      hint: ['1 quả Chesto để đánh thức, 5 quả Sitrus cho nó ăn no. Cây quả mọng mọc ở nhiều thị trấn lắm.'],
+      done: [
+        'Nó dậy rồi! Ăn xong 5 quả Sitrus là nó cứ đi theo cháu không rời.',
+        'Ông không nuôi nổi cái bụng đó đâu. Cháu dẫn nó đi giúp ông nhé!',
+      ],
+      after: ['Kho bột yên ổn rồi. Snorlax ăn khoẻ lắm, nhớ cho nó cầm Leftovers nhé!'],
+      need: { items: { chestoBerry: 1, sitrusBerry: 5 } },
+      mons: ['snorlax'],
+      level: 30,
+    },
+  }),
+  // Porygon: kỹ sư trạm điện tạo ra Pokémon dữ liệu, tặng khi Pokédex đã bắt 40 loài
+  monQuestNpc({
+    id: 'q-porygon', sprite: 'npc-aide', name: 'Kỹ sư Trạm Điện', map: 'village3', x: 10, y: 12, facing: 'down', fixed: true,
+    quest: {
+      id: 'porygon',
+      ask: [
+        'Tôi đang thử tạo Pokémon hoàn toàn bằng dữ liệu máy tính: Porygon!',
+        'Muốn nó ổn định, tôi cần dữ liệu Pokédex của 40 loài. Bạn bắt đủ rồi quay lại cho tôi chép dữ liệu nhé?',
+      ],
+      hint: ['Chưa đủ 40 loài thì Porygon cứ nhiễu sóng mãi. Nhờ bạn đấy!'],
+      done: ['Dữ liệu tuyệt vời! Porygon chạy ổn định rồi.', 'Nó sinh ra từ dữ liệu của bạn, nên theo bạn là hợp nhất.'],
+      after: ['Porygon có thể đi vào cả không gian số đấy. Chăm nó cẩn thận nhé!'],
+      need: { caught: 40 },
+      mons: ['porygon'],
+      level: 25,
+    },
+  }),
   // Exp. Share: trợ lý Giáo sư Oak ở Pokémon Center Lò Gốm, tặng khi Pokédex đã bắt đủ 30 loài
   questNpc({
     id: 'q-expshare', sprite: 'npc-aide', name: 'Trợ lý Giáo sư', map: 'center6', x: 11, y: 7, facing: 'left', fixed: true,

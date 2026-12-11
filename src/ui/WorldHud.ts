@@ -604,6 +604,11 @@ export class WorldHud {
     return this.info.rect;
   }
 
+  // Đỉnh khung nhiệm vụ lúc mở ra (toạ độ ảo), không đổi khi thu gọn / mở khung
+  get questOpenTop() {
+    return this.info.openTop;
+  }
+
   // Tên địa điểm trượt xuống ở giữa phía trên khi vừa tới nơi mới
   showMapName(name: string) {
     const { scene } = this;

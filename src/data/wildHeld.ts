@@ -83,7 +83,6 @@ export const WILD_HELD: Record<SpeciesId, [ItemId, number][]> = {
   tauros: [['silkScarf', RARE]],
   kangaskhan: [['silkScarf', RARE]],
   chansey: [['luckyEgg', RARE]],
-  snorlax: [['leftovers', COMMON]],
   // Hệ Giác đấu: Macho Brace
   machop: [['machoBrace', RARE]],
   mankey: [['chestoBerry', RARE]],

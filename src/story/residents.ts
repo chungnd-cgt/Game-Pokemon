@@ -52,7 +52,7 @@ const GIFTS: [ItemId, number][] = [
 // Đổi Pokémon: loài hiếm họ đưa (chỉ chọn loài khu đó không có), biệt danh, đồ cầm sẵn
 const RARE = [
   'farfetchd', 'mrMime', 'jynx', 'lickitung', 'tangela', 'seel', 'kangaskhan', 'scyther', 'pinsir', 'chansey', 'eevee',
-  'electabuzz', 'magmar', 'porygon', 'onix', 'hitmonlee', 'hitmonchan', 'tauros', 'ditto',
+  'electabuzz', 'magmar', 'onix', 'tauros', 'ditto',
 ];
 const NICKNAMES = ['Mũm Mĩm', 'Lá Hành', 'Bông', 'Sấm', 'Tí Hon', 'Ú Nu', 'Mây', 'Cốm', 'Bột', 'Kem', 'Bánh Bao', 'Sữa'];
 const TRADE_ITEMS = ['sitrusBerry', 'lumBerry', 'luckyEgg', 'leftovers', 'oranBerry', 'pechaBerry'];

@@ -31,8 +31,6 @@ test('bảng cầm đồ hoang dã: loài và vật phẩm hợp lệ, cầm đ�
 });
 
 test('tung vật phẩm: tỉ lệ cộng dồn theo thứ tự, loài không có trong bảng thì không cầm gì', () => {
-  assert.equal(rollWildHeld('snorlax', () => 0.1), 'leftovers');
-  assert.equal(rollWildHeld('snorlax', () => 0.6), null);
   assert.equal(rollWildHeld('paras', () => 0.1), 'pechaBerry');
   assert.equal(rollWildHeld('paras', () => 0.22), 'lumBerry');
   assert.equal(rollWildHeld('paras', () => 0.3), null);
@@ -44,9 +42,9 @@ test('tung vật phẩm: tỉ lệ cộng dồn theo thứ tự, loài không c�
 });
 
 test('Pokémon hoang dã (wild: true) có thể cầm đồ; Pokémon thường / của nhà huấn luyện thì không', () => {
-  assert.equal(createMonster('snorlax', 30, { wild: true, rng: () => 0 }).heldItem, 'leftovers');
-  assert.equal(createMonster('snorlax', 30, { rng: () => 0 }).heldItem, null);
-  assert.equal(createMonster('snorlax', 30, { trainer: true, rng: () => 0 }).heldItem, null);
+  assert.equal(createMonster('paras', 30, { wild: true, rng: () => 0 }).heldItem, 'pechaBerry');
+  assert.equal(createMonster('paras', 30, { rng: () => 0 }).heldItem, null);
+  assert.equal(createMonster('paras', 30, { trainer: true, rng: () => 0 }).heldItem, null);
   assert.equal(createMonster('magikarp', 5, { wild: true, rng: () => 0 }).heldItem, null);
   // Tung sau các đặc điểm khác: cùng chuỗi số ngẫu nhiên thì IV / tính cách y như Pokémon không tung đồ
   const a = createMonster('pidgey', 5, { wild: true, rng: seq(0.3, 0.7, 0.01, 0.9, 0.5) });

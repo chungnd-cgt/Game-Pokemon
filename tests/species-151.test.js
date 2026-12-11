@@ -6,11 +6,13 @@ import { ENCOUNTERS } from '../src/data/encounters.ts';
 import { MOVES } from '../src/data/moves.ts';
 import { ITEMS } from '../src/data/items.ts';
 import { createMonster } from '../src/game/monster.ts';
+import { QUEST_ONLY_SPECIES } from '../src/story/quests.ts';
 
-// Loài không có ngoài tự nhiên: hồi sinh từ hoá thạch hoặc gặp trong nhiệm vụ cốt truyện sau khi vô địch
+// Loài không có ngoài tự nhiên: hồi sinh từ hoá thạch, gặp trong nhiệm vụ cốt truyện sau khi vô địch,
+// hoặc loài hiếm chỉ nhận qua nhiệm vụ phụ (story/quests.ts)
 const FOSSILS = ['omanyte', 'kabuto', 'aerodactyl'];
 const LEGENDS = ['articuno', 'zapdos', 'moltres', 'mewtwo', 'mew'];
-const STORY_ONLY = [...FOSSILS, ...LEGENDS];
+const STORY_ONLY = [...FOSSILS, ...LEGENDS, ...QUEST_ONLY_SPECIES];
 
 const wildSpecies = () => new Set(Object.values(ENCOUNTERS).flat().map((e) => e.species));
 const minWildLevel = () => {
@@ -47,14 +49,14 @@ test('đủ 151 loài: loài nào cũng có cách để có được', () => {
   for (const id of Object.keys(SPECIES)) assert.ok(obtainable.has(id), `${id}: không có cách nào để có được`);
 });
 
-test('đủ 151 loài: hoá thạch và huyền thoại không xuất hiện ngoài tự nhiên', () => {
+test('đủ 151 loài: hoá thạch, huyền thoại và loài nhận qua nhiệm vụ không xuất hiện ngoài tự nhiên', () => {
   const wild = wildSpecies();
   const lines = [...STORY_ONLY, 'omastar', 'kabutops'];
   for (const id of lines) assert.ok(!wild.has(id), `${id} không được có trong bảng Pokémon hoang dã`);
   // Các loài mới bổ sung đều gặp được ở ít nhất một khu (trừ dạng tiến hoá bằng đá / cấp cao)
   for (const id of ['caterpie', 'weedle', 'spearow', 'sandshrew', 'nidoran-f', 'nidoran-m', 'clefairy', 'jigglypuff', 'paras',
     'venonat', 'diglett', 'farfetchd', 'doduo', 'krabby', 'exeggcute', 'cubone', 'tangela', 'kangaskhan', 'horsea', 'mr-mime',
-    'scyther', 'electabuzz', 'magmar', 'pinsir', 'tauros', 'ditto', 'porygon', 'chansey']) {
+    'scyther', 'electabuzz', 'magmar', 'pinsir', 'tauros', 'ditto', 'chansey']) {
     assert.ok(wild.has(id), `${id}: chưa có ở khu nào`);
   }
 });

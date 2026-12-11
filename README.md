@@ -524,6 +524,15 @@ thủ lĩnh và mục tiêu ở `src/story/chapter2.ts`, nhiệm vụ các làng
 | Lò Gốm | Người nuôi Arcanine | Có huy hiệu Lò Gốm, cho xem Pokémon hệ Lửa cấp 35+ | Thú cưỡi Arcanine (phím R) |
 | Sương Mù | Cô gái chăm Lapras | Mang 3 quả Aspear | Thú cưỡi Lapras (Enter ở bờ nước) |
 
+- **Pokémon hiếm chỉ nhận qua nhiệm vụ** (không có trong bảng Pokémon hoang dã, không có trong các nhà đổi Pokémon;
+  `QUEST_ONLY_SPECIES` trong `src/story/quests.ts`). Đội đủ 6 con thì Pokémon vào hộp PC:
+
+| Nơi | Người nhờ | Việc cần làm | Pokémon |
+|-----|-----------|--------------|---------|
+| Xóm Cối Xay | Ông chủ cối xay | Mang 1 quả Chesto (đánh thức) + 5 quả Sitrus | Snorlax Lv 30 |
+| Xóm Trạm Điện | Kỹ sư Trạm Điện | Pokédex bắt được 40 loài | Porygon Lv 25 |
+| Núi Đá | Võ sư Thạch Quyền | Có huy hiệu Núi Đá, cho xem Pokémon hệ Giác đấu cấp 35+ | Chọn Hitmonlee hoặc Hitmonchan Lv 35; con còn lại khi Pokédex bắt được 80 loài |
+
 - **Thú cưỡi** là vật phẩm quan trọng, không cần Pokémon đó trong đội. Trên bản đồ có hình cưỡi riêng (`src/gfx/mounts.ts`):
   dài khoảng 2 ô (to hơn nhân vật một chút, vẽ trên lưới 56×44 rồi thu nhỏ còn ~34×27 điểm ảnh giữ nét pixel), 3 hướng, Arcanine phi nước đại / Lapras quạt vây khi di chuyển; nhân vật **ngồi trên lưng**
   (giấu chân, đầu và bờm Arcanine / cổ Lapras che phía trước khi quay xuống, mông và đuôi / mai che khi quay lưng; nhìn ngang thì
@@ -638,9 +647,9 @@ Viết trong `src/story/postgame.ts`; Viện Hoá thạch ở `src/data/mapsChap
 ### Đủ 151 loài
 
 Cả 151 loài thế hệ 1 đều có trong game và đều có cách có được: bắt ngoài tự nhiên, Pokémon khởi đầu, quà, hồi sinh hoá thạch,
-nhiệm vụ huyền thoại hoặc tiến hoá (`tests/species-151.test.js` kiểm tra). Các loài mới thêm ngoài tự nhiên, ví dụ:
+nhiệm vụ (huyền thoại, Pokémon hiếm) hoặc tiến hoá (`tests/species-151.test.js` kiểm tra). Các loài mới thêm ngoài tự nhiên, ví dụ:
 Caterpie / Metapod / Weedle / Kakuna ở Tuyến đường 2 và Rừng Thông, Nidoran ở Tuyến đường 3, Clefairy / Paras / Diglett trong Hang Thạch Nhũ,
-Sandshrew / Jigglypuff ở Tuyến 3, Doduo / Exeggcute ở Tuyến 4, Farfetch'd ở Đồng Cối Xay, Electabuzz / Porygon ở Đồi Cột Điện,
+Sandshrew / Jigglypuff ở Tuyến 3, Doduo / Exeggcute ở Tuyến 4, Farfetch'd ở Đồng Cối Xay, Electabuzz ở Đồi Cột Điện,
 Krabby / Horsea dưới Hồ Gương, Tauros / Kangaskhan / Chansey / Cubone / Magmar ở Tuyến 7, Scyther / Pinsir / Mr. Mime ở Tuyến 9,
 Ditto ở Đường Chiến Thắng và Hang Vân Sơn (bảng đầy đủ: `src/data/encounters.ts`, `src/data/extra/`).
 - **Moon Stone** (Đá Mặt Trăng): tiến hoá Nidorina → Nidoqueen, Nidorino → Nidoking, Clefairy → Clefable, Jigglypuff → Wigglytuff;
@@ -813,6 +822,14 @@ Bố cục màn hình trên bản đồ:
   có thì "—"), tổng số Pokémon (đội + PC), Pokédex đã bắt / đã gặp, số lần vô địch Liên minh, hình nhân vật trên bục, tiền,
   **khung 8 huy hiệu** (chưa có thì bóng đen; rê chuột xem tên huy hiệu và thành phố). Đóng: phím quay lại / phím Thẻ HLV / ✕
   hoặc bấm ra ngoài.
+- **Cửa sổ nổi** (túi đồ, Pokédex, hộp PC, thẻ HLV, chi tiết Pokémon; `src/ui/Windows.ts`): mở lần đầu nằm **giữa màn hình**;
+  kéo thanh trên cùng để dời, đóng rồi mở lại vẫn **đúng chỗ lần trước** (nhớ cả khi tải lại trang). Các cửa sổ có thể đè lên
+  nhau, không bao giờ tự dời / đẩy cửa sổ khác. Bấm vào bất cứ đâu trong một cửa sổ (kể cả nút, ô tìm kiếm) là cửa sổ đó **nổi
+  lên trên cùng**. Riêng khung **xem nhanh khi bắt** luôn nằm cố định ngay trên khung nhiệm vụ (khung nhiệm vụ thu gọn hay mở
+  thì vẫn ở chỗ đó), không kéo được.
+- **Chi tiết Pokémon** (`src/ui/MonDetail.ts`): rê chuột lên một chiêu (điện thoại: chạm) hiện khung chi tiết bên cạnh: tên,
+  hệ, PP, hiệu ứng, loại, độ chính xác, sức mạnh. **Kéo một chiêu thả lên chiêu khác** là hai chiêu đổi chỗ (chiêu ở chỗ thả
+  trượt sang xem trước); thứ tự mới dùng luôn trong trận. Đang đấu thì không đổi được.
 - Rê chuột vào ô phím tắt thì hiện tên vật phẩm. Báo "Đã gán..." (gán phím tắt) nằm giữa đáy màn hình (giữa thanh phím tắt và khung
   nhiệm vụ), dài thì xuống dòng. Mở Pokédex / cửa hàng thì giao diện bản đồ ẩn đi.
 - Tên Pokémon dài ở mọi màn hình (đội hình, thông tin, PC, trận đấu, xem nhanh khi bắt) tự thu nhỏ rồi cắt bằng "…", không đè lên
@@ -851,15 +868,17 @@ vượt đội:
 | Cần câu siêu | Lão Ngư Hồ Lạnh, bờ tây Hồ Lạnh (Tuyến đường 10) | Có cần câu tốt thì lão kể chuyện Gyarados chúa giật đứt dây, kéo lão ngã xuống hồ băng; nhờ hạ nó (Gyarados Lv 46, bắt được). Thắng hoặc bắt được thì lão tặng cần câu siêu; thua / bỏ chạy thì thử lại sau |
 
 - **Túi đồ** (B, `src/ui/BagPanel.ts`): khung màu than chì, đầu khung có icon ba lô + tên ngăn đang mở, ô tìm kiếm nhỏ (nút ✕
-  xoá chữ) và nút ✕ đóng túi. Dải tab dọc **bên trái chỉ có icon** (rê chuột hiện tên ngăn, Tab / PageUp / PageDown để đổi ngăn),
+  xoá sạch chữ, kể cả khi đang gõ: gõ tiếp là gõ lại từ đầu) và nút ✕ đóng túi. Dải tab dọc **bên trái chỉ có icon** (rê chuột hiện tên ngăn, Tab / PageUp / PageDown để đổi ngăn),
   vật phẩm xếp thành lưới ô nhỏ (icon, tên, "x5"), danh sách dài thì **cuộn bằng con lăn chuột**. Mô tả vật phẩm chỉ hiện khi rê
   chuột (hoặc di phím) tới vật phẩm.
 - **Pokémon hoang dã cầm đồ** (`src/data/wildHeld.ts`): một số loài khi gặp ngoài tự nhiên (bãi cỏ, lướt nước, câu cá) có tỉ lệ
-  đang cầm sẵn một món đồ (vd Snorlax 50% Leftovers, Farfetch'd 20% Sharp Beak, nhiều loài 5% đồ tăng sức hệ). Bắt được thì
+  đang cầm sẵn một món đồ (vd Farfetch'd 20% Sharp Beak, nhiều loài 5% đồ tăng sức hệ). Bắt được thì
   Pokémon giữ nguyên món đồ đó.
 
 - **Pokémon đầu đội đi theo bạn** trên bản đồ, quay mặt trước / lưng / nghiêng theo hướng đi. Nhân vật hiện ở cỡ 0.85 (cao ~1.3 ô) và Pokémon đi theo nhỏ
-  bằng 3/4 cỡ cũ (`src/gfx/player.ts`: `CHAR_SCALE`, `FOLLOWER_SCALE`).
+  bằng 3/4 cỡ cũ (`src/gfx/player.ts`: `CHAR_SCALE`, `FOLLOWER_SCALE`), rồi **to nhỏ theo chiều cao thật của loài** trong
+  Pokédex (`src/data/followStyle.ts`: `followSize`, thang log, từ 0,85 tới 1,7 lần): Pikachu nhỏ, Charizard to hơn hẳn,
+  Snorlax / Onix cao gần bằng nhân vật; bóng dưới chân cũng to theo.
 - **Phòng thí nghiệm Pallet** to hơn nhà dân (7x5 ô, mái ngói vàng đất khung kim loại, tường đá, cửa gỗ ô kính; `gfx/world.ts`:
   `drawLab`). Bên trong (14x12): máy hồi phục lục giác lớn, kệ máy móc sát tường, bàn mặt vàng đặt 3 Poké Ball trên thảm xanh,
   bục nhỏ đặt bóng Pikachu sau lưng Giáo sư Oak, 4 buồng chăm sóc ở cuối phòng.
@@ -886,6 +905,8 @@ vượt đội:
   Gặp trận đấu ngoài trời thì thời tiết theo vào trận và kéo dài suốt trận: mưa (tăng chiêu hệ Nước, giảm hệ Lửa),
   mưa đá và bão cát (cuối mỗi lượt gây sát thương Pokémon không chịu được). Tuyết rơi chỉ là cảnh, không ảnh hưởng trận đấu.
   Tắt "Ánh sáng ngày đêm" / "Hiệu ứng thời tiết" trong Cài đặt chỉ tắt phần hình ảnh, thời tiết vẫn có tác dụng trong trận.
+  Vào nhà / hang là thời tiết tắt ngay (hạt mưa, tuyết đang rơi biến mất luôn); ra ngoài trời đang mưa thì mưa phủ kín màn hình
+  ngay, không rơi dần từ trên xuống (`src/gfx/ambience.ts`: `setPrecip`).
 - **Vật phẩm rơi** (quả Poké Ball nằm trên đất): đứng cạnh, quay mặt vào và bấm Enter để nhặt. Mỗi món chỉ nhặt được một lần
   (Rare Candy thì 3 ngày sau có lại). Vật phẩm giấu ở chỗ khuất để đi khám phá: **sau ngọn cây thông** (chỉ ló ra một nửa),
   trong hốc giữa các hàng cây / vách đá, cuối ngõ cụt, xa đường chính; có món nằm **giữa bụi cỏ** (Pallet, tuyến 2, 4, 7, 9)
@@ -929,7 +950,9 @@ vượt đội:
   võng giữa các cột cùng hàng (cách nhau 2-8 ô) như phố đèn lồng ngày hội, ban đêm đèn trên dây cũng sáng (`src/gfx/decor.ts`,
   `lanternGarlands` trong `src/data/tiles.ts`).
 - **Cây quả mọng** trồng thành **dãy 2-3 cây liền nhau trên một luống đất cày**, rải đều dọc hành trình (tuyến đường, làng,
-  thành phố; vài nơi có 2 dãy), từ Tuyến đường 2 trở đi. Đứng trước cây bấm Enter để hái 1-3 quả, 2-3 ngày sau cây ra quả lại.
+  thành phố; vài nơi có 2 dãy), từ Tuyến đường 2 trở đi. Đứng trước cây bấm Enter để hái 1-3 quả (chỉ báo số quả hái được), 2-3 ngày sau cây ra quả lại;
+  bấm lại cây vừa hái thì chỉ nhắc "Bạn vừa mới thu hoạch. Hãy chờ vài ngày nữa để cây ra hoa và kết quả nhé!";
+  cây đang ra hoa / quả đang lớn thì báo giai đoạn và còn bao lâu nữa chín.
   Đang đạp xe hay cưỡi Arcanine vẫn hái thẳng được, không phải xuống.
   **Vườn quả mọng Lò Gốm** (phía nam Thành phố Lò Gốm, giữa / cuối hành trình) có 8 dãy x 3 cây: đủ mọi loại quả hồi phục
   và mỗi loại quả giảm EV (Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tamato) 2 cây. Sitrus / Figy chỉ mọc sau khi trả gói hàng
@@ -937,6 +960,7 @@ vượt đội:
 - Đi vào **bụi cỏ cao** ở Pallet sẽ gặp Pokémon hoang dã: Rattata, Pidgey, thỉnh thoảng mới gặp Poliwag (hiếm).
 - Bụi cỏ **sẫm màu** (từ Tuyến đường 2 trở đi) có Pokémon mạnh hơn, và có cả Pikachu, Growlithe.
 - **Pokémon Center** (mái đỏ, cái đầu tiên ở Thị trấn Lục Bình): vào trong, nói chuyện với **Y tá Joy** qua quầy để hồi đầy máu cho cả đội (Chansey đứng phụ bên cạnh Joy ở mọi Pokémon Center).
+  Joy đặt Poké Ball lên máy hồi phục, máy nháy sáng rồi xong (không có bảng "Đang hồi phục..." che màn hình).
   Ở Pallet thì về nhà nói chuyện với mẹ để hồi phục.
 - **Poké Mart** (mái xanh): vào trong, nói chuyện với **nhân viên** qua quầy để **mua** bóng, thuốc, Repel...
   hoặc **bán** đồ với giá bằng nửa giá mua. Hàng mở dần: Lục Bình lúc đầu chỉ có đồ cơ bản, càng về sau càng nhiều hàng tốt.

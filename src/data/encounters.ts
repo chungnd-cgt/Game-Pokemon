@@ -349,18 +349,15 @@ ENCOUNTERS['route11-grass'] = [
   { species: 'machoke', min: 45, max: 48, weight: 25 },
   { species: 'primeape', min: 45, max: 48, weight: 25 },
   { species: 'graveler', min: 45, max: 48, weight: 20 },
-  { species: 'grimer', min: 44, max: 47, weight: 15 },
-  { species: 'hitmonlee', min: 47, max: 47, weight: 5 },
-  { species: 'hitmonchan', min: 47, max: 47, weight: 5 },
-  { species: 'machop', min: 42, max: 45, weight: 5 },
+  { species: 'grimer', min: 44, max: 47, weight: 20 },
+  { species: 'machop', min: 42, max: 45, weight: 10 },
 ];
 ENCOUNTERS['route11-deep'] = [
   { species: 'machoke', min: 47, max: 50, weight: 25 },
   { species: 'muk', min: 47, max: 50, weight: 20 },
   { species: 'primeape', min: 47, max: 50, weight: 20 },
   { species: 'golbat', min: 47, max: 50, weight: 20 },
-  { species: 'snorlax', min: 48, max: 50, weight: 5 },
-  { species: 'mankey', min: 44, max: 47, weight: 10 },
+  { species: 'mankey', min: 44, max: 47, weight: 15 },
   { species: 'ditto', min: 46, max: 48, weight: 5 },
 ];
 ENCOUNTERS.cave3 = [
@@ -517,7 +514,7 @@ const TIME_ONLY: Record<string, Record<SpeciesId, string>> = {
   'route9-deep': { slowpoke: 'day', rapidash: 'dusk', hypno: 'night' },
   'route10-grass': { slowpoke: 'day', dewgong: 'dusk', jynx: 'night', hypno: 'night', dodrio: 'day' },
   'route10-deep': { rapidash: 'day', alakazam: 'dusk', jynx: 'night', tauros: 'day' },
-  'route11-grass': { primeape: 'day', hitmonlee: 'day', hitmonchan: 'dusk', grimer: 'night' },
+  'route11-grass': { primeape: 'day', machop: 'dusk', grimer: 'night' },
   'route11-deep': { primeape: 'day', mankey: 'dusk', muk: 'night', golbat: 'night' },
   // Lướt nước
   'pallet-lake-surf': { poliwhirl: 'night' },

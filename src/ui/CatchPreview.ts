@@ -50,7 +50,7 @@ const EXP_W = 144; // thanh EXP (thanh HP dài COL + 20)
 export class CatchPreview {
   declare manager: WindowManager;
   /** Màn bản đồ: đọc khung nhiệm vụ (hud.questRect) nếu có */
-  declare scene: UiScene & { hud?: { questRect?: Rect | null } | null };
+  declare scene: UiScene & { hud?: { questRect?: Rect | null; questOpenTop?: number } | null };
   declare mon: Monster;
   declare win: FloatWindow;
   declare page: Phaser.GameObjects.Container;
@@ -62,17 +62,18 @@ export class CatchPreview {
     this.scene = manager.scene;
     this.mon = mon;
     manager.get('catch')?.close();
-    // Góc phải màn hình, đáy cửa sổ cách đỉnh khung nhiệm vụ một chút (toạ độ khung thiết kế: trừ uiX)
+    // Góc phải màn hình, đáy cửa sổ cách đỉnh khung nhiệm vụ (lúc mở ra) một chút: khung nhiệm vụ thu gọn hay mở thì cửa
+    // sổ vẫn đúng chỗ đó, không kéo được (toạ độ khung thiết kế: trừ uiX)
     const { scene } = this;
     const { s } = hudSize(scene);
-    const quest = scene.hud?.questRect;
-    const bottom = quest ? quest.y * s - 10 : scene.scale.height - 16;
+    const top = scene.hud?.questOpenTop ?? scene.hud?.questRect?.y;
+    const bottom = top != null ? top * s - 10 : scene.scale.height - 16;
     const k = SCALE * manager.scale; // cỡ thật trên màn hình (FloatWindow nhân thêm hệ số chung của cửa sổ)
     const x = scene.scale.width - 16 - W * k - uiX(scene);
     const y = Math.max(8, bottom - H * k);
     this.win = new FloatWindow(manager, {
       id: 'catch', rect: { x, y, w: W, h: H }, dragRect: { x, y, w: W - 40, h: HEAD },
-      scale: SCALE, anchorX: 0, // co quanh góc trái trên (x, y đã tính theo cỡ sau khi co). Không nhận phím: chỉ đóng bằng nút ✕
+      scale: SCALE, anchorX: 0, draggable: false, // co quanh góc trái trên (x, y đã tính theo cỡ sau khi co). Không nhận phím: chỉ đóng bằng nút ✕
       onClose: () => this.closePopup(),
     });
     this.page = this.win.add(scene.add.container(x, y));

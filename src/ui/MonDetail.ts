@@ -14,11 +14,12 @@ import { GBA_MON, fitScale, pixelMon } from '../gfx/textures.ts';
 import { GENDER, closeButton, fitText, fixToCamera, hpColor, monTag, textStyle } from './helpers.ts';
 import { shinyGap, shinyMark } from './shinyMark.ts';
 import { typeBadges } from './TypeBadge.ts';
+import { moveTipBuilder } from './BattlePanel.ts';
 import { CARD, STRIP_H, section, strip } from './monCard.ts';
 import { FloatWindow } from './Windows.ts';
 import type { WindowManager } from './Windows.ts';
 import type { PointLike, TextStyle } from './helpers.ts';
-import type { Gender, Item, ItemId, Monster, StatKey } from '../types/domain.ts';
+import type { Gender, Item, ItemId, Monster, MoveId, StatKey } from '../types/domain.ts';
 
 // Bảng chi tiết một Pokémon trong đội: cửa sổ nổi gọn (ui/Windows.ts), bấm vào Pokémon ở cột đội hình là mở (bấm Pokémon
 // trong Hộp Pokémon ở PC cũng mở bảng này cho con đó).
@@ -30,6 +31,8 @@ import type { Gender, Item, ItemId, Monster, StatKey } from '../types/domain.ts'
 //  - Phải: ô đồ cầm (chỉ icon), hình Pokémon trên bệ, loại bóng đã bắt (mon.ball) bên cạnh, hệ; bảng chỉ số: giá trị,
 //    IV (vàng), EV (xanh dương); chỉ số tính cách tăng tô xanh lá, giảm tô đỏ
 //  - Ô đồ cầm: kéo vật phẩm từ túi đồ thả vào là cho cầm (WorldScene); kéo món đang cầm ra ngoài ô là cất vào túi
+//  - Chiêu thức: kéo một chiêu thả lên chiêu khác là hai chiêu đổi chỗ cho nhau (thứ tự trong trận cũng đổi; đang đấu thì
+//    không đổi được). Rê chuột lên chiêu (điện thoại: chạm) thì hiện chi tiết: hệ, loại, sức mạnh, độ chính xác, hiệu ứng
 //  - Thao tác bằng chuột (đổi Pokémon: bấm con khác ở cột đội hình); đóng bằng nút ✕
 // Toạ độ theo khung thiết kế 960x720
 
@@ -45,13 +48,26 @@ const C = { ...CARD, box: CARD.section, boxEdge: CARD.sectionEdge };
 const HELD = { x: X0 + W - 48, y: Y0 + HEAD + 8, size: 38 };
 const STAT_ORDER: StatKey[] = ['atk', 'def', 'speed', 'spAtk', 'spDef', 'hp'];
 const DRAG_START = 6;
+// Hàng chiêu thức: cao ROW_H, cách nhau ROW_STEP; khung chi tiết chiêu rộng TIP_W
+const ROW_H = 22;
+const ROW_STEP = 25;
+const TIP_W = 230;
 
 /** Pokémon theo vị trí: số = thứ tự trong đội, { box: i } = ô i trong PC */
 export type MonRef = number | { box: number };
-/** ghostDepth: depth icon đồ cầm đang kéo • heldLocked(): câu báo nếu lúc này không được lấy đồ cầm ra, hoặc null */
+/** ghostDepth: depth icon đồ cầm đang kéo • heldLocked(): câu báo nếu lúc này không được lấy đồ cầm ra, hoặc null
+ * movesLocked(): câu báo nếu lúc này không được đổi thứ tự chiêu (đang đấu), hoặc null */
 export interface MonDetailOptions {
   ghostDepth?: number;
   heldLocked?: () => string | null;
+  movesLocked?: () => string | null;
+}
+
+/** Một hàng chiêu thức đang vẽ (row: container dời được khi kéo) */
+interface MoveRow {
+  row: Phaser.GameObjects.Container;
+  y: number;
+  id: MoveId;
 }
 
 // Pokémon theo vị trí: số = thứ tự trong đội, { box: i } = ô i trong PC
@@ -75,6 +91,14 @@ export class MonDetail {
   declare heldOn?: boolean;
   declare heldG?: Phaser.GameObjects.Graphics;
   declare heldIcon?: Phaser.GameObjects.Image | null;
+  declare moveRows: MoveRow[];
+  /** Đang nhấn một chiêu (from: thứ tự chiêu; dragging: đã kéo đi; to: chỗ sẽ thả) */
+  declare movePress?: { from: number; y: number; dragging: boolean; to: number } | null;
+  declare moveMark?: Phaser.GameObjects.Graphics;
+  declare tip?: Phaser.GameObjects.Container | null;
+  declare tipIndex?: number;
+  /** Vùng chiêu thức (toạ độ trong cửa sổ): x, rộng, đỉnh hàng đầu */
+  declare moveBox?: { x: number; w: number; y: number };
 
   // index: Pokémon thứ mấy trong đội, hoặc { box: i } (Pokémon ô i trong PC, state.storage; mở từ Hộp Pokémon)
   // opts.ghostDepth: depth của icon đồ cầm đang kéo
@@ -153,6 +177,7 @@ export class MonDetail {
   // ---------- Kéo món đang cầm ra ngoài: cất vào túi ----------
 
   dragMove(p: Phaser.Input.Pointer): void {
+    if (this.movePress) return this.moveDrag(p);
     const press = this.press;
     if (!press || !p.isDown) return;
     if (!press.ghost) {
@@ -166,6 +191,7 @@ export class MonDetail {
   }
 
   dragEnd(p: Phaser.Input.Pointer): void {
+    if (this.movePress) return this.moveDrop();
     const press = this.press;
     this.press = null;
     if (!press?.ghost) return;
@@ -176,6 +202,119 @@ export class MonDetail {
       this.note(id ? `Đã cất ${ITEMS[id].name} vào túi` : 'Túi đã đầy món này, không cất được');
     }
     this.render();
+  }
+
+  // ---------- Kéo đổi chỗ chiêu thức, chi tiết chiêu ----------
+
+  // Nhấn vào hàng chiêu thứ i
+  movePressAt(i: number, p: Phaser.Input.Pointer): void {
+    if (p.rightButtonDown()) return;
+    this.movePress = { from: i, y: this.win.local(p).y, dragging: false, to: i };
+  }
+
+  moveDrag(p: Phaser.Input.Pointer): void {
+    const press = this.movePress!;
+    const rows = this.moveRows;
+    const r = rows[press.from];
+    if (!p.isDown || !r?.row.active || !this.moveBox) return;
+    const dy = this.win.local(p).y - press.y;
+    if (!press.dragging) {
+      if (Math.abs(dy) < DRAG_START) return;
+      const locked = this.opts.movesLocked?.();
+      if (locked) {
+        this.movePress = null;
+        return this.note(locked);
+      }
+      press.dragging = true;
+      this.hideTip();
+      this.page.bringToTop(r.row);
+      r.row.setAlpha(0.9);
+    }
+    // Hàng đang kéo đi theo con trỏ (trong vùng chiêu thức), chỗ thả: hàng gần tâm hàng đang kéo nhất
+    const maxDy = (rows.length - 1) * ROW_STEP;
+    const off = Math.max(-press.from * ROW_STEP, Math.min(maxDy - press.from * ROW_STEP, dy));
+    r.row.setY(off);
+    press.to = Math.max(0, Math.min(rows.length - 1, Math.round(press.from + off / ROW_STEP)));
+    // Xem trước: chiêu ở chỗ thả trượt về chỗ trống của chiêu đang kéo (đúng như sau khi đổi chỗ)
+    rows.forEach((o, j) => {
+      if (j !== press.from && o.row.active) o.row.setY(j === press.to ? (press.from - press.to) * ROW_STEP : 0);
+    });
+    this.drawMoveMark(press.to !== press.from ? press.to : -1);
+  }
+
+  moveDrop(): void {
+    const press = this.movePress!;
+    this.movePress = null;
+    const mon = this.mon;
+    if (!press.dragging) {
+      // Chạm (không kéo): hiện / ẩn chi tiết chiêu (điện thoại không rê chuột được)
+      if (this.tipIndex === press.from) this.hideTip();
+      else this.showTip(press.from);
+      return;
+    }
+    if (mon && press.to !== press.from && mon.moves[press.from] && mon.moves[press.to]) {
+      const moves = [...mon.moves];
+      [moves[press.from], moves[press.to]] = [moves[press.to], moves[press.from]];
+      mon.moves = moves;
+      this.note(`Đã đổi chỗ ${MOVES[moves[press.to]].name} và ${MOVES[moves[press.from]].name}`);
+    }
+    this.render();
+  }
+
+  // Viền sáng hàng chiêu sẽ đổi chỗ (-1: bỏ)
+  drawMoveMark(i: number): void {
+    const g = this.moveMark;
+    const box = this.moveBox;
+    if (!g?.active || !box) return;
+    g.clear();
+    if (i < 0) return;
+    g.lineStyle(2, 0xffd860);
+    g.strokeRoundedRect(box.x - 1, box.y + i * ROW_STEP - 1, box.w + 2, ROW_H + 2, 6);
+  }
+
+  // Chi tiết chiêu thứ i: khung cạnh vùng chiêu thức (bên phải cửa sổ, sát mép màn hình thì sang trái)
+  showTip(i: number): void {
+    const mon = this.mon;
+    const id = mon?.moves[i];
+    const m = id ? MOVES[id] : null;
+    const box = this.moveBox;
+    if (!m || !box || this.movePress?.dragging) return;
+    this.hideTip();
+    const { scene } = this;
+    const c = this.add(scene.add.container(0, 0));
+    const g = scene.add.graphics();
+    c.add(g);
+    const pad = 12;
+    const name = scene.add.text(pad, 10, m.name, textStyle(15, '#ffffff', { fontStyle: 'bold' }));
+    fitText(name, TIP_W - 110, 0.7);
+    c.add(name);
+    for (const b of typeBadges(scene, TIP_W - pad, 20, [m.type], { size: 10 })) c.add(b.setX(TIP_W - pad - b.badgeWidth / 2));
+    const pp = mon!.pp?.[id!] ?? 0;
+    c.add(scene.add.text(pad, 32, `PP ${pp}/${m.pp}`, textStyle(12, '#9aa6c4', { fontStyle: 'bold' })));
+    const body = scene.add.container(0, 46);
+    c.add(body);
+    const h = 46 + moveTipBuilder(scene, m, null)(body, TIP_W);
+    g.fillStyle(0x000000, 0.35);
+    g.fillRoundedRect(3, 5, TIP_W, h, 8);
+    g.fillStyle(0x0b0e16, 0.97);
+    g.fillRoundedRect(0, 0, TIP_W, h, 8);
+    g.lineStyle(2, TYPES[m.type].color);
+    g.strokeRoundedRect(1, 1, TIP_W - 2, h - 2, 8);
+    // Bên phải cửa sổ; tràn mép phải màn hình thì sang bên trái
+    let x = X0 + W + 8;
+    const right = this.win.screen({ x: x + TIP_W, y: 0, w: 0, h: 0 }).x;
+    if (right > scene.scale.width - 4) x = X0 - 8 - TIP_W;
+    const rowY = box.y + i * ROW_STEP + ROW_H / 2;
+    c.setPosition(x, Math.max(Y0, Math.min(Y0 + H - h, rowY - h / 2)));
+    fixToCamera(c);
+    this.tip = c;
+    this.tipIndex = i;
+  }
+
+  hideTip(): void {
+    this.tip?.destroy();
+    this.tip = null;
+    this.tipIndex = -1;
   }
 
   // ---------- Vẽ ----------
@@ -211,6 +350,8 @@ export class MonDetail {
     if (!mon) return;
     const { scene } = this;
     this.page.removeAll(true);
+    this.tip = null;
+    this.tipIndex = -1;
     this.key = detailKey(mon);
     const species = SPECIES[mon.speciesId];
     const nature = NATURES[mon.nature];
@@ -350,18 +491,32 @@ export class MonDetail {
     const mw2 = 306;
     const boxBottom = Y0 + H - 8;
     this.strip(lx, by, mw2, 'Chiêu thức', boxBottom - (by - 4));
+    // Mỗi chiêu một hàng (container riêng để kéo đi được); vùng bấm phủ cả hàng: rê chuột xem chi tiết, kéo để đổi chỗ
+    const rowTop = by + STRIP_H + 5;
+    this.moveBox = { x: lx, w: mw2, y: rowTop };
+    this.movePress = null;
+    this.moveRows = [];
+    this.moveMark = this.add(scene.add.graphics());
     mon.moves.forEach((id, i) => {
       const m = MOVES[id];
       if (!m) return;
-      const y = by + STRIP_H + 5 + i * 25;
-      const mg = this.add(scene.add.graphics());
+      const y = rowTop + i * ROW_STEP;
+      const row = this.add(scene.add.container(0, 0));
+      const mg = scene.add.graphics();
       mg.fillStyle(TYPES[m.type].color, 0.16);
-      mg.fillRoundedRect(lx, y, mw2, 22, 5);
+      mg.fillRoundedRect(lx, y, mw2, ROW_H, 5);
       mg.fillStyle(TYPES[m.type].color);
-      mg.fillRoundedRect(lx, y, 4, 22, { tl: 5, bl: 5, tr: 0, br: 0 });
-      fitText(this.text(lx + 11, y + 11, m.name, 12, '#ffffff', { fontStyle: 'bold' }).setOrigin(0, 0.5), mw2 - 80, 0.75);
+      mg.fillRoundedRect(lx, y, 4, ROW_H, { tl: 5, bl: 5, tr: 0, br: 0 });
+      const name = scene.add.text(lx + 11, y + 11, m.name, textStyle(12, '#ffffff', { fontStyle: 'bold' })).setOrigin(0, 0.5);
+      fitText(name, mw2 - 80, 0.75);
       const pp = mon.pp?.[id] ?? 0;
-      this.text(lx + mw2 - 8, y + 11, `${pp}/${m.pp}`, 11, pp === 0 ? C.down : '#c8d2ea', { fontStyle: 'bold' }).setOrigin(1, 0.5);
+      const ppText = scene.add.text(lx + mw2 - 8, y + 11, `${pp}/${m.pp}`, textStyle(11, pp === 0 ? C.down : '#c8d2ea', { fontStyle: 'bold' })).setOrigin(1, 0.5);
+      const zone = scene.add.zone(lx, y, mw2, ROW_H).setOrigin(0).setInteractive({ useHandCursor: true });
+      zone.on('pointerover', () => !this.movePress && this.showTip(i));
+      zone.on('pointerout', () => !this.movePress && this.tipIndex === i && this.hideTip());
+      zone.on('pointerdown', (p: Phaser.Input.Pointer) => this.movePressAt(i, p));
+      row.add([mg, name, ppText, zone]);
+      this.moveRows.push({ row, y, id });
     });
 
     // Dưới phải: chỉ số — giá trị, IV (vàng), EV (xanh dương); tên chỉ số tô theo tính cách

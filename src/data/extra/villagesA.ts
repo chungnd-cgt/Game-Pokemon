@@ -139,7 +139,6 @@ export const ENCOUNTERS: Record<string, EncounterEntry[]> = {
     { species: 'raticate', min: 23, max: 24, weight: 15, time: 'night' },
     { species: 'eevee', min: 22, max: 22, weight: 5 },
     { species: 'electabuzz', min: 23, max: 24, weight: 6 },
-    { species: 'porygon', min: 23, max: 24, weight: 4, time: 'dusk' },
   ],
   marsh4: [
     { species: 'psyduck', min: 24, max: 26, weight: 25 },

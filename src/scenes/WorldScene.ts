@@ -5,7 +5,7 @@ import { rollEncounter } from '../data/encounters.ts';
 import { ITEMS, canHold, formatMoney } from '../data/items.ts';
 import { MOVES } from '../data/moves.ts';
 import { HEAL_RESPAWN, HOME_RESPAWN, MAPS, SPAWN } from '../data/map.ts';
-import { followStyle, followerCry } from '../data/followStyle.ts';
+import { followSize, followStyle, followerCry } from '../data/followStyle.ts';
 import { SPECIES } from '../data/monsters.ts';
 import { NPCS, TRAINERS } from '../data/npcs.ts';
 import { HOUSE_RESIDENTS } from '../data/npcHouses.ts';
@@ -48,7 +48,7 @@ import {
 import { F_CHAMPION, resetLeague } from '../story/league.ts';
 import { houseKnock } from '../story/villages.ts';
 import { hudScaleFor } from '../game/display.ts';
-import { COLORS, HUD_EDGE, battleRect, closeButton, cssColor, drawHpBar, drawPanel, fitText, fixToCamera, followCenter, hpColor, hudSize, textStyle, tweenAsync, uiX, wait } from '../ui/helpers.ts';
+import { COLORS, HUD_EDGE, battleRect, closeButton, cssColor, drawPanel, fitText, fixToCamera, followCenter, hpColor, hudSize, textStyle, tweenAsync, uiX, wait } from '../ui/helpers.ts';
 import { HeldKeys, InputRouter, directionOf, isCancel, isConfirm } from '../ui/input.ts';
 import { actionsForCode, hotbarSlotOf } from '../game/keybinds.ts';
 import { Menu } from '../ui/Menu.ts';
@@ -2550,7 +2550,8 @@ export default class WorldScene extends Phaser.Scene {
   // ảnh mặt trước: đi lên dùng hình lưng tự tạo (BootScene), đi ngang dùng mặt trước (đi phải thì lật ngang, faceMonSprite);
   // có <loài>-back.png / -side.png thật thì dùng ảnh đó. Ảnh PNG đã cắt sát viền nên co nhỏ hơn
   // (FOLLOWER_PNG_FILL) cho to ngang hình SVG (SVG có sẵn khoảng trống quanh hình)
-  followerTexture(speciesId: SpeciesId, shiny: boolean, size = FOLLOWER_LOGICAL) {
+  // size: cạnh khung (pixel bản đồ); mặc định theo chiều cao thật của loài (data/followStyle.ts: followSize), con to vẽ to hơn
+  followerTexture(speciesId: SpeciesId, shiny: boolean, size = Math.round(FOLLOWER_LOGICAL * followSize(speciesId))) {
     const key = `follow${size}-${speciesId}${shiny ? '-shiny' : ''}`;
     if (!this.textures.exists(key)) {
       const pngs: string[] = this.registry.get('pngSprites') ?? [];
@@ -2704,7 +2705,9 @@ export default class WorldScene extends Phaser.Scene {
       .setDepth(10 + y / 10000 - 0.00001);
     // Bóng nằm dưới đất: bay càng cao thì bóng càng nhỏ và mờ
     const far = Math.min(1, lift / (FOLLOWER_FLY * 1.5));
-    f.shadow.setPosition(x, y - 4).setScale(FOLLOWER_SHADOW[0] * (1 - far * 0.35), FOLLOWER_SHADOW[1] * (1 - far * 0.35))
+    // Bóng to theo cỡ loài (con to bóng to)
+    const size = mon ? followSize(mon.speciesId) : 1;
+    f.shadow.setPosition(x, y - 4).setScale(FOLLOWER_SHADOW[0] * size * (1 - far * 0.35), FOLLOWER_SHADOW[1] * size * (1 - far * 0.35))
       .setAlpha(SHADOW_ALPHA * (1 - far * 0.45) * alpha);
   }
 
@@ -2754,7 +2757,7 @@ export default class WorldScene extends Phaser.Scene {
     npc.shadow = this.add.image(x, y - 2, 'fx-shadow').setScale(...SHADOW).setAlpha(SHADOW_ALPHA).setDepth(9);
     // NPC là người luôn có sprite
     npc.sprite = def.mon
-      ? this.add.sprite(x, y, this.followerTexture(def.mon, false, NPC_MON_LOGICAL), 'down').setOrigin(0.5, 1).setScale(CHAR_SCALE * FOLLOWER_SCALE).setDepth(10)
+      ? this.add.sprite(x, y, this.followerTexture(def.mon, false, Math.round(NPC_MON_LOGICAL * followSize(def.mon))), 'down').setOrigin(0.5, 1).setScale(CHAR_SCALE * FOLLOWER_SCALE).setDepth(10)
       : this.add.sprite(x, y, def.sprite!, 'down-stand').setOrigin(0.5, 1).setScale(CHAR_SPRITE).setDepth(10);
     npc.setStep('stand');
     if (def.seated) this.seatNpc(npc);
@@ -3367,7 +3370,6 @@ export default class WorldScene extends Phaser.Scene {
       await wait(this, 140);
     }
 
-    const panel = this.showHealPanel();
     const screen = this.add
       .rectangle((machine.x + MACHINE_SCREEN.x) * WORLD_SCALE, (machine.y + MACHINE_SCREEN.y) * WORLD_SCALE, MACHINE_SCREEN.w * WORLD_SCALE, MACHINE_SCREEN.h * WORLD_SCALE, 0xffffff)
       .setOrigin(0)
@@ -3375,13 +3377,12 @@ export default class WorldScene extends Phaser.Scene {
       .setAlpha(0);
     this.tweens.add({ targets: screen, alpha: 0.9, duration: 140, yoyo: true, repeat: 5 });
     this.tweens.add({ targets: balls, alpha: 0.25, duration: 140, yoyo: true, repeat: 5 });
-    await panel.animate(1700);
+    await wait(this, 1700);
     healParty();
     this.refreshFollower();
     await wait(this, 300);
     screen.destroy();
     balls.forEach((b) => b.destroy());
-    panel.destroy();
 
     this.face(joy, 'down');
     await this.say(name, ['Cảm ơn bạn đã chờ đợi!', 'Pokémon của bạn đã hồi phục hoàn toàn.']);
@@ -3396,41 +3397,6 @@ export default class WorldScene extends Phaser.Scene {
       if (x !== -1) return { x: x * TILE, y: y * TILE };
     }
     return { x: 0, y: 0 };
-  }
-
-  // Bảng hồi phục (góc trái, không che máy hồi phục): thanh HP của cả đội đầy dần
-  showHealPanel() {
-    const party = state.party;
-    const x = 20;
-    const y = 30;
-    const w = 400;
-    const rowH = 58;
-    const { add, destroy } = this.overlayLayer(HUD_DEPTH + 8);
-    add(drawPanel(this, x, y, w, 76 + party.length * rowH));
-    add(this.add.text(x + 28, y + 22, 'Đang hồi phục...', textStyle(22, '#3a4660', { fontStyle: 'bold' })));
-    const bars = add(this.add.graphics());
-    const start = party.map((m) => m.hp);
-    const hpTexts = party.map((mon, i) => {
-      const ry = y + 70 + i * rowH;
-      const key = pixelMon(this, mon.speciesId, '', 22);
-      add(this.add.image(x + 50, ry + 20, key).setScale(fitScale(this, key, 44)));
-      add(this.add.text(x + 82, ry + 2, mon.name, textStyle(20)));
-      return add(this.add.text(x + w - 26, ry + 2, '', textStyle(18, '#4a5266')).setOrigin(1, 0));
-    });
-    const draw = (t: number) => {
-      bars.clear();
-      party.forEach((mon, i) => {
-        const hp = Math.round(start[i] + (mon.maxHp - start[i]) * t);
-        drawHpBar(bars, x + 82, y + 70 + i * rowH + 28, w - 112, hp / mon.maxHp);
-        hpTexts[i].setText(`${hp}/${mon.maxHp}`);
-      });
-    };
-    draw(0);
-    const p = { t: 0 };
-    return {
-      animate: (duration: number) => tweenAsync(this, { targets: p, t: 1, duration, ease: 'Sine.inOut', onUpdate: () => draw(p.t) }),
-      destroy,
-    };
   }
 
   // ---------- Cốt truyện ----------
@@ -4055,6 +4021,7 @@ Cho ${mon.name} tiến hoá không?`);
     this.monDetail = new MonDetail(this.windows, index, {
       ghostDepth: HUD_DEPTH + 11,
       heldLocked: () => (this.inBattleWindow ? 'Không đổi đồ cầm khi đang đấu.' : null),
+      movesLocked: () => (this.inBattleWindow ? 'Không đổi thứ tự chiêu khi đang đấu.' : null),
     });
   }
 
@@ -4392,9 +4359,13 @@ Cho ${mon.name} tiến hoá không?`);
   async pickBerryTree(tree: BerryObject) {
     const item = ITEMS[tree.berry];
     const stage = berryStage(tree.id);
+    // Vừa hái xong: chỉ một câu nhắc chờ, không báo giờ chín cụ thể
+    if (stage === 'bare') {
+      await this.say(null, ['Bạn vừa mới thu hoạch. Hãy chờ vài ngày nữa để cây ra hoa và kết quả nhé!']);
+      return;
+    }
     if (stage !== 'ripe') {
       const now = {
-        bare: `Cây ${item.name} vừa được hái, đang ra lá non.`,
         bloom: `Cây ${item.name} đang ra hoa.`,
         unripe: `Quả ${item.name} đang lớn dần, sắp chín rồi!`,
       }[stage];
@@ -4423,6 +4394,6 @@ Cho ${mon.name} tiến hoá không?`);
       });
     }
     await wait(this, 300);
-    await this.say(null, [`Bạn hái được ${result.qty} ${item.name}!`, 'Cây sẽ ra quả lại sau 2-3 ngày.']);
+    await this.say(null, [`Bạn hái được ${result.qty} ${item.name}!`]);
   }
 }

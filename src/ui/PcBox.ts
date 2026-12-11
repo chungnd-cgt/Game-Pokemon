@@ -414,6 +414,8 @@ export class PcBox {
   // Gõ tìm: hộp đang xem không có con nào khớp thì sang hộp đầu tiên có
   setQuery(q: string) {
     const next = q.slice(0, MAX_QUERY);
+    // Ô nhập HTML có thể vẫn đang focus (bấm ✕ trên canvas không làm mất focus): đồng bộ để gõ tiếp không nối vào chữ cũ
+    if (this.searchInput && this.searchInput.value !== next) this.searchInput.value = next;
     if (next === this.query) return;
     this.query = next;
     if (searchKey(next) && !this.pageHasMatch(this.page)) {
