@@ -256,7 +256,6 @@ export class MonDetail {
       const moves = [...mon.moves];
       [moves[press.from], moves[press.to]] = [moves[press.to], moves[press.from]];
       mon.moves = moves;
-      this.note(`Đã đổi chỗ ${MOVES[moves[press.to]].name} và ${MOVES[moves[press.from]].name}`);
     }
     this.render();
   }

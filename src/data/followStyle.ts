@@ -29,14 +29,15 @@ const BY_SPECIES: Record<SpeciesId, string> = Object.fromEntries(Object.entries(
 export const followStyle = (speciesId: SpeciesId): string => BY_SPECIES[speciesId] ?? 'walk';
 
 // Cỡ Pokémon đi theo theo chiều cao thật trong Pokédex ("0.7 m (2′04″)"): con 0,5 m là cỡ gốc (1), mỗi lần cao gấp đôi
-// thì to thêm 0,3 (thang log: con nhỏ không bé tí, con khổng lồ không che cả màn hình), trong khoảng FOLLOW_SIZE_MIN..MAX.
-// Vd Pikachu 0,4 m ~0,9 • Charmander 0,6 m ~1,08 • Ivysaur 1 m 1,3 • Charizard 1,7 m ~1,53 • Snorlax / Onix: MAX
-export const FOLLOW_SIZE_MIN = 0.85;
-export const FOLLOW_SIZE_MAX = 1.7;
+// thì to thêm 0,45 (thang log: con nhỏ không bé tí, con khổng lồ không che cả màn hình), trong khoảng FOLLOW_SIZE_MIN..MAX.
+// Vd Pikachu 0,4 m ~0,86 • Charmander 0,6 m ~1,12 • Ivysaur 1 m 1,45 • Charizard 1,7 m ~1,79 (cao ngang người chơi)
+// • Snorlax 2,1 m ~1,93 • Onix: MAX
+export const FOLLOW_SIZE_MIN = 0.8;
+export const FOLLOW_SIZE_MAX = 2.2;
 export function followSize(speciesId: SpeciesId): number {
   const meters = Number.parseFloat(DEX_BY_SLUG[speciesId]?.height ?? '');
   if (!Number.isFinite(meters) || meters <= 0) return 1;
-  const k = 1 + 0.3 * Math.log2(meters / 0.5);
+  const k = 1 + 0.45 * Math.log2(meters / 0.5);
   return Math.round(Math.min(FOLLOW_SIZE_MAX, Math.max(FOLLOW_SIZE_MIN, k)) * 100) / 100;
 }
 export const FOLLOW_STYLE_SPECIES = BY_SPECIES;

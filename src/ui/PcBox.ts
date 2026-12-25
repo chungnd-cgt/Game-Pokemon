@@ -4,8 +4,10 @@ import { BOX_SLOTS, boxCount, monAt, moveMon, releaseMon, releaseProblem } from 
 import type { MonSlot, StorageArea } from '../game/storage.ts';
 import { PARTY_SIZE, state } from '../game/state.ts';
 import { logSystem } from '../game/systemLog.ts';
-import { fitScale, pixelMon } from '../gfx/textures.ts';
+import { fitMon, pixelMon } from '../gfx/textures.ts';
 import { matchesQuery, searchKey } from './bagSearch.ts';
+import { shinyMark } from './shinyMark.ts';
+import { heldMark } from './heldMark.ts';
 import { GENDER, closeButton, fitText, fixToCamera, textStyle, uiX } from './helpers.ts';
 import type { PointLike, Rect } from './helpers.ts';
 import { directionOf, isCancel, isConfirm } from './input.ts';
@@ -110,10 +112,11 @@ const C = {
 };
 const HEAD_H = 50; // dải tiêu đề (kéo để dời cửa sổ)
 const GRID_ROWS = 7; // 5 x 7 = BOX_SLOTS ô một hộp
-const PANEL = { x: 318, y: 16, w: 626, h: 492 + (GRID_ROWS - 6) * 52 };
+// Rộng / cao vừa lưới 5 x 7 thẻ 136 x 56 (GRID) + hàng tab + thùng rác
+const PANEL = { x: 200, y: 16, w: 746, h: 614 };
 const SEARCH = { x: PANEL.x + PANEL.w - 52 - 176, y: PANEL.y + 11, w: 176, h: 30 };
-const TABS = { x: PANEL.x + 12, y: PANEL.y + HEAD_H + 8, w: PANEL.w - 24, h: 32, arrow: 26, tabW: 73, gap: 4, shown: 7 };
-const GRID = { x: PANEL.x + 21, y: TABS.y + TABS.h + 18, cols: 5, rows: GRID_ROWS, cw: 112, ch: 46, gap: 6 };
+const TABS = { x: PANEL.x + 12, y: PANEL.y + HEAD_H + 8, w: PANEL.w - 24, h: 32, arrow: 26, tabW: 78, gap: 4, shown: 8 };
+const GRID = { x: PANEL.x + 21, y: TABS.y + TABS.h + 18, cols: 5, rows: GRID_ROWS, cw: 136, ch: 56, gap: 6 };
 const BODY = {
   x: GRID.x - 10, y: GRID.y - 10,
   w: GRID.cols * GRID.cw + (GRID.cols - 1) * GRID.gap + 20, h: GRID.rows * GRID.ch + (GRID.rows - 1) * GRID.gap + 20,
@@ -485,7 +488,8 @@ export class PcBox {
     this.drawCursor();
   }
 
-  // Thẻ Pokémon: ô hình bên trái, tên, cấp; giới tính góc dưới phải, đồ cầm góc trên phải, ★ vàng nếu shiny
+  // Thẻ Pokémon: ô hình bên trái, tên, cấp; giới tính góc dưới phải. Trong ô hình: chữ "S" vàng góc trên trái nếu shiny
+  // (ui/shinyMark.ts), dấu thẻ vàng vạch đỏ góc dưới phải nếu đang cầm đồ (ui/heldMark.ts) như cột đội hình
   drawCard(g: Phaser.GameObjects.Graphics, mon: Monster, r: Rect, dim: boolean) {
     const { scene } = this;
     const add = (o: Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.AlphaSingle) => this.content.add(o.setAlpha(dim ? 0.3 : o.alpha));
@@ -497,13 +501,13 @@ export class PcBox {
     g.fillRoundedRect(r.x + 4, r.y + 4, r.h - 8, r.h - 8, 5);
     const key = pixelMon(scene, mon.speciesId, '', 28, mon.shiny);
     const fainted = mon.hp <= 0;
-    add(scene.add.image(r.x + r.h / 2, r.y + r.h / 2 + 1, key).setScale(fitScale(scene, key, r.h - 10)).setAlpha(fainted ? 0.5 : 1));
+    add(fitMon(scene.add.image(r.x + r.h / 2, r.y + r.h / 2, key), r.h - 12).setAlpha(fainted ? 0.5 : 1));
     const tx = r.x + r.h + 2;
-    const name = scene.add.text(tx, r.y + 6, mon.name, textStyle(14, fainted ? '#9aa2b4' : '#ffffff', { fontStyle: 'bold' }));
+    const name = scene.add.text(tx, r.y + 9, mon.name, textStyle(15, fainted ? '#9aa2b4' : '#ffffff', { fontStyle: 'bold' }));
     fitText(name, r.x + r.w - tx - 6, 0.7);
     add(name);
-    add(scene.add.text(tx, r.y + 25, `Lv ${mon.level}`, textStyle(12, '#b8c0d0', { fontStyle: 'bold' })));
-    if (mon.shiny) add(scene.add.text(r.x + 6, r.y + 3, '★', textStyle(11, '#ffd860')));
+    add(scene.add.text(tx, r.y + 31, `Lv ${mon.level}`, textStyle(13, '#b8c0d0', { fontStyle: 'bold' })));
+    if (mon.shiny) add(shinyMark(scene, r.x + 7, r.y + 4, 13));
     if (mon.gender) {
       const s = 15;
       const gx = r.x + r.w - s - 4;
@@ -515,8 +519,7 @@ export class PcBox {
       add(scene.add.text(gx + s / 2, gy + s / 2, GENDER[mon.gender].symbol, textStyle(11, '#ffffff', { fontStyle: 'bold' })).setOrigin(0.5));
     }
     if (mon.heldItem) {
-      const icon = ITEMS[mon.heldItem].icon;
-      add(scene.add.image(r.x + r.w - 12, r.y + 12, icon).setScale(fitScale(scene, icon, 15)));
+      add(heldMark(scene, r.x + r.h - 11, r.y + r.h - 11, 9));
     }
   }
 
@@ -674,7 +677,7 @@ export class PcBox {
         return;
       }
       const key = pixelMon(this.scene, press.mon.speciesId, '', 28, press.mon.shiny);
-      press.ghost = this.scene.add.image(p.x, p.y, key).setScale(fitScale(this.scene, key, 56)).setScrollFactor(0).setDepth(this.opts.ghostDepth ?? this.depth + 1);
+      press.ghost = fitMon(this.scene.add.image(p.x, p.y, key), 60).setScrollFactor(0).setDepth(this.opts.ghostDepth ?? this.depth + 1);
       this.render();
     }
     press.ghost.setPosition(p.x, p.y - 6);

@@ -17,7 +17,8 @@ const TINTS: Record<DayPhase, Tint | null> = {
   dusk: [0xff9a6a, 0.4],
   night: [0x2a3a90, 0.6],
 };
-const CAVE_TINT: Tint = [0x3a2e48, 0.42];
+// Trong hang: phủ nâu xám trung tính, nhẹ (bảng màu hang đã tính sẵn cho lớp phủ này)
+const CAVE_TINT: Tint = [0x221c1a, 0.25];
 // Màu phủ thêm khi có thời tiết (cộng với màu theo buổi)
 const WEATHER_TINT: Partial<Record<FieldWeather, Tint>> = {
   rain: [0x7a8aa8, 0.38],

@@ -54,7 +54,7 @@ const EVENTS: RocketEvent[] = [
     },
   },
   {
-    id: 'cave1', map: 'cave1', x: 34, y: 2, pet: 'meowth', escape: 'smoke', objective: 'Đuổi Team Rocket ra khỏi Hang Thạch Nhũ',
+    id: 'cave1', map: 'cave1', x: 34, y: 11, pet: 'meowth', escape: 'smoke', objective: 'Đuổi Team Rocket ra khỏi Hang Thạch Nhũ',
     show: () => hasFlag('chapter1Done') && !state.badges.has('wind'),
     hung: [['koffing', 12], ['bellsprout', 13]], mai: [['ekans', 12], ['zubat', 13]],
     intro: [

@@ -296,14 +296,14 @@ export const TRAINERS: TrainerDef[] = [
     after: 'Pidgey của mình dễ thương mà, đúng không?',
   },
   {
-    id: 'c1-hiker', sprite: 'npc-hiker', name: 'Thợ mỏ Hùng', map: 'cave1', x: 22, y: 16, facing: 'down', sight: 3,
+    id: 'c1-hiker', sprite: 'npc-hiker', name: 'Thợ mỏ Hùng', map: 'cave1', x: 22, y: 26, facing: 'down', sight: 3,
     team: [['geodude', 12], ['geodude', 12], ['zubat', 13]], prize: 36,
     intro: 'Hô hô! Hang này là nhà của anh em Geodude chúng ta!',
     lose: 'Đá cứng mấy cũng có lúc vỡ...',
     after: 'Vách đá chắn ngang giữa hang. Muốn tới lối ra thì xuống tầng hầm bằng cái thang ở phòng phía đông.',
   },
   {
-    id: 'c1-camper', sprite: 'npc-camper', name: 'Trại viên Long', map: 'cave1', x: 34, y: 25, facing: 'left', sight: 3,
+    id: 'c1-camper', sprite: 'npc-camper', name: 'Trại viên Long', map: 'cave1', x: 34, y: 35, facing: 'left', sight: 3,
     team: [['zubat', 12], ['ekans', 13]], prize: 24,
     intro: 'Cậu cũng đi tìm thang xuống tầng hầm à? Đấu đã rồi tính!',
     lose: 'Tối quá, Pokémon của tớ không nhìn rõ...',
@@ -467,7 +467,7 @@ export const TRAINERS: TrainerDef[] = [
     intro: 'Tôi luyện ở đây cả năm trời chờ người như cậu!', lose: 'Phải luyện thêm năm nữa rồi...', after: 'Tứ Thiên Vương mạnh hơn tôi nhiều lắm.',
   },
   {
-    id: 'c3-ace1', sprite: 'npc-ace', name: 'Tinh anh Thạch', map: 'cave3', x: 18, y: 18, facing: 'down', sight: 2,
+    id: 'c3-ace1', sprite: 'npc-ace', name: 'Tinh anh Thạch', map: 'cave3', x: 18, y: 28, facing: 'down', sight: 2,
     team: [['golem', 49], ['rhydon', 49]], prize: 40,
     intro: 'Hang Vân Sơn là thử thách cuối trước Liên minh!', lose: 'Đá cũng phải vỡ...', after: 'Vách băng chắn lối ra rồi. Xuống thang ở phòng phía đông, qua tầng hầm rồi leo lên phía tây bắc.',
   },
@@ -477,7 +477,7 @@ export const TRAINERS: TrainerDef[] = [
     intro: 'Rồng của tôi đã đợi cậu từ lâu!', lose: 'Rồng cũng biết mỏi cánh...', after: 'Dưới hầm băng sâu có báu vật, nhưng Pokémon ở đó mạnh lắm.',
   },
   {
-    id: 'c3-psychic', sprite: 'npc-lass', name: 'Tinh anh Tuệ', map: 'cave3', x: 29, y: 3, facing: 'right', sight: 4,
+    id: 'c3-psychic', sprite: 'npc-lass', name: 'Tinh anh Tuệ', map: 'cave3', x: 29, y: 13, facing: 'right', sight: 4,
     team: [['hypno', 49], ['gengar', 49], ['slowbro', 49]], prize: 40,
     intro: 'Tôi thấy trước cậu sẽ đi qua đây.', lose: 'Tương lai đã thay đổi...', after: 'Cao nguyên Liên Minh ngay phía trên kia.',
   },

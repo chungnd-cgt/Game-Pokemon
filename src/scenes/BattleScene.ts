@@ -48,6 +48,7 @@ import {
 import { BATTLE_FRAME, BLEED, battleStage, drawPanel, fitText, gradientRect, shade, textStyle, tweenAsync, wait } from '../ui/helpers.ts';
 import { InputRouter } from '../ui/input.ts';
 import { Menu } from '../ui/Menu.ts';
+import { LearnMovePanel } from '../ui/LearnMovePanel.ts';
 import { MessageBox } from '../ui/MessageBox.ts';
 import { CHIP_ROW, MonsterInfo } from '../ui/MonsterInfo.ts';
 import type { BattleCtx, ScreenSide } from '../battle/formulas.ts';
@@ -2241,33 +2242,18 @@ export default class BattleScene extends Phaser.Scene {
     return c;
   }
 
-  // Đã đủ 4 chiêu mà muốn học chiêu mới: hỏi có quên chiêu cũ không, rồi chọn chiêu để quên.
+  // Đã đủ 4 chiêu mà muốn học chiêu mới: mở cửa sổ Học chiêu (ui/LearnMovePanel.ts) chọn chiêu để quên.
   // X / ✕ / "Không học" là thôi không học. Trả về true nếu đã học
   async forgetToLearn(mon: BattleMon, moveId: MoveId): Promise<boolean> {
     const move = MOVES[moveId];
-    this.msg.setText(`${mon.name} muốn học ${move.name}. Quên một chiêu để học ${move.name}?`);
-    const yes = await new Menu(this, this.router, {
-      x: 760, y: 384, width: 180, height: 140, depth: 30,
-      items: [{ label: 'Có', value: true }, { label: 'Không', value: false }],
-    }).open();
-    if (yes) {
-      const detail = (m: Move) => `${m.name} (${TYPES[m.type].name}) • Sức mạnh ${m.power || '—'} • Chính xác ${m.accuracy ? `${m.accuracy}%` : '—'}`;
-      const forget = await new Menu(this, this.router, {
-        x: 180, y: 12, width: 600, height: 76 + (mon.moves.length + 1) * 52, title: 'Quên chiêu nào?', rowHeight: 46, depth: 30,
-        items: [
-          ...mon.moves.map((m) => ({ label: MOVES[m].name, sub: `${TYPES[MOVES[m].type].name}  •  PP ${mon.pp[m] ?? 0}/${MOVES[m].pp}`, value: m, fontSize: 24 })),
-          { label: `Không học ${move.name}`, value: null, fontSize: 24 },
-        ],
-        onChange: ({ value }) => this.msg.setText(`Học: ${detail(move)}${value ? `
-Quên: ${detail(MOVES[value])}` : ''}`),
-      }).open();
-      if (forget) {
-        const old = MOVES[forget].name;
-        replaceMove(mon, forget, moveId);
-        await this.msg.show(`1, 2 và... Bốp! ${mon.name} đã quên ${old}.`);
-        await this.msg.show(`${mon.name} đã học được ${move.name}!`);
-        return true;
-      }
+    this.msg.setText(`${mon.name} muốn học ${move.name}.`);
+    const forget = await new LearnMovePanel(this, this.router, mon, moveId, { x: 480, y: 274, depth: 30 }).open();
+    if (forget) {
+      const old = MOVES[forget].name;
+      replaceMove(mon, forget, moveId);
+      await this.msg.show(`1, 2 và... Bốp! ${mon.name} đã quên ${old}.`);
+      await this.msg.show(`${mon.name} đã học được ${move.name}!`);
+      return true;
     }
     await this.msg.show(`${mon.name} không học ${move.name}.`);
     return false;

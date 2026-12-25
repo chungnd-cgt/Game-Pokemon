@@ -595,7 +595,7 @@
       {
        "name": "ty",
        "type": "int",
-       "value": 1
+       "value": 10
       },
       {
        "name": "facing",

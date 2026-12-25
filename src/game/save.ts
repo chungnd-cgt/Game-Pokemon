@@ -79,7 +79,15 @@ export interface SaveSummary {
 const BASE_KEY = 'pokemon-demo-save-v1';
 let KEY = BASE_KEY; // chưa đăng nhập (test, bản lưu cũ trước khi có tài khoản): khoá chung
 // Phiên bản bản lưu: 2 = có quà của mẹ / HM Surf trong cốt truyện (bản lưu cũ hơn được bổ sung khi tải)
-const VERSION = 2;
+// 3 = Hang Thạch Nhũ (cave1) thêm 10 hàng phía trên (gian lối ra Tuyến đường 3): chỗ đứng trong hang dời xuống theo
+// 4 = Hang Sơn Động (cave2), Hang Vân Sơn (cave3) cũng thêm 10 hàng phía trên (gian lối ra phía bắc)
+const VERSION = 4;
+// Hang được thêm hàng phía trên: bản lưu cũ hơn phiên bản đó đang đứng trong hang thì dời xuống bấy nhiêu hàng
+const CAVE_ADDED_ROWS: { map: string; before: number; rows: number }[] = [
+  { map: 'cave1', before: 3, rows: 10 },
+  { map: 'cave2', before: 4, rows: 10 },
+  { map: 'cave3', before: 4, rows: 10 },
+];
 // Mỗi tab một phiên: tab khác đã lưu mới hơn thì tab này thôi lưu (không ghi đè tiến độ của tab kia)
 const SESSION = Math.random().toString(36).slice(2);
 let lastWrite = 0;
@@ -281,6 +289,10 @@ export function loadGame(): SavePosition | null | undefined {
       addItem('badgeCase');
       state.flags.add('momGift');
     }
+  }
+  // Bản lưu trước khi hang có gian lối ra phía bắc: mọi ô trong hang dời xuống theo số hàng thêm vào
+  for (const { map, before, rows } of CAVE_ADDED_ROWS) {
+    if ((data.version ?? 1) < before && data.position?.map === map) data.position = { ...data.position, y: data.position.y + rows };
   }
   lastPosition = data.position;
   lastWrite = data.savedAt ?? 0;

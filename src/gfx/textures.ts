@@ -12,7 +12,7 @@ import { makeGymObjects } from './gymObjects.ts';
 import { makeItemIcons } from './itemIcons.ts';
 import { hasMonSvg, monImage } from './monImages.ts';
 import { makeMoveTextures } from './moveFx.ts';
-import { PixelBuffer, addCanvasTexture, fitCanvas, hexToHsl, recolorHues, shiftHue, smoothPixelArt, spriteFromImage } from './pixel.ts';
+import { PixelBuffer, addCanvasTexture, alphaBounds, fitCanvas, hexToHsl, recolorHues, shiftHue, smoothPixelArt, spriteFromImage } from './pixel.ts';
 import { makePlayerTexture } from './player.ts';
 import { buildWorldTextures } from './world.ts';
 import type { DayPhase } from '../game/clock.ts';
@@ -105,6 +105,38 @@ export const monSource = (scene: Phaser.Scene, key: string): ImageSource => monI
 export function fitScale(scene: Phaser.Scene, key: string, size: number): number {
   const img = scene.textures.get(key).getSourceImage();
   return size / Math.max(img.width, img.height);
+}
+
+// Khung phần có hình (bỏ viền trong suốt) của texture key, tính một lần rồi nhớ: { x, y, w, h } trên ảnh W x H
+interface ContentBox { x: number; y: number; w: number; h: number; W: number; H: number }
+const contentBoxes = new Map<string, ContentBox>();
+function contentBox(scene: Phaser.Scene, key: string): ContentBox {
+  const cached = contentBoxes.get(key);
+  if (cached) return cached;
+  const img = scene.textures.get(key).getSourceImage() as ImageSource;
+  const { width: W, height: H } = img;
+  let box: ContentBox = { x: 0, y: 0, w: W, h: H, W, H };
+  try {
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(img, 0, 0);
+    const b = alphaBounds(ctx.getImageData(0, 0, W, H).data, W, H);
+    if (b) box = { ...b, W, H };
+  } catch {
+    // Không đọc được điểm ảnh: dùng cả ảnh
+  }
+  if (key !== '__DEFAULT') contentBoxes.set(key, box);
+  return box;
+}
+
+// Đặt hình Pokémon cho phần có hình (không tính viền trong suốt) vừa khít ô size px: mọi loài hiện to đều nhau, không con
+// nào bé tí vì ảnh gốc chừa viền rộng. anchor 'center': tâm phần có hình nằm ở (x, y); 'bottom': chân đặt ở (x, y)
+export function fitMon<T extends Phaser.GameObjects.Image>(image: T, size: number, anchor: 'center' | 'bottom' = 'center'): T {
+  const b = contentBox(image.scene, image.texture.key);
+  image.setOrigin((b.x + b.w / 2) / b.W, (b.y + (anchor === 'bottom' ? b.h : b.h / 2)) / b.H);
+  return image.setScale(size / Math.max(b.w, b.h));
 }
 
 function make(scene: Phaser.Scene, key: string, w: number, h: number, draw: (g: Graphics) => void, filter = Phaser.Textures.FilterMode.LINEAR): void {

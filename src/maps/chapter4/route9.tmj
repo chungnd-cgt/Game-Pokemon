@@ -1452,12 +1452,12 @@
       {
        "name": "tx",
        "type": "int",
-       "value": 4
+       "value": 11
       },
       {
        "name": "ty",
        "type": "int",
-       "value": 28
+       "value": 41
       },
       {
        "name": "facing",

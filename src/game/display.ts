@@ -141,16 +141,28 @@ export const HUD_MIN_WIDTH = 820;
 const HUD_MIN_SCALE = 0.45;
 // Tự động: giao diện trên bản đồ hiện bằng chừng này lần cỡ điểm ảnh thật (gọn như game PC)
 const HUD_CSS = 0.85;
+// Máy tính có phóng to màn hình (Windows 125% / 150%, màn hình Retina): tính cỡ theo điểm ảnh THẬT của màn hình (px CSS x
+// devicePixelRatio) như game PC, không theo px CSS (nếu không, giao diện to thêm đúng bằng mức phóng to). Chữ vẫn không
+// nhỏ hơn chừng này lần cỡ thiết kế tính theo px CSS (chữ 15px hiện ít nhất ~9px CSS). Game vẽ sắc nét theo điểm ảnh thật
+// (game/hires.ts) nên chữ nhỏ vẫn rõ
+const MIN_CSS = 0.6;
+// Mật độ điểm ảnh dùng để tính cỡ giao diện. Máy cảm ứng (điện thoại, máy tính bảng): 1, giữ cỡ theo px CSS cho dễ đọc / dễ bấm
+function uiPixelRatio() {
+  if (typeof window === 'undefined' || window.matchMedia?.('(pointer: coarse)').matches) return 1;
+  return Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+}
 
 // Hệ số cỡ giao diện. gameWidth: bề ngang game • shownHeight: chiều cao game đang hiện trên màn hình (px CSS)
-export function hudScaleFor(gameWidth: number, shownHeight: number, choice: number = settings.uiScale) {
+export function hudScaleFor(gameWidth: number, shownHeight: number, choice: number = settings.uiScale, dpr = uiPixelRatio()) {
   let s = UI_SCALES.includes(choice) && choice ? choice : 1;
   if (!choice) {
     const shown = shownHeight > 0 ? shownHeight / GAME_HEIGHT : 1;
     // Tự động: màn hình thấp thì chữ 15px của giao diện hiện ra ít nhất ~10px; màn hình cao thì giữ HUD_CSS cỡ điểm ảnh
     // thật (thu lại HUD_CSS / shown, nhỏ nhất HUD_MIN_SCALE). Hai nhánh gặp nhau ở shown = HUD_CSS (hệ số 1) nên đổi cỡ
     // cửa sổ không nhảy cỡ. Làm tròn 1/20 cho đỡ tạo lại giao diện liên tục khi kéo cửa sổ
-    const want = shown < HUD_CSS ? Math.max(1, 0.7 / shown) : HUD_CSS / shown;
+    let want = shown < HUD_CSS ? Math.max(1, 0.7 / shown) : HUD_CSS / shown;
+    // Màn hình có phóng to: theo điểm ảnh thật (xem MIN_CSS)
+    if (dpr > 1) want = Math.min(want, Math.max(HUD_CSS / (shown * dpr), MIN_CSS / shown));
     s = Math.min(1.5, Math.max(HUD_MIN_SCALE, Math.round(want * 20) / 20));
     return Math.min(s, Math.max(1, gameWidth / HUD_MIN_WIDTH));
   }
@@ -160,7 +172,10 @@ export function hudScaleFor(gameWidth: number, shownHeight: number, choice: numb
 // Hệ số thu nhỏ cửa sổ nổi trên bản đồ (túi đồ, Pokédex, hộp PC, thẻ HLV, chi tiết Pokémon; ui/Windows.ts): màn hình cao
 // hơn 720 thì thu lại cho cửa sổ hiện đúng cỡ điểm ảnh thật như game PC (không phình theo bản đồ); thấp hơn thì giữ
 // nguyên (không phóng to quá khung 960 x 720). Làm tròn 1/20
-export function windowScaleFor(shownHeight: number) {
+// Màn hình có phóng to (Windows 125%, Retina): theo điểm ảnh thật như hudScaleFor (xem MIN_CSS)
+export function windowScaleFor(shownHeight: number, dpr = uiPixelRatio()) {
   const shown = shownHeight > 0 ? shownHeight / GAME_HEIGHT : 1;
-  return Math.min(1, Math.max(HUD_MIN_SCALE, Math.round((1 / shown) * 20) / 20));
+  let want = 1 / shown;
+  if (dpr > 1) want = Math.min(want, Math.max(1 / (shown * dpr), MIN_CSS / shown));
+  return Math.min(1, Math.max(HUD_MIN_SCALE, Math.round(want * 20) / 20));
 }

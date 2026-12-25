@@ -7,14 +7,14 @@ import type { NpcDef, TrainerDef } from '../npcs.ts';
 export const TRAINERS: TrainerDef[] = [
   // Hang Sơn Động - tầng 1
   {
-    id: 'c2-hiker', sprite: 'npc-hiker', name: 'Thợ mỏ Tùng', map: 'cave2', x: 23, y: 20, facing: 'left', sight: 5,
+    id: 'c2-hiker', sprite: 'npc-hiker', name: 'Thợ mỏ Tùng', map: 'cave2', x: 23, y: 30, facing: 'left', sight: 5,
     team: [['graveler', 38], ['onix', 39], ['golbat', 38]], prize: 30,
     intro: 'Hang Sơn Động sâu hun hút, đi lạc là khỏi về! Đấu với ta trước đã!',
     lose: 'Đá núi cũng phải nứt...',
     after: 'Nửa hang phía bắc bị vách dày chắn lại. Muốn sang thì tìm cái thang xuống tầng hầm ở phòng đông nam.',
   },
   {
-    id: 'c2-channeler', sprite: 'npc-oldman', name: 'Thầy đồng Khải', map: 'cave2', x: 28, y: 1, facing: 'down', sight: 3,
+    id: 'c2-channeler', sprite: 'npc-oldman', name: 'Thầy đồng Khải', map: 'cave2', x: 28, y: 11, facing: 'down', sight: 3,
     team: [['haunter', 40], ['hypno', 40]], prize: 26,
     intro: 'Khói hương từ xóm bên kia bay vào tận đây... Linh hồn trong hang muốn thử sức cậu!',
     lose: 'Các vong linh đã chịu lui rồi.',

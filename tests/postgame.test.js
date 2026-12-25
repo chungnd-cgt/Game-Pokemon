@@ -314,7 +314,7 @@ test('chỗ đứng của Pokémon huyền thoại, người kể chuyện, hoá
   // Hoá thạch ở hốc đá Mỏ Đá Vách Núi (sau khi Golbat / Machoke rời đi), Old Amber ở phòng kín Hang Sơn Động
   const spots = [
     ...MAPS.quarry6.objects.filter((o) => o.item && ITEMS[o.item].fossil).map((o) => ({ id: o.id, map: 'quarry6', x: o.x, y: o.y })),
-    ...MAPS.cave2.objects.filter((o) => o.item === 'oldAmber').map((o) => ({ id: o.id, map: 'cave2', x: o.x, y: o.y, from: [36, 11] })),
+    ...MAPS.cave2.objects.filter((o) => o.item === 'oldAmber').map((o) => ({ id: o.id, map: 'cave2', x: o.x, y: o.y, from: [36, 21] })),
     ...POSTGAME_NPCS.map((n) => ({ id: n.id, map: n.map, x: n.x, y: n.y, fixed: n.fixed })),
   ];
   assert.equal(spots.filter((s) => s.id.endsWith('fossil') || s.id.endsWith('amber')).length, 3);

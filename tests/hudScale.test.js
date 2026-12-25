@@ -26,3 +26,14 @@ test('cửa sổ nổi: màn hình cao thì thu về cỡ điểm ảnh thật, 
   assert.equal(windowScaleFor(720), 1);
   assert.equal(windowScaleFor(390), 1);
 });
+
+test('máy tính có phóng to màn hình (Windows 125%, Retina): cỡ theo điểm ảnh thật, chữ không nhỏ quá', () => {
+  // Màn hình 1920x1080 phóng to 125%: game hiện cao ~860px CSS = 1075 điểm ảnh thật -> gọn như màn hình 1080 không phóng to
+  assert.equal(windowScaleFor(860, 1.25), 0.65);
+  assert.equal(windowScaleFor(860, 1), 0.85, 'không phóng to: như cũ');
+  assert.equal(hudScaleFor(1600, 860, 0, 1.25), 0.55);
+  assert.equal(hudScaleFor(1600, 860, 0, 1), 0.7);
+  // Retina cửa sổ thấp: không thu quá MIN_CSS (chữ ~9px CSS)
+  assert.equal(windowScaleFor(600, 2), 0.7);
+  assert.equal(hudScaleFor(1600, 600, 0, 2), 0.7);
+});

@@ -4,9 +4,10 @@ import type { StatusInfo } from '../battle/status.ts';
 import { ITEMS } from '../data/items.ts';
 import { expProgress } from '../game/monster.ts';
 import { PARTY_SIZE, state } from '../game/state.ts';
-import { fitScale, pixelMon } from '../gfx/textures.ts';
+import { fitMon, fitScale, pixelMon } from '../gfx/textures.ts';
 import { GENDER, HUD_EDGE, cssColor, fitText, fixToCamera, hpColor, hudScale, textStyle } from './helpers.ts';
 import { heldMark } from './heldMark.ts';
+import { drawBallBack } from './ballBack.ts';
 import { withShinyMark } from './shinyMark.ts';
 import type { PointLike, UiScene } from './helpers.ts';
 import type { Monster, StatusId } from '../types/domain.ts';
@@ -220,6 +221,7 @@ export class PartyPanel {
       // chân dung tròn + vòng HP (bắt đầu từ đỉnh, theo chiều kim đồng hồ, dài theo % HP)
       g.fillStyle(0x0a0e1a, 0.9);
       g.fillCircle(x, y, R + RING / 2);
+      drawBallBack(g, x, y, R - RING / 2, 0.16); // Poké Ball mờ làm nền chân dung (ui/ballBack.ts)
       g.lineStyle(RING, 0x2a3044, 1);
       g.strokeCircle(x, y, R);
       if (ratio > 0) {
@@ -245,7 +247,7 @@ export class PartyPanel {
     draw(false);
     c.add(g);
     const key = pixelMon(scene, mon.speciesId, '', 28, mon.shiny);
-    const icon = scene.add.image(x, y - 2, key).setScale(fitScale(scene, key, ICON));
+    const icon = fitMon(scene.add.image(x, y - 2, key), ICON);
     if (fainted) icon.setTint(0x8a8a90).setAlpha(0.55);
     c.add(icon);
     // giới tính + cấp dưới chân dung

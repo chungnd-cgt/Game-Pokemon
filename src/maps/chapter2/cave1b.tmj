@@ -1083,7 +1083,7 @@
       {
        "name": "ty",
        "type": "int",
-       "value": 20
+       "value": 30
       },
       {
        "name": "facing",
@@ -1121,7 +1121,7 @@
       {
        "name": "ty",
        "type": "int",
-       "value": 4
+       "value": 14
       },
       {
        "name": "facing",

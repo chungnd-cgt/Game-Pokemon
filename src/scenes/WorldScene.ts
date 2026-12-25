@@ -25,7 +25,7 @@ import { saveBlockMessage, saveBlocked, saveGame } from '../game/save.ts';
 import { signOut } from '../online/account.ts';
 import { stopCloudSave } from '../online/cloudSave.ts';
 import { forfeitable, rematchDef, trainerBeaten, trainerForfeit, trainerReady } from '../game/trainers.ts';
-import { addItem, blackoutLoss, hasFlag, healParty, itemCount, setFlag, state, swapParty, useItem } from '../game/state.ts';
+import { PARTY_SIZE, addItem, blackoutLoss, hasFlag, healParty, itemCount, setFlag, state, swapParty, useItem } from '../game/state.ts';
 import { settings } from '../game/settings.ts';
 import { Ambience } from '../gfx/ambience.ts';
 import { mapWeather } from '../game/weather.ts';
@@ -37,9 +37,9 @@ import { WindowManager } from '../ui/Windows.ts';
 import { MonDetail, sameMonRef } from '../ui/MonDetail.ts';
 import { DexWindow } from '../ui/dex/DexWindow.ts';
 import { currentLook } from '../data/playerCustom.ts';
-import { addCanvasTexture, addSheetTexture, fitCanvas, makeCanvas, scale2x } from '../gfx/pixel.ts';
+import { addCanvasTexture, addSheetTexture, makeCanvas, markSmooth, scale2x, trimTransparent } from '../gfx/pixel.ts';
 import { propFronts } from '../gfx/props.ts';
-import { GBA_MON, SMOOTH_UNIT, fitScale, iconUnit, monSource, monSourceExists, pixelMon, shinyImage } from '../gfx/textures.ts';
+import { GBA_MON, SMOOTH_UNIT, fitMon, fitScale, iconUnit, monSource, monSourceExists, pixelMon, shinyImage } from '../gfx/textures.ts';
 import { ANIM_FRAMES, MAP_RES, doorGlass, ensureMapTextures, grassFrontKey } from '../gfx/world.ts';
 import { MOUNT_SHADOW, RIDE_SEAT, hasRideArt, puffTextures, rideTexture } from '../gfx/mounts.ts';
 import {
@@ -48,10 +48,12 @@ import {
 import { F_CHAMPION, resetLeague } from '../story/league.ts';
 import { houseKnock } from '../story/villages.ts';
 import { hudScaleFor } from '../game/display.ts';
-import { COLORS, HUD_EDGE, battleRect, closeButton, cssColor, drawPanel, fitText, fixToCamera, followCenter, hpColor, hudSize, textStyle, tweenAsync, uiX, wait } from '../ui/helpers.ts';
+import { COLORS, HUD_EDGE, battleRect, closeButton, cssColor, drawPanel, fitText, fixToCamera, followCenter, hudSize, textStyle, tweenAsync, uiX, wait } from '../ui/helpers.ts';
 import { HeldKeys, InputRouter, directionOf, isCancel, isConfirm } from '../ui/input.ts';
 import { actionsForCode, hotbarSlotOf } from '../game/keybinds.ts';
 import { Menu } from '../ui/Menu.ts';
+import { LearnMovePanel } from '../ui/LearnMovePanel.ts';
+import { drawBallBack } from '../ui/ballBack.ts';
 import { SettingsPanel } from '../ui/SettingsPanel.ts';
 import { MessageBox } from '../ui/MessageBox.ts';
 import { typeBadges } from '../ui/TypeBadge.ts';
@@ -345,9 +347,11 @@ const DIRS: Record<Facing, MapPoint> = {
   right: { x: 1, y: 0 },
 };
 const OPPOSITE: Record<Facing, Facing> = { up: 'down', down: 'up', left: 'right', right: 'left' };
-// Pokémon đi theo: sprite kiểu GBA 20x20 pixel, phóng to x3 như nhân vật và ô bản đồ (1 pixel sprite = 1 pixel bản đồ)
-const FOLLOWER_LOGICAL = 20;
-const FOLLOWER_PNG_FILL = 0.74; // ảnh PNG Pokémon đi theo chiếm chừng này khung (xem followerTexture)
+// Pokémon đi theo: chiều cao phần có hình (pixel bản đồ, x WORLD_SCALE như nhân vật) của con cao 0,5 m; loài khác nhân
+// theo chiều cao thật (data/followStyle.ts: followSize). Người chơi cao chừng 37: Charizard (1,7 m) cao ngang người chơi
+const FOLLOWER_LOGICAL = 21;
+// Hình quá rộng (cánh dang, đuôi dài) thì bề ngang tối đa chừng này lần chiều cao, tránh che cả lối đi
+const FOLLOWER_MAX_ASPECT = 1.6;
 // Pokémon đứng cùng NPC (vd Meowth của Team Rocket): nhỏ hơn người đứng cạnh
 const NPC_MON_LOGICAL = 16;
 const ZOOM = WORLD_SCALE / 4; // các khoảng cách pixel trên bản đồ dưới đây được chỉnh ở cỡ x4
@@ -2548,25 +2552,32 @@ export default class WorldScene extends Phaser.Scene {
   // hình lưng / nghiêng thì dùng tạm mặt trước. Shiny thì đổi màu như trong trận.
   // Loài có ảnh PNG người dùng thêm (src/assets/pokemon): mọi hướng đều dùng PNG, không trộn với hình vẽ khác kiểu. Chỉ cần
   // ảnh mặt trước: đi lên dùng hình lưng tự tạo (BootScene), đi ngang dùng mặt trước (đi phải thì lật ngang, faceMonSprite);
-  // có <loài>-back.png / -side.png thật thì dùng ảnh đó. Ảnh PNG đã cắt sát viền nên co nhỏ hơn
-  // (FOLLOWER_PNG_FILL) cho to ngang hình SVG (SVG có sẵn khoảng trống quanh hình)
-  // size: cạnh khung (pixel bản đồ); mặc định theo chiều cao thật của loài (data/followStyle.ts: followSize), con to vẽ to hơn
+  // có <loài>-back.png / -side.png thật thì dùng ảnh đó.
+  // Ảnh gốc (SVG / PNG) chừa viền trong suốt rộng hẹp khác nhau: cắt sát phần có hình rồi mới co, để chiều cao hiện ra
+  // đúng bằng size (con to vẽ to hơn theo chiều cao thật), không phụ thuộc viền ảnh hay cánh / đuôi rộng
+  // size: chiều cao phần có hình (pixel bản đồ); mặc định theo chiều cao thật của loài (data/followStyle.ts: followSize)
   followerTexture(speciesId: SpeciesId, shiny: boolean, size = Math.round(FOLLOWER_LOGICAL * followSize(speciesId))) {
-    const key = `follow${size}-${speciesId}${shiny ? '-shiny' : ''}`;
+    const key = `follow-h${size}-${speciesId}${shiny ? '-shiny' : ''}`;
     if (!this.textures.exists(key)) {
       const pngs: string[] = this.registry.get('pngSprites') ?? [];
       const front = `mon-${speciesId}`;
+      const usePng = pngs.includes(front);
+      const th = size * WORLD_SCALE;
+      const fw = Math.round(th * FOLLOWER_MAX_ASPECT);
       const view = (suffix: string) => {
         const k = `mon-${speciesId}${suffix}`;
-        const usePng = pngs.includes(front);
         const key = usePng ? (pngs.includes(k) ? k : front) : monSourceExists(this, k) ? k : front;
         const image = shiny ? shinyImage(this, key, speciesId, usePng) : monSource(this, key);
-        const full = size * WORLD_SCALE;
-        if (!usePng) return fitCanvas(image, full);
-        const { canvas, ctx } = makeCanvas(full, full);
-        const inner = Math.round(full * FOLLOWER_PNG_FILL);
-        ctx.drawImage(fitCanvas(image, inner), Math.round((full - inner) / 2), full - inner);
-        return canvas;
+        const src = trimTransparent(image) ?? image;
+        const k2 = Math.min(th / src.height, fw / src.width);
+        const w = Math.max(1, Math.round(src.width * k2));
+        const h = Math.max(1, Math.round(src.height * k2));
+        // Khung chung fw x th cho cả 3 hướng, hình đứng giữa đáy khung (sprite gốc 0.5, 1)
+        const { canvas, ctx } = makeCanvas(fw, th);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(src, Math.round((fw - w) / 2), th - h, w, h);
+        return markSmooth(canvas);
       };
       addSheetTexture(this, key, [view(''), view('-back'), view('-side')], ['down', 'up', 'side']);
       this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
@@ -2706,7 +2717,7 @@ export default class WorldScene extends Phaser.Scene {
     // Bóng nằm dưới đất: bay càng cao thì bóng càng nhỏ và mờ
     const far = Math.min(1, lift / (FOLLOWER_FLY * 1.5));
     // Bóng to theo cỡ loài (con to bóng to)
-    const size = mon ? followSize(mon.speciesId) : 1;
+    const size = mon ? Math.min(1.7, followSize(mon.speciesId)) : 1;
     f.shadow.setPosition(x, y - 4).setScale(FOLLOWER_SHADOW[0] * size * (1 - far * 0.35), FOLLOWER_SHADOW[1] * size * (1 - far * 0.35))
       .setAlpha(SHADOW_ALPHA * (1 - far * 0.45) * alpha);
   }
@@ -3239,65 +3250,68 @@ export default class WorldScene extends Phaser.Scene {
     }).open();
   }
 
-  // Thanh chọn Pokémon nằm ngang giữa màn hình (dùng / cho cầm vật phẩm, dạy HM): chỉ có các thẻ Pokémon trong đội (hình,
-  // tên, cấp, thanh máu + số máu), không có tiêu đề. Bấm / chạm thẻ là chọn; ← → và phím xác nhận; chỉ nút ✕ (góc
-  // trên phải khung) là thôi. Trả về vị trí trong đội hoặc null
-  pickMonBar(): Promise<number | null> {
+  // Cửa sổ nhỏ chọn Pokémon (dùng / cho cầm vật phẩm, dạy TM / HM, dạy lại chiêu): dải tiêu đề "Chọn Pokémon - <vật phẩm>"
+  // + nút ✕, bên dưới 6 ô tròn theo thứ tự đội, nền mỗi ô là hình Poké Ball mờ (ui/ballBack.ts; ô trống chỉ có nền).
+  // Bấm / chạm ô là chọn;
+  // ← → và phím xác nhận; chỉ nút ✕ là thôi. Trả về vị trí trong đội hoặc null
+  pickMonBar(title = 'Chọn Pokémon'): Promise<number | null> {
     const party = state.party;
     if (!party.length) return Promise.resolve(null);
     const { width, height } = this.scale;
-    const CW = 124;
-    const CH = 166;
-    const GAP = 10;
-    const PAD = 14;
-    const w = party.length * CW + (party.length - 1) * GAP + PAD * 2;
-    const h = CH + PAD * 2;
+    const D = 58; // đường kính ô tròn
+    const GAP = 8;
+    const PAD = 12;
+    const HEAD = 34;
+    const slots = PARTY_SIZE;
+    const innerW = slots * D + (slots - 1) * GAP + PAD * 2;
+    const w = innerW + 16;
+    const innerH = D + PAD * 2;
+    const h = HEAD + innerH + 14;
     const x0 = Math.round(width / 2 - w / 2);
-    const y0 = Math.round(height / 2 - h / 2) - 30;
+    const y0 = Math.round(height / 2 - h / 2) - 40;
     const { add, destroy } = this.overlayLayer(HUD_DEPTH + 12);
-    add(this.add.rectangle(0, 0, width, height, 0x000000, 0.35).setOrigin(0).setInteractive());
+    add(this.add.rectangle(0, 0, width, height, 0x000000, 0.25).setOrigin(0).setInteractive());
     const g = add(this.add.graphics());
+    // Khung than chì (cùng tông túi đồ / hộp PC), dải tiêu đề, nền lõm chứa các ô
     g.fillStyle(0x000000, 0.35);
-    g.fillRoundedRect(x0 + 4, y0 + 6, w, h, 16);
-    g.fillStyle(0x1e2a44, 0.97);
-    g.fillRoundedRect(x0, y0, w, h, 16);
-    g.lineStyle(3, 0x4a88e0);
-    g.strokeRoundedRect(x0, y0, w, h, 16);
+    g.fillRoundedRect(x0 + 3, y0 + 5, w, h, 10);
+    g.fillStyle(0x2a2c32);
+    g.fillRoundedRect(x0, y0, w, h, 10);
+    g.fillStyle(0x3a3d45);
+    g.fillRoundedRect(x0 + 3, y0 + 3, w - 6, HEAD - 3, { tl: 8, tr: 8, bl: 2, br: 2 });
+    g.lineStyle(2, 0x55585f);
+    g.strokeRoundedRect(x0 + 1, y0 + 1, w - 2, h - 2, 10);
+    const ix = x0 + 8;
+    const iy = y0 + HEAD + 6;
+    g.fillStyle(0x1a1c21);
+    g.fillRoundedRect(ix, iy, innerW, innerH, 6);
+    g.lineStyle(1, 0x3a3d44);
+    g.strokeRoundedRect(ix + 0.5, iy + 0.5, innerW - 1, innerH - 1, 6);
+    const titleText = add(this.add.text(x0 + 14, y0 + HEAD / 2 + 1, title, textStyle(16, '#c8ccd6', { fontStyle: 'bold' })).setOrigin(0, 0.5));
+    fitText(titleText, w - 60, 0.7);
+    const cg = add(this.add.graphics());
+    const center = (i: number) => ({ x: ix + PAD + D / 2 + i * (D + GAP), y: iy + PAD + D / 2 });
     const cards = party.map((mon, i) => {
-      const cx = x0 + PAD + i * (CW + GAP);
-      const cy = y0 + PAD;
-      const fainted = mon.hp <= 0;
-      const cg = add(this.add.graphics());
+      const { x, y } = center(i);
       const key = pixelMon(this, mon.speciesId, '', GBA_MON, mon.shiny);
-      add(this.add.image(cx + CW / 2, cy + 76, key).setOrigin(0.5, 1).setScale(fitScale(this, key, 64)).setAlpha(fainted ? 0.5 : 1));
-      const name = add(this.add.text(cx + CW / 2, cy + 92, mon.name, textStyle(15, '#ffffff', { fontStyle: 'bold' })).setOrigin(0.5));
-      fitText(name, CW - 16, 0.7);
-      add(this.add.text(cx + CW / 2, cy + 112, `Lv ${mon.level}${fainted ? ' • Kiệt sức' : ''}`, textStyle(13, fainted ? '#f08080' : '#a8b4d0', { fontStyle: 'bold' })).setOrigin(0.5));
-      add(this.add.text(cx + CW / 2, cy + CH - 16, `${Math.max(0, mon.hp)}/${mon.maxHp}`, textStyle(12, '#c8d2ea', { fontStyle: 'bold' })).setOrigin(0.5));
-      const zone = add(this.add.zone(cx, cy, CW, CH).setOrigin(0).setInteractive({ useHandCursor: true }));
-      return { mon, cx, cy, cg, zone };
+      add(fitMon(this.add.image(x, y, key), D - 14).setAlpha(mon.hp > 0 ? 1 : 0.45));
+      const zone = add(this.add.zone(x, y, D + GAP, D + GAP).setInteractive({ useHandCursor: true }));
+      return { mon, zone };
     });
     let index = 0;
-    // Thanh máu mảnh nằm trọn trong thẻ (drawHpBar chừa chỗ cho nhãn "HP" nên không dùng ở đây)
-    const hpBar = (cg: Phaser.GameObjects.Graphics, x: number, y: number, bw: number, ratio: number) => {
-      const r = Phaser.Math.Clamp(ratio, 0, 1);
-      cg.fillStyle(0x0e1322);
-      cg.fillRoundedRect(x, y, bw, 8, 4);
-      if (r > 0) {
-        cg.fillStyle(hpColor(r));
-        cg.fillRoundedRect(x, y, Math.max(8, bw * r), 8, 4);
+    const draw = () => {
+      cg.clear();
+      for (let i = 0; i < slots; i++) {
+        const { x, y } = center(i);
+        const mon = party[i];
+        const on = Boolean(mon) && i === index;
+        cg.fillStyle(on ? 0x34507e : mon ? 0x2c2f37 : 0x23252b);
+        cg.fillCircle(x, y, D / 2);
+        drawBallBack(cg, x, y, D / 2, mon ? 0.13 : 0.08);
+        cg.lineStyle(on ? 3 : 1.5, on ? 0xffd860 : mon ? 0x4b4e56 : 0x30333a);
+        cg.strokeCircle(x, y, D / 2 - (on ? 1 : 0));
       }
     };
-    const draw = () => cards.forEach((c, i) => {
-      const { cg, cx, cy, mon } = c;
-      const on = i === index;
-      cg.clear();
-      cg.fillStyle(on ? 0x2f4a7a : 0x22304e);
-      cg.fillRoundedRect(cx, cy, CW, CH, 12);
-      cg.lineStyle(on ? 3 : 2, on ? 0xffd860 : 0x3a4a6c);
-      cg.strokeRoundedRect(cx, cy, CW, CH, 12);
-      hpBar(cg, cx + 14, cy + CH - 36, CW - 28, mon.hp / mon.maxHp);
-    });
     draw();
     return new Promise((resolve) => {
       const done = (value: number | null) => {
@@ -3305,8 +3319,7 @@ export default class WorldScene extends Phaser.Scene {
         destroy();
         resolve(value);
       };
-      // ✕ nằm đè lên góc khung, không che thẻ
-      closeButton(this, x0 + w - 2, y0 + 2, () => done(null), 28).forEach(add);
+      closeButton(this, x0 + w - 20, y0 + HEAD / 2 + 1, () => done(null), 22).forEach(add);
       cards.forEach((c, i) => {
         c.zone.on('pointerover', () => {
           index = i;
@@ -4101,7 +4114,7 @@ Cho ${mon.name} tiến hoá không?`);
 
   // Cho Pokémon trong đội cầm vật phẩm đang chọn trong túi
   async giveFromBag(id: ItemId) {
-    const index = await this.pickMonBar();
+    const index = await this.pickMonBar(`Chọn Pokémon - ${ITEMS[id].name}`);
     if (index === null) return;
     await this.giveHeld(state.party[index], id);
   }
@@ -4113,7 +4126,7 @@ Cho ${mon.name} tiến hoá không?`);
     // Đĩa kỹ năng luôn ghi chiêu dạy (teaches)
     const item = ITEMS[id];
     const move = MOVES[item.teaches!];
-    const index = await this.pickMonBar();
+    const index = await this.pickMonBar(`Chọn Pokémon - ${item.name}`);
     if (index === null) return;
     const mon = state.party[index];
     if (mon.moves.includes(item.teaches!)) {
@@ -4125,7 +4138,7 @@ Cho ${mon.name} tiến hoá không?`);
       return;
     }
     if (mon.moves.length >= 4) {
-      if (!(await this.forgetToLearn(mon, item.teaches!, false))) return;
+      if (!(await this.forgetToLearn(mon, item.teaches!))) return;
     } else {
       mon.moves.push(item.teaches!);
       mon.pp[item.teaches!] = move.pp;
@@ -4145,7 +4158,7 @@ Cho ${mon.name} tiến hoá không?`);
       await this.say(def.name, ['Cháu chưa đủ tiền rồi. Lúc nào đủ thì quay lại nhé.']);
       return;
     }
-    const index = await this.pickMonBar();
+    const index = await this.pickMonBar("Chọn Pokémon - Dạy lại chiêu");
     if (index === null) return;
     const mon = state.party[index];
     const moves = relearnableMoves(mon);
@@ -4168,7 +4181,7 @@ Cho ${mon.name} tiến hoá không?`);
     this.msg.container.setVisible(false);
     if (!pick) return;
     let learned = true;
-    if (mon.moves.length >= 4) learned = await this.forgetToLearn(mon, pick, false);
+    if (mon.moves.length >= 4) learned = await this.forgetToLearn(mon, pick);
     else {
       mon.moves.push(pick);
       mon.pp[pick] = MOVES[pick].pp;
@@ -4179,25 +4192,11 @@ Cho ${mon.name} tiến hoá không?`);
     await this.say(def.name, ['Nhớ luyện tập chăm chỉ nhé!']);
   }
 
-  // Pokémon đã đủ 4 chiêu muốn học chiêu mới (lên cấp bằng Rare Candy, tiến hoá, HM): hỏi có quên chiêu cũ không,
-  // chọn chiêu để quên (X / ✕ / "Không học" là thôi). ask: hỏi Có / Không trước khi mở danh sách chiêu
-  async forgetToLearn(mon: Monster, moveId: MoveId, ask = true): Promise<boolean> {
+  // Pokémon đã đủ 4 chiêu muốn học chiêu mới (lên cấp bằng Rare Candy, tiến hoá, TM / HM, người dạy lại chiêu): mở cửa
+  // sổ Học chiêu (ui/LearnMovePanel.ts) chọn chiêu để quên (X / ✕ / "Không học" là thôi)
+  async forgetToLearn(mon: Monster, moveId: MoveId): Promise<boolean> {
     const move = MOVES[moveId];
-    if (ask && !(await this.ask(`${mon.name} muốn học ${move.name} nhưng đã biết 4 chiêu. Quên một chiêu để học ${move.name}?`))) {
-      await this.say(null, [`${mon.name} không học ${move.name}.`]);
-      return false;
-    }
-    this.msg.container.setVisible(true);
-    this.speakerTag.setVisible(false);
-    this.msg.setText(`Quên chiêu nào để học ${move.name}?`);
-    const forget = await new Menu(this, this.router, {
-      x: 250, y: 60, width: 460, height: 82 + 5 * 56, title: 'Quên chiêu nào?', rowHeight: 50, fixed: true, depth: HUD_DEPTH + 12,
-      items: [
-        ...mon.moves.map((m) => ({ label: MOVES[m].name, sub: `PP ${mon.pp[m] ?? 0}/${MOVES[m].pp}`, value: m, fontSize: 24 })),
-        { label: `Không học ${move.name}`, value: null, fontSize: 24 },
-      ],
-    }).open();
-    this.msg.container.setVisible(false);
+    const forget = await new LearnMovePanel(this, this.router, mon, moveId, { fixed: true, depth: HUD_DEPTH + 12 }).open();
     if (!forget) {
       await this.say(null, [`${mon.name} không học ${move.name}.`]);
       return false;
@@ -4311,7 +4310,7 @@ Cho ${mon.name} tiến hoá không?`);
       await this.say(null, [problem]);
       return;
     }
-    const index = await this.pickMonBar();
+    const index = await this.pickMonBar(`Chọn Pokémon - ${item.name}`);
     if (index === null) return;
     const mon = state.party[index];
     let moveId: MoveId | null = null;
